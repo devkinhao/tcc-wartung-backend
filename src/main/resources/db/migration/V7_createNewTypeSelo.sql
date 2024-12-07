@@ -1,0 +1,1 @@
+ALTER TYPE tipo_selo_abvtex ADD VALUE 'NAO_POSSUI';

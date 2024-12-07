@@ -117,11 +117,11 @@
                 <input type="text" th:value="${empresa.logCliente ? 'Sim' : 'Não'}" class="form-control" disabled />
             </div>
 
-            <!-- Selo ABVTEX -->
-            <div class="col-md-6">
-                <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
-                <input type="text" th:value="${empresa.tipSeloAbvtex}" class="form-control" disabled />
-            </div>
+			<!-- Selo ABVTEX -->
+			<div class="col-md-6">
+			    <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
+			    <input type="text" th:value="${empresa.tipSeloAbvtex != null ? empresa.tipSeloAbvtex.displayValue : ''}" class="form-control" disabled />
+			</div>
 
             <!-- Última Inspeção -->
             <div class="col-md-6">

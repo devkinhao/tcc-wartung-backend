@@ -147,13 +147,15 @@
                         <option value="false">Não</option>
                     </select>
                 </div>
-                <div class="form-col">
-                    <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
-                    <select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-select">
-                        <option value="" disabled selected>Selecione o Selo</option>
-                        <option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo}"></option>
-                    </select>
-                </div>
+				<div class="form-col">
+				    <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
+				    <select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-select">
+				        <option value="" disabled selected>Selecione o Selo</option>
+				        <option th:each="selo : ${selos}" 
+				                th:value="${selo}" 
+				                th:text="${selo.displayValue}"></option>
+				    </select>
+				</div>
             </div>
 
             <!-- Última Inspeção e Próxima Inspeção -->

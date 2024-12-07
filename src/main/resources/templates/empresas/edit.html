@@ -147,12 +147,13 @@
 					</select>
 				</div>
 				<div class="form-col">
-					<label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
-					<select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
-						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
-						<option th:each="selo : ${selosAbvtex}" th:value="${selo}" th:text="${selo}"
-							th:if="*{tipSeloAbvtex} != ${selo}"></option>
-					</select>
+				    <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
+				    <select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
+				        <option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
+				        <option th:each="selo : ${selosAbvtex}" 
+				                th:value="${selo}" 
+				                th:text="${selo.displayValue}"></option>
+				    </select>
 				</div>
 			</div>
 

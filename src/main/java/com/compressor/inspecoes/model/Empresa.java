@@ -1,0 +1,221 @@
+package com.compressor.inspecoes.model;
+
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+@Entity
+@Table(name = "EMPRESA")
+public class Empresa {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int codEmpresa;
+	@NotBlank(message = "Nome Fantasia é obrigatório")
+	private String nomFantasia;
+	@NotBlank(message = "Razão Social é obrigatória")
+	private String nomRazaoSocial;
+	@NotBlank(message = "CNPJ é obrigatório")
+	@Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}", message = "CNPJ inválido")
+	private String numCnpjCliente;
+	@NotBlank(message = "Logradouro é obrigatório")
+	private String desLogradouro;
+	private String desComplemento;
+	private String nomBairro;
+	private Integer numResidencia;
+	private String numCep;
+	private String numTelefone;
+	private String numCelular;
+	private String desEmail;
+	private boolean logCliente;
+	@DateTimeFormat(pattern = "dd-MM-yyyy")
+	private LocalDate datUltimaInspecao;
+	@DateTimeFormat(pattern = "dd-MM-yyyy")
+	private LocalDate datProximaInspecao;
+	@Enumerated(EnumType.STRING)
+	private SeloAbvtexEnum tipSeloAbvtex;
+	private Timestamp datInsercaoEmpresa;
+	private Timestamp datAlteracaoEmpresa;
+
+	@ManyToOne
+	@JoinColumn(name = "COD_CIDADE")
+	private Cidade cidade;
+
+	// Getters and Setters
+
+	public int getCodEmpresa() {
+		return codEmpresa;
+	}
+
+	public void setCodEmpresa(int codEmpresa) {
+		this.codEmpresa = codEmpresa;
+	}
+
+	public String getNomFantasia() {
+		return nomFantasia;
+	}
+
+	public void setNomFantasia(String nomFantasia) {
+		this.nomFantasia = nomFantasia;
+	}
+
+	public String getNomRazaoSocial() {
+		return nomRazaoSocial;
+	}
+
+	public void setNomRazaoSocial(String nomRazaoSocial) {
+		this.nomRazaoSocial = nomRazaoSocial;
+	}
+
+	public String getNumCnpjCliente() {
+		return numCnpjCliente;
+	}
+
+	public void setNumCnpjCliente(String numCnpjCliente) {
+		this.numCnpjCliente = numCnpjCliente;
+	}
+
+	public String getDesLogradouro() {
+		return desLogradouro;
+	}
+
+	public void setDesLogradouro(String desLogradouro) {
+		this.desLogradouro = desLogradouro;
+	}
+
+	public String getDesComplemento() {
+		return desComplemento;
+	}
+
+	public void setDesComplemento(String desComplemento) {
+		this.desComplemento = desComplemento;
+	}
+
+	public String getNomBairro() {
+		return nomBairro;
+	}
+
+	public void setNomBairro(String nomBairro) {
+		this.nomBairro = nomBairro;
+	}
+
+	public Integer getNumResidencia() {
+		return numResidencia;
+	}
+
+	public void setNumResidencia(Integer numResidencia) {
+		this.numResidencia = numResidencia;
+	}
+
+	public String getNumCep() {
+		return numCep;
+	}
+
+	public void setNumCep(String numCep) {
+		this.numCep = numCep;
+	}
+
+	public String getNumTelefone() {
+		return numTelefone;
+	}
+
+	public void setNumTelefone(String numTelefone) {
+		this.numTelefone = numTelefone;
+	}
+
+	public String getNumCelular() {
+		return numCelular;
+	}
+
+	public void setNumCelular(String numCelular) {
+		this.numCelular = numCelular;
+	}
+
+	public String getDesEmail() {
+		return desEmail;
+	}
+
+	public void setDesEmail(String desEmail) {
+		this.desEmail = desEmail;
+	}
+
+	public boolean getLogCliente() {
+		return logCliente;
+	}
+
+	public void setLogCliente(boolean logCliente) {
+		this.logCliente = logCliente;
+	}
+
+	public LocalDate getDatUltimaInspecao() {
+		return datUltimaInspecao;
+	}
+
+	public void setDatUltimaInspecao(LocalDate datUltimaInspecao) {
+		this.datUltimaInspecao = datUltimaInspecao;
+	}
+
+	public LocalDate getDatProximaInspecao() {
+		return datProximaInspecao;
+	}
+
+	public void setDatProximaInspecao(LocalDate datProximaInspecao) {
+		this.datProximaInspecao = datProximaInspecao;
+	}
+
+	public SeloAbvtexEnum getTipSeloAbvtex() {
+		return tipSeloAbvtex;
+	}
+
+	public void setTipSeloAbvtex(SeloAbvtexEnum tipSeloAbvtex) {
+		this.tipSeloAbvtex = tipSeloAbvtex;
+	}
+
+	public Timestamp getDatInsercaoEmpresa() {
+		return datInsercaoEmpresa;
+	}
+
+	public void setDatInsercaoEmpresa(Timestamp datInsercaoEmpresa) {
+		this.datInsercaoEmpresa = datInsercaoEmpresa;
+	}
+
+	public Timestamp getDatAlteracaoEmpresa() {
+		return datAlteracaoEmpresa;
+	}
+
+	public void setDatAlteracaoEmpresa(Timestamp datAlteracaoEmpresa) {
+		this.datAlteracaoEmpresa = datAlteracaoEmpresa;
+	}
+
+	public Cidade getCidade() {
+		return cidade;
+	}
+
+	public void setCidade(Cidade cidade) {
+		this.cidade = cidade;
+	}
+
+	public String getDatUltimaInspecaoFormatada() {
+	    return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) : "";
+	}
+
+	public String getDatProximaInspecaoFormatada() {
+	    return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) : "";
+	}
+}

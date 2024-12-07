@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Editar Empresa</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+	<style>
+		.form-control:focus {
+			border-color: #007bff;
+			box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+		}
+
+		h1 {
+			text-align: center;
+			color: #007bff;
+		}
+
+		.btn-back {
+			position: absolute;
+			top: 20px;
+			left: 20px;
+		}
+
+		.btn-large {
+			font-size: 1.2rem;
+			padding: 10px 20px;
+			width: 200px;
+		}
+
+		.form-row {
+			display: flex;
+			gap: 15px;
+		}
+
+		.form-col {
+			flex: 1;
+		}
+
+		/* Estilo para campos obrigatórios */
+		.form-control:required {
+			background-color: #e7f1ff;
+		}
+
+		/* Estilo para selects obrigatórios */
+		.form-select:required {
+			background-color: #e7f1ff;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container mt-5">
+		<h1 class="mb-4">Editar Empresa</h1>
+
+		<a href="/empresas" class="btn btn-secondary btn-back">Voltar para a Lista</a>
+
+		<form th:action="@{/empresas/cadastro/{id}/update(id=${empresa.codEmpresa})}" th:object="${empresa}"
+			method="post" class="row g-3" id="empresaForm">
+			<!-- Nome Fantasia e Razão Social -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="nomFantasia" class="form-label">Nome Fantasia</label>
+					<input type="text" id="nomFantasia" th:field="*{nomFantasia}" class="form-control" required />
+				</div>
+				<div class="form-col">
+					<label for="nomRazaoSocial" class="form-label">Razão Social</label>
+					<input type="text" id="nomRazaoSocial" th:field="*{nomRazaoSocial}" class="form-control" required />
+				</div>
+			</div>
+
+			<!-- CNPJ e Cidade -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="numCnpjCliente" class="form-label">CNPJ</label>
+					<input type="text" id="numCnpjCliente" th:field="*{numCnpjCliente}" class="form-control" required
+						placeholder="00.000.000/0000-00" />
+				</div>
+				<div class="form-col">
+					<label for="cidade" class="form-label">Cidade</label>
+					<select id="cidade" th:field="*{cidade}" class="form-select" required>
+						<option th:value="*{cidade.codCidade}" th:text="*{cidade.nomCidade}" selected>
+							<!-- Valor atual no cadastro -->
+						</option>
+						<option th:each="cidade : ${cidades}" th:value="${cidade.codCidade}"
+							th:text="${cidade.nomCidade}" th:if="*{cidade.codCidade} != ${cidade.codCidade}"></option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Logradouro e Complemento -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="desLogradouro" class="form-label">Logradouro</label>
+					<input type="text" id="desLogradouro" th:field="*{desLogradouro}" class="form-control" required />
+				</div>
+				<div class="form-col">
+					<label for="desComplemento" class="form-label">Complemento</label>
+					<input type="text" id="desComplemento" th:field="*{desComplemento}" class="form-control" />
+				</div>
+			</div>
+
+			<!-- Bairro e Número da Residência -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="nomBairro" class="form-label">Bairro</label>
+					<input type="text" id="nomBairro" th:field="*{nomBairro}" class="form-control" />
+				</div>
+				<div class="form-col">
+					<label for="numResidencia" class="form-label">Número da Residência</label>
+					<input type="number" id="numResidencia" th:field="*{numResidencia}" class="form-control" />
+				</div>
+			</div>
+
+			<!-- CEP e Telefone -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="numCep" class="form-label">CEP</label>
+					<input type="text" id="numCep" th:field="*{numCep}" class="form-control" placeholder="00000-000" />
+				</div>
+				<div class="form-col">
+					<label for="numTelefone" class="form-label">Telefone</label>
+					<input type="text" id="numTelefone" th:field="*{numTelefone}" class="form-control" placeholder="(00) 00000-0000"/>
+				</div>
+			</div>
+
+			<!-- Celular e Email -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="numCelular" class="form-label">Celular</label>
+					<input type="text" id="numCelular" th:field="*{numCelular}" class="form-control" placeholder="(00) 00000-0000" />
+				</div>
+				<div class="form-col">
+					<label for="desEmail" class="form-label">Email</label>
+					<input type="email" id="desEmail" th:field="*{desEmail}" class="form-control"
+						placeholder="example@email.com" />
+				</div>
+			</div>
+
+			<!-- Cliente Ativo e Selo ABVTEX -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="logCliente" class="form-label">Cliente Ativo</label>
+					<select id="logCliente" th:field="*{logCliente}" class="form-control">
+						<option value="true" th:selected="*{logCliente}">Sim</option>
+						<option value="false" th:selected="*{logCliente} == false">Não</option>
+					</select>
+				</div>
+				<div class="form-col">
+					<label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
+					<select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
+						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
+						<option th:each="selo : ${selosAbvtex}" th:value="${selo}" th:text="${selo}"
+							th:if="*{tipSeloAbvtex} != ${selo}"></option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Última Inspeção e Próxima Inspeção -->
+			<div class="form-row">
+				<div class="form-col">
+					<label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
+					<input type="text" id="datUltimaInspecao" th:field="*{datUltimaInspecao}" class="form-control"
+						placeholder="dd-MM-yyyy" />
+				</div>
+				<div class="form-col">
+					<label for="datProximaInspecao" class="form-label">Próxima Inspeção</label>
+					<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}" class="form-control"
+						placeholder="dd-MM-yyyy" />
+				</div>
+			</div>
+
+			<!-- Botão de Salvar -->
+			<div class="col-12 text-center mt-4">
+				<button type="submit" class="btn btn-primary btn-large">Salvar</button>
+			</div>
+		</form>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+	<script>
+		flatpickr("#datUltimaInspecao", {
+			dateFormat: "d-m-Y",
+			altInput: true,
+			altFormat: "d-m-Y"
+		});
+
+		flatpickr("#datProximaInspecao", {
+			dateFormat: "d-m-Y",
+			altInput: true,
+			altFormat: "d-m-Y"
+		});
+	</script>
+</body>
+
+</html>

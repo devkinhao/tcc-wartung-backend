@@ -57,21 +57,35 @@ public class EmpresaController {
 
 	@PostMapping("/save")
 	public String saveEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
-		// Verifica se há erros de validação no formulário
-		if (result.hasErrors()) {
-			model.addAttribute("cidades", cidadeService.findAll());
-			result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-			return "empresas/add";
+	    // Verifica se há erros de validação no formulário
+	    if (result.hasErrors()) {
+	        model.addAttribute("cidades", cidadeService.findAll());
+	        model.addAttribute("selos", SeloAbvtexEnum.values());
+	        result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
+	        return "empresas/add";
+	    }
+
+	    // Validação: Verifica se a data de vencimento é maior que a data da última inspeção
+	    
+	    try {
+			empresaService.validarDatas(empresa);
+		} catch (IllegalArgumentException e) {
+			model.addAttribute("erroData", e.getMessage());
+            model.addAttribute("cidades", cidadeService.findAll());
+            model.addAttribute("selos", SeloAbvtexEnum.values());
+            return "empresas/add";
 		}
+	   
 
-		// Atribui a data de inserção à empresa
-		empresa.setDatInsercaoEmpresa(formattedDate);
+	    // Atribui a data de inserção à empresa
+	    empresa.setDatInsercaoEmpresa(formattedDate);
 
-		// Salva a empresa
-		empresaService.saveEmpresa(empresa);
+	    // Salva a empresa
+	    empresaService.saveEmpresa(empresa);
 
-		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
+	    return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
+
 
 	@GetMapping("/cadastro/{id}")
 	public String showEmpresaDetails(@PathVariable int id, Model model) {
@@ -95,19 +109,41 @@ public class EmpresaController {
 	}
 
 	@PostMapping("/cadastro/{id}/update")
-	public String updateEmpresa(@PathVariable int id, @ModelAttribute Empresa empresa) {
+	public String updateEmpresa(@PathVariable int id, @Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
+	    Empresa empresaExistente = empresaService.getEmpresaById(id);
 
-		Empresa empresaExistente = empresaService.getEmpresaById(id);
+	    // Verifica se há erros de validação no formulário
+	    if (result.hasErrors()) {
+	        model.addAttribute("cidades", cidadeService.findAll());
+	        model.addAttribute("selos", SeloAbvtexEnum.values());
+	        return "empresas/edit";
+	    }
 
-		// Mantém a data de inserção da empresa, se ela já existir
-		if (empresaExistente != null) {
-			empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
+	    // Validação: Verifica se a data de vencimento é maior que a data da última inspeção
+	    try {
+			empresaService.validarDatas(empresa);
+		} catch (IllegalArgumentException e) {
+			model.addAttribute("erroData", e.getMessage());
+            model.addAttribute("cidades", cidadeService.findAll());
+            model.addAttribute("selos", SeloAbvtexEnum.values());
+            return "empresas/edit";
 		}
-		empresa.setCodEmpresa(id);
-		empresa.setDatAlteracaoEmpresa(formattedDate);
-		empresaService.saveEmpresa(empresa);
-		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
+
+	    // Mantém a data de inserção da empresa, se ela já existir
+	    if (empresaExistente != null) {
+	        empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
+	    }
+
+	    // Atualiza a data de alteração
+	    empresa.setCodEmpresa(id);
+	    empresa.setDatAlteracaoEmpresa(formattedDate);
+
+	    // Salva a empresa
+	    empresaService.saveEmpresa(empresa);
+
+	    return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
+
 
 	@PostMapping("/cadastro/{id}/delete")
 	public String deleteEmpresa(@PathVariable int id) {

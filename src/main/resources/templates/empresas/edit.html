@@ -120,7 +120,8 @@
 				</div>
 				<div class="form-col">
 					<label for="numTelefone" class="form-label">Telefone</label>
-					<input type="text" id="numTelefone" th:field="*{numTelefone}" class="form-control" placeholder="(00) 00000-0000"/>
+					<input type="text" id="numTelefone" th:field="*{numTelefone}" class="form-control"
+						placeholder="(00) 00000-0000" />
 				</div>
 			</div>
 
@@ -128,7 +129,8 @@
 			<div class="form-row">
 				<div class="form-col">
 					<label for="numCelular" class="form-label">Celular</label>
-					<input type="text" id="numCelular" th:field="*{numCelular}" class="form-control" placeholder="(00) 00000-0000" />
+					<input type="text" id="numCelular" th:field="*{numCelular}" class="form-control"
+						placeholder="(00) 00000-0000" />
 				</div>
 				<div class="form-col">
 					<label for="desEmail" class="form-label">Email</label>
@@ -147,13 +149,12 @@
 					</select>
 				</div>
 				<div class="form-col">
-				    <label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
-				    <select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
-				        <option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
-				        <option th:each="selo : ${selosAbvtex}" 
-				                th:value="${selo}" 
-				                th:text="${selo.displayValue}"></option>
-				    </select>
+					<label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
+					<select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
+						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
+						<option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo.displayValue}">
+						</option>
+					</select>
 				</div>
 			</div>
 
@@ -165,16 +166,21 @@
 						placeholder="dd-MM-yyyy" />
 				</div>
 				<div class="form-col">
-					<label for="datProximaInspecao" class="form-label">Próxima Inspeção</label>
+					<label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
 					<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}" class="form-control"
 						placeholder="dd-MM-yyyy" />
 				</div>
 			</div>
 
+			<div class="alert alert-danger" th:if="${erroData}">
+				<p th:text="${erroData}"></p>
+			</div>
+
 			<!-- Botão de Salvar e Cancelar -->
 			<div class="col-12 text-center mt-4">
 				<button type="submit" class="btn btn-primary btn-large">Salvar</button>
-				<a th:href="@{/empresas/cadastro/{id}(id=${empresa.codEmpresa})}" class="btn btn-danger btn-large ms-3">Cancelar</a>
+				<a th:href="@{/empresas/cadastro/{id}(id=${empresa.codEmpresa})}"
+					class="btn btn-danger btn-large ms-3">Cancelar</a>
 			</div>
 		</form>
 	</div>

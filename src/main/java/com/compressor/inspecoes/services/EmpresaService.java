@@ -24,7 +24,8 @@ public class EmpresaService {
 	}
 
 	public Empresa getEmpresaById(int id) {
-		return empresaRepository.findById(id).orElseThrow(()-> new IllegalArgumentException("Empresa não encontrada: " + id));
+		return empresaRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Empresa não encontrada: " + id));
 	}
 
 	public void saveEmpresa(Empresa empresa) {
@@ -34,19 +35,31 @@ public class EmpresaService {
 	public void deleteEmpresa(int id) {
 		empresaRepository.deleteById(id);
 	}
-	
-	public LocalDate convertStringToLocalDate(String dateString) {
-        // Define o padrão do formato da string de entrada
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-        try {
-            // Faz a conversão para LocalDate
-            return LocalDate.parse(dateString, formatter);
-        } catch (DateTimeParseException e) {
-            // Lida com erros caso a string não esteja no formato esperado
-            System.err.println("Formato de data inválido: " + dateString);
-            return null; // Retorna null ou lance uma exceção, dependendo da necessidade
-        }
-    }
+	// Métodos auxiliares
+
+	public LocalDate convertStringToLocalDate(String dateString) {
+		// Define o padrão do formato da string de entrada
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+		try {
+			// Faz a conversão para LocalDate
+			return LocalDate.parse(dateString, formatter);
+		} catch (DateTimeParseException e) {
+			// Lida com erros caso a string não esteja no formato esperado
+			System.err.println("Formato de data inválido: " + dateString);
+			return null; // Retorna null ou lance uma exceção, dependendo da necessidade
+		}
+	}
+
+	// Valida se a data da próxima inspeção é inferior a data da última inspeção
+	public void validarDatas(Empresa empresa) {
+		if (empresa.getDatProximaInspecao() != null && empresa.getDatUltimaInspecao() != null) {
+			if (empresa.getDatProximaInspecao().isBefore(empresa.getDatUltimaInspecao())) {
+				throw new IllegalArgumentException(
+						"A data de vencimento deve ser maior que a data da última inspeção.");
+			}
+		}
+	}
 
 }

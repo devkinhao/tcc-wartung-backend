@@ -22,7 +22,8 @@
 		}
 
 		/* Defições da página */
-		html, body {
+		html,
+		body {
 			min-height: 100vh;
 			height: 100%;
 			min-width: 1350px;
@@ -89,8 +90,26 @@
 			font-size: 18px;
 		}
 
+		/* Definições da caixa de seleção para filtrar a tabela por log-cliente */
+		.combobox-filtro-log-cliente {
+			width: 250px;
+			margin: 30px 0 30px 20px;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+
 		/* Definições da opção de seleção do filtro por cidade */
 		.cidade-option {
+			color: #303030;
+			background-color: white;
+		}
+
+		/* Definições da opção de seleção do filtro log-cliente */
+		.log-cliente-option {
 			color: #303030;
 			background-color: white;
 		}
@@ -118,11 +137,11 @@
 			color: white;
 			font-size: 18px;
 		}
-		
+
 		/* Esconde a busca da datatable */
 		div.dataTables_filter {
-            display: none;
-        }
+			display: none;
+		}
 
 		/* Definições da tabela de empresas */
 		.tabela-empresas {
@@ -133,7 +152,7 @@
 			max-width: 1300px;
 			padding-bottom: 50px;
 		}
-		
+
 		/* Definições do header da tabela de empresas */
 		.tabela-empresas th {
 			border-top: 1px solid #9e9d99;
@@ -141,32 +160,32 @@
 			background-color: #2a4c61;
 			color: white;
 		}
-		
+
 		/* Definições da última coluna do header da tabela de empresas */
 		.tabela-empresas th:last-child {
 			border-right: 1px solid #9e9d99;
 		}
-		
+
 		/* Definições das linhas ímpares da tabela de empresas */
 		.tabela-empresas tr:nth-child(odd) {
 			background-color: #f2f2f2;
 		}
-		
+
 		/* Definições das linhas pares da tabela de empresas */
 		.tabela-empresas tr:nth-child(even) {
 			background-color: #e8e8e8;
 		}
-		
+
 		/* Definições do body da tabela de empresas */
 		.tabela-empresas td {
 			border-left: 1px solid #9e9d99;
 		}
-		
+
 		/* Definições da última coluna do body da tabela de empresas */
 		.tabela-empresas td:last-child {
 			border-right: 1px solid #9e9d99;
 		}
-		
+
 		/* Definições do botão de visualizar detalhes da empresa */
 		.botao-detalhes {
 			width: 100px;
@@ -178,7 +197,7 @@
 			text-decoration: none;
 			text-align: center;
 		}
-		
+
 		/* Definições do footer da página */
 		.footer {
 			display: flex;
@@ -189,20 +208,20 @@
 			background-color: #2a4c61;
 			color: white;
 		}
-		
+
 		/* Definições da logo do footer */
 		.footer img {
 			height: 80px;
 			width: auto;
 			margin: 0 15px 0 30px;
 		}
-		
+
 		/**/
 		.logo-footer {
 			display: flex;
 			align-items: center;
 		}
-		
+
 		/* Definições dos textos de informação do footer */
 		.informacoes-footer p {
 			margin: 0 30px 0 0;
@@ -258,15 +277,20 @@
 		</a>
 
 		<div class="filtros">
-			<input type="text" id="filtroCnpj" class="input-filtro-cnpj" placeholder="Informe o CNPJ" title="Informe o CNPJ da empresa que deseja buscar">
+			<input type="text" id="filtroCnpj" class="input-filtro-cnpj" placeholder="Informe o CNPJ"
+				title="Informe o CNPJ da empresa que deseja buscar">
 
 			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
 				<option value="selecionar-cidade-option" selected disabled>Selecione a Cidade</option>
-				<option class="cidade-option"
-						th:each="cidade : ${cidades}"
-						th:value="${cidade.getNomCidade()}"
-						th:text="${cidade.getNomCidade()}">
+				<option class="cidade-option" th:each="cidade : ${cidades}" th:value="${cidade.getNomCidade()}"
+					th:text="${cidade.getNomCidade()}">
 				</option>
+			</select>
+
+			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Escolha o status do cliente">
+				<option value="selecionar-log-cliente-option" selected disabled>Cliente ativo?</option>
+				<option class="log-cliente-option" value="Sim">Sim</option>
+				<option class="log-cliente-option" value="Não">Não</option>
 			</select>
 
 			<button id="buscarFiltro" class="botao-buscar-filtro"
@@ -283,7 +307,7 @@
 						<th title="Nome da empresa">Razão Social</th>
 						<th title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
 						<th title="Cidade em que a empresa se localiza">Cidade</th>
-						<th title="Informa se a empresa já é cliente ou não">Cliente</th>
+						<th title="Informa se a empresa já é cliente ou não">Cliente ativo?</th>
 						<th title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
 						<th title="Data da última inspeção realizada">Última Inspeção</th>
 						<th title="Data de vencimento da próxima inspeção">Vencimento Inspeção</th>
@@ -300,7 +324,8 @@
 						<td th:text="${empresa.getDatUltimaInspecaoFormatada()}"></td>
 						<td th:text="${empresa.getDatProximaInspecaoFormatada()}"></td>
 						<td>
-							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}" class="botao-detalhes" title="Ver detalhes da empresa">
+							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}"
+								class="botao-detalhes" title="Ver detalhes da empresa">
 								Detalhes
 							</a>
 						</td>
@@ -309,7 +334,7 @@
 			</table>
 		</div>
 	</div>
-	
+
 	<div class="footer">
 		<div class="logo-footer">
 			<img src="https://i.postimg.cc/m2c92w04/Picture1.png" alt="Logo Engenharia Maas">
@@ -318,7 +343,7 @@
 				<p style="font-size: 40px;">MAAS</p>
 			</div>
 		</div>
-		
+
 		<div class="informacoes-footer">
 			<p>Carlos Alberto Maas</p>
 			<p>Engenheiro Mecânico</p>
@@ -354,9 +379,9 @@
 					paginate: {
 						first: "Primeiro",
 						previous: "Anterior",
-			        	next: "Próximo",
-			        	last: "Último"
-			      }
+						next: "Próximo",
+						last: "Último"
+					}
 				},
 				// Define um tamanho padrão para o número de registros que aparecem
 				pageLength: 50,
@@ -421,22 +446,37 @@
 			var mask = IMask(cnpjInput, maskOptions);
 
 			// Aplicar filtros ao clicar no botão "Buscar"
+
 			$('#buscarFiltro').on('click', function () {
 				var cnpj = $('#filtroCnpj').val();
 				var cidade = $('#filtroCidade').val();
+				var logCliente = $('#filtroLogCliente').val();
 
 				// Filtrar a tabela
 				table.columns(1).search(cnpj); // Filtrar pelo CNPJ
-				table.columns(2).search(cidade); // Filtrar pela cidade
+				if (cidade && cidade !== 'selecionar-cidade-option') {
+					table.columns(2).search(cidade); // Filtrar pela cidade
+				} else {
+					table.columns(2).search(''); // Limpa o filtro de cidade
+				}
+
+				// Filtrar pelo log_cliente
+				if (logCliente && logCliente !== 'selecionar-log-cliente-option') {
+					table.columns(3).search(logCliente); // Filtrar pela coluna "log_cliente"
+				} else {
+					table.columns(3).search(''); // Limpa o filtro de log_cliente
+				}
+
 				table.draw(); // Atualiza a tabela
 			});
 
-			// Limpar filtros
 			$('#limparFiltro').on('click', function () {
 				$('#filtroCnpj').val('');
 				$('#filtroCidade').val('selecionar-cidade-option');
+				$('#filtroLogCliente').val('selecionar-log-cliente-option');
 				table.search('').columns().search('').draw();
 			});
+
 		});
 	</script>
 </body>

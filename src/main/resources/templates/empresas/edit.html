@@ -57,6 +57,7 @@
 
 		<form th:action="@{/empresas/cadastro/{id}/update(id=${empresa.codEmpresa})}" th:object="${empresa}"
 			method="post" class="row g-3" id="empresaForm">
+			<input type="hidden" th:field="*{codEmpresa}" />
 			<!-- Nome Fantasia e Razão Social -->
 			<div class="form-row">
 				<div class="form-col">
@@ -151,27 +152,30 @@
 				<div class="form-col">
 					<label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
 					<select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="form-control">
-						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex}" selected></option>
-						<option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo.displayValue}">
-						</option>
+						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex.displayValue}" selected>
+						<option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo.displayValue}"
+							th:unless="*{tipSeloAbvtex} == ${selo}"> </option>
 					</select>
 				</div>
 			</div>
-
+			
 			<!-- Última Inspeção e Próxima Inspeção -->
 			<div class="form-row">
-				<div class="form-col">
-					<label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
-					<input type="text" id="datUltimaInspecao" th:field="*{datUltimaInspecao}" class="form-control"
-						placeholder="dd-MM-yyyy" />
-				</div>
-				<div class="form-col">
-					<label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
-					<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}" class="form-control"
-						placeholder="dd-MM-yyyy" />
-				</div>
+			    <div class="form-col">
+			        <label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
+			        <input type="text" id="datUltimaInspecao" 
+			               th:field="*{datUltimaInspecao}"						    
+			               class="form-control" />
+			    </div>
+			    <div class="form-col">
+			        <label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
+			        <input type="text" id="datProximaInspecao" 
+			               th:field="*{datProximaInspecao}" 						   
+			               class="form-control" />
+			    </div>
 			</div>
-
+			
+			
 			<div class="alert alert-danger" th:if="${erroData}">
 				<p th:text="${erroData}"></p>
 			</div>
@@ -188,19 +192,23 @@
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-	<script>
+	 <script>
 		flatpickr("#datUltimaInspecao", {
-			dateFormat: "d-m-Y",
-			altInput: true,
-			altFormat: "d-m-Y"
+		    altInput: true,          // Formato amigável
+		    altFormat: "d/m/Y",      // Formato amigável mostrado para o usuário
+		    dateFormat: "Y-m-d",     // Formato ISO usado pelo backend
+		    defaultDate: document.querySelector("#datUltimaInspecao").value || null,  // A data será inicializada com o valor do campo
+		    allowInput: true         // Permite entrada manual
 		});
 
 		flatpickr("#datProximaInspecao", {
-			dateFormat: "d-m-Y",
-			altInput: true,
-			altFormat: "d-m-Y"
+		    altInput: true,
+		    altFormat: "d/m/Y",
+		    dateFormat: "Y-m-d",
+		    defaultDate: document.querySelector("#datProximaInspecao").value || null,  // A data será inicializada com o valor do campo
+		    allowInput: true
 		});
-	</script>
+	</script> 
 </body>
 
 </html>

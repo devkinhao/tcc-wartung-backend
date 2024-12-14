@@ -4,8 +4,6 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-import org.springframework.format.annotation.DateTimeFormat;
-
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 
 import jakarta.persistence.Entity;
@@ -44,9 +42,7 @@ public class Empresa {
 	private String numCelular;
 	private String desEmail;
 	private boolean logCliente;
-	@DateTimeFormat(pattern = "dd-MM-yyyy")
 	private LocalDate datUltimaInspecao;
-	@DateTimeFormat(pattern = "dd-MM-yyyy")
 	private LocalDate datProximaInspecao;
 	@Enumerated(EnumType.STRING)
 	private SeloAbvtexEnum tipSeloAbvtex;
@@ -212,10 +208,24 @@ public class Empresa {
 	}
 
 	public String getDatUltimaInspecaoFormatada() {
-	    return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) : "";
+	    return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
 	}
 
 	public String getDatProximaInspecaoFormatada() {
-	    return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) : "";
+	    return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
 	}
+
+	@Override
+	public String toString() {
+		return "Empresa [codEmpresa=" + codEmpresa + ", nomFantasia=" + nomFantasia + ", nomRazaoSocial="
+				+ nomRazaoSocial + ", numCnpjCliente=" + numCnpjCliente + ", desLogradouro=" + desLogradouro
+				+ ", desComplemento=" + desComplemento + ", nomBairro=" + nomBairro + ", numResidencia=" + numResidencia
+				+ ", numCep=" + numCep + ", numTelefone=" + numTelefone + ", numCelular=" + numCelular + ", desEmail="
+				+ desEmail + ", logCliente=" + logCliente + ", datUltimaInspecao=" + datUltimaInspecao
+				+ ", datProximaInspecao=" + datProximaInspecao + ", tipSeloAbvtex=" + tipSeloAbvtex
+				+ ", datInsercaoEmpresa=" + datInsercaoEmpresa + ", datAlteracaoEmpresa=" + datAlteracaoEmpresa
+				+ ", cidade=" + cidade + "]";
+	}
+	
+	
 }

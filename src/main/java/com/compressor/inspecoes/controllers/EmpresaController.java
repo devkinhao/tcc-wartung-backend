@@ -98,13 +98,12 @@ public class EmpresaController {
 	public String editEmpresa(@PathVariable int id, Model model) {
 		Empresa empresa = empresaService.getEmpresaById(id);
 		model.addAttribute("empresa", empresa);
-
 		// Lista de cidades
 		List<Cidade> cidades = cidadeService.findAll();
 		model.addAttribute("cidades", cidades);
 
-		model.addAttribute("selosAbvtex", SeloAbvtexEnum.values());
-
+		model.addAttribute("selos", SeloAbvtexEnum.values());
+	        
 		return "empresas/edit";
 	}
 
@@ -116,6 +115,8 @@ public class EmpresaController {
 	    if (result.hasErrors()) {
 	        model.addAttribute("cidades", cidadeService.findAll());
 	        model.addAttribute("selos", SeloAbvtexEnum.values());
+	        empresa.setCodEmpresa(id);
+	        model.addAttribute("empresa", empresa);
 	        return "empresas/edit";
 	    }
 
@@ -126,6 +127,8 @@ public class EmpresaController {
 			model.addAttribute("erroData", e.getMessage());
             model.addAttribute("cidades", cidadeService.findAll());
             model.addAttribute("selos", SeloAbvtexEnum.values());
+            empresa.setCodEmpresa(id); // Garantir que o ID seja mantido
+            model.addAttribute("empresa", empresa);
             return "empresas/edit";
 		}
 

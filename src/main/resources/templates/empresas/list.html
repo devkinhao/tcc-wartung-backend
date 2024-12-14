@@ -296,7 +296,7 @@
 						<td th:text="${empresa.getNumCnpjCliente()}"></td>
 						<td th:text="${empresa.getCidade()?.getNomCidade()}"></td>
 						<td th:text="${empresa.getLogCliente() ? 'Sim' : 'Não'}"></td>
-						<td th:text="${empresa.getTipSeloAbvtex()}"></td>
+						<td th:text="${empresa.getTipSeloAbvtex().displayValue}"></td>
 						<td th:text="${empresa.getDatUltimaInspecaoFormatada()}"></td>
 						<td th:text="${empresa.getDatProximaInspecaoFormatada()}"></td>
 						<td>

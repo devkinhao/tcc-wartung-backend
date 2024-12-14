@@ -171,12 +171,12 @@
 				<div class="form-col">
 					<label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
 					<input type="text" id="datUltimaInspecao" th:field="*{datUltimaInspecao}" class="form-control"
-						placeholder="dd-MM-yyyy" />
+						placeholder="dd/MM/yyyy" />
 				</div>
 				<div class="form-col">
 					<label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
 					<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}" class="form-control"
-						placeholder="dd-MM-yyyy" />
+						placeholder="dd/MM/yyyy" />
 				</div>
 			</div>
 
@@ -217,11 +217,26 @@
 
 			// Inicializar Flatpickr
 			flatpickr("#datUltimaInspecao", {
-				dateFormat: "d-m-Y"
+				altInput: true,
+				dateFormat: "d/m/Y",
+				altFormat: "d/m/Y",
+				mode: "single",
+				allowInput: true,
+				parseDate: (datestr, format) => {
+					return moment(datestr, "DD/MM/YYYY").toDate();
+				}
 			});
 
 			flatpickr("#datProximaInspecao", {
-				dateFormat: "d-m-Y"
+				altInput: true,
+				dateFormat: "d/m/Y",
+				altFormat: "d/m/Y",
+				mode: "single",
+				allowInput: true,
+				parseDate: (datestr, format) => {
+					return moment(datestr, "DD/MM/YYYY").toDate();
+				}
+
 			});
 		});
 	</script>

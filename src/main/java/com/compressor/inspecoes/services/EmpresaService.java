@@ -17,7 +17,7 @@ public class EmpresaService {
 	private EmpresaRepository empresaRepository;
 
 	public List<Empresa> getAllEmpresas() {
-		return empresaRepository.findAllByOrderByCodEmpresaAsc();
+		return empresaRepository.findAllByOrderByNomRazaoSocialAsc();
 	}
 
 	public Empresa getEmpresaById(int id) {

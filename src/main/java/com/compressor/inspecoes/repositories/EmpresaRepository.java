@@ -10,6 +10,6 @@ import com.compressor.inspecoes.model.Empresa;
 @Repository
 public interface EmpresaRepository extends JpaRepository<Empresa, Integer> {
 
-	List<Empresa> findAllByOrderByCodEmpresaAsc();
+	List<Empresa> findAllByOrderByNomRazaoSocialAsc();
 
 }

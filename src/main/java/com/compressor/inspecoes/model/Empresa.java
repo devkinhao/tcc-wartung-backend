@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,12 +26,12 @@ public class Empresa {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int codEmpresa;
-	@NotBlank(message = "Nome Fantasia é obrigatório")
 	private String nomFantasia;
 	@NotBlank(message = "Razão Social é obrigatória")
 	private String nomRazaoSocial;
 	@NotBlank(message = "CNPJ é obrigatório")
 	@Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}", message = "CNPJ inválido")
+	@Column(unique = true)
 	private String numCnpjCliente;
 	@NotBlank(message = "Logradouro é obrigatório")
 	private String desLogradouro;

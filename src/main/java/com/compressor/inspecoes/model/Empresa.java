@@ -54,6 +54,37 @@ public class Empresa {
 	@JoinColumn(name = "COD_CIDADE")
 	private Cidade cidade;
 
+	public Empresa() {
+	}
+
+	public Empresa(int codEmpresa, String nomFantasia,
+			@NotBlank(message = "Razão Social é obrigatória") String nomRazaoSocial,
+			@NotBlank(message = "CNPJ é obrigatório") @Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}", message = "CNPJ inválido") String numCnpjCliente,
+			@NotBlank(message = "Logradouro é obrigatório") String desLogradouro, String desComplemento,
+			String nomBairro, String numResidencia, String numCep, String numTelefone, String numCelular,
+			String desEmail, boolean logCliente, LocalDate datUltimaInspecao, LocalDate datProximaInspecao,
+			SeloAbvtexEnum tipSeloAbvtex, Timestamp datInsercaoEmpresa, Timestamp datAlteracaoEmpresa, Cidade cidade) {
+		this.codEmpresa = codEmpresa;
+		this.nomFantasia = nomFantasia;
+		this.nomRazaoSocial = nomRazaoSocial;
+		this.numCnpjCliente = numCnpjCliente;
+		this.desLogradouro = desLogradouro;
+		this.desComplemento = desComplemento;
+		this.nomBairro = nomBairro;
+		this.numResidencia = numResidencia;
+		this.numCep = numCep;
+		this.numTelefone = numTelefone;
+		this.numCelular = numCelular;
+		this.desEmail = desEmail;
+		this.logCliente = logCliente;
+		this.datUltimaInspecao = datUltimaInspecao;
+		this.datProximaInspecao = datProximaInspecao;
+		this.tipSeloAbvtex = tipSeloAbvtex;
+		this.datInsercaoEmpresa = datInsercaoEmpresa;
+		this.datAlteracaoEmpresa = datAlteracaoEmpresa;
+		this.cidade = cidade;
+	}
+
 	// Getters and Setters
 
 	public int getCodEmpresa() {
@@ -209,11 +240,11 @@ public class Empresa {
 	}
 
 	public String getDatUltimaInspecaoFormatada() {
-	    return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
+		return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
 	}
 
 	public String getDatProximaInspecaoFormatada() {
-	    return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
+		return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
 	}
 
 	@Override
@@ -227,6 +258,5 @@ public class Empresa {
 				+ ", datInsercaoEmpresa=" + datInsercaoEmpresa + ", datAlteracaoEmpresa=" + datAlteracaoEmpresa
 				+ ", cidade=" + cidade + "]";
 	}
-	
-	
+
 }

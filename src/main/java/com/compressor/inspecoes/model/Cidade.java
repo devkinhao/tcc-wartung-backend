@@ -10,38 +10,45 @@ import jakarta.persistence.Table;
 @Table(name = "CIDADE")
 public class Cidade {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int codCidade;
-    
-    private String nomCidade;
-    private String sigUf;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int codCidade;
 
-    // Getters and Setters
+	private String nomCidade;
+	private String sigUf;
 
-    public int getCodCidade() {
-        return codCidade;
-    }
+	public Cidade() {
+	}
 
-    public void setCodCidade(int codCidade) {
-        this.codCidade = codCidade;
-    }
+	public Cidade(int codCidade, String nomCidade, String sigUf) {
+		this.codCidade = codCidade;
+		this.nomCidade = nomCidade;
+		this.sigUf = sigUf;
+	}
 
-    public String getNomCidade() {
-        return nomCidade;
-    }
+	// Getters and Setters
 
-    public void setNomCidade(String nomCidade) {
-        this.nomCidade = nomCidade;
-    }
+	public int getCodCidade() {
+		return codCidade;
+	}
 
-    public String getSigUf() {
-        return sigUf;
-    }
+	public void setCodCidade(int codCidade) {
+		this.codCidade = codCidade;
+	}
 
-    public void setSigUf(String sigUf) {
-        this.sigUf = sigUf;
-    }
+	public String getNomCidade() {
+		return nomCidade;
+	}
+
+	public void setNomCidade(String nomCidade) {
+		this.nomCidade = nomCidade;
+	}
+
+	public String getSigUf() {
+		return sigUf;
+	}
+
+	public void setSigUf(String sigUf) {
+		this.sigUf = sigUf;
+	}
 }
-
-

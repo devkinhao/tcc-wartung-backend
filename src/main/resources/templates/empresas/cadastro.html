@@ -4,31 +4,34 @@
 <head>
 	<title>Detalhes da Empresa</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-	<style>
-		.form-control:focus:disabled {
-			border-color: #ccc;
-		}
+	<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
 
-		h1 {
-			text-align: center;
-			color: #007bff;
-		}
+</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+	.form-control:focus:disabled {
+		border-color: #ccc;
+	}
 
-		/* Botão "Voltar para a Lista" no canto superior esquerdo */
-		.btn-back {
-			position: absolute;
-			top: 20px;
-			left: 20px;
-		}
+	h1 {
+		text-align: center;
+		color: #007bff;
+	}
 
-		/* Estilo para botões maiores */
-		.btn-large {
-			font-size: 1.2rem;
-			padding: 10px 20px;
-			width: 200px;
-		}
-	</style>
+	/* Botão "Voltar para a Lista" no canto superior esquerdo */
+	.btn-back {
+		position: absolute;
+		top: 20px;
+		left: 20px;
+	}
+
+	/* Estilo para botões maiores */
+	.btn-large {
+		font-size: 1.2rem;
+		padding: 10px 20px;
+		width: 200px;
+	}
+</style>
 </head>
 
 <body>
@@ -153,11 +156,48 @@
 					onclick="return confirm('Tem certeza que deseja excluir esta empresa?');">Excluir</button>
 			</form>
 		</div>
+		<!-- teste TABLE-->
+		<h1>Inspeções</h1>
+
+		<!-- Tabela com DataTables -->
+		<table id="inspecaoTable" class="display">
+			<thead>
+				<tr>
+					<th>Data da Inspeção</th>
+					<th>Vencimento</th>
+					<th>Observações</th>
+					<th>Tipo do serviço</th>
+					<th>Ação</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- Preenchendo a tabela com as inspeções vinculadas à empresa -->
+				<tr th:each="inspecao : ${inspecoes}">
+					<td th:text="${inspecao.datInspecao}"></td>
+					<td th:text="${inspecao.datVencimentoInspecao}"></td>
+					<td th:text="${inspecao.desObservacoes}"></td>
+					<td th:text="${inspecao.getServico().desServico}"></td>
+					<td>
+						<!-- Link para ver os documentos vinculados à inspeção -->
+						<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}">Ver Documentos</a>
+					</td>
+				</tr>
+			</tbody>
+		</table>
 
 	</div>
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-	 
+	<script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script type="text/javascript" charset="utf8"
+		src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+	<script>
+		$(document).ready(function () {
+			$('#inspecaoTable').DataTable(); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
+		});
+	</script>
+
 </body>
 
 </html>

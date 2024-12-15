@@ -17,7 +17,7 @@ public class EmpresaService {
 	private EmpresaRepository empresaRepository;
 
 	public List<Empresa> getAllEmpresas() {
-		return empresaRepository.findAllByOrderByNomRazaoSocialAsc();
+		return empresaRepository.findAllByOrderByDatProximaInspecaoAsc();
 	}
 
 	public Empresa getEmpresaById(int id) {
@@ -26,6 +26,8 @@ public class EmpresaService {
 	}
 
 	public void saveEmpresa(Empresa empresa) {
+		validarDatas(empresa);
+		validarCnpj(empresa.getNumCnpjCliente());
 		empresaRepository.save(empresa);
 	}
 
@@ -42,5 +44,12 @@ public class EmpresaService {
 			}
 		}
 	}
+	
+	// Valida se o CNPJ já está cadastrado
+    public void validarCnpj(String cnpj) {
+        if (empresaRepository.existsByNumCnpjCliente(cnpj)) {
+            throw new IllegalArgumentException("O CNPJ informado já está cadastrado: " + cnpj);
+        }
+    }
 
 }

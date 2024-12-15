@@ -14,11 +14,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.compressor.inspecoes.model.Cidade;
 import com.compressor.inspecoes.model.Empresa;
+import com.compressor.inspecoes.model.Inspecao;
+import com.compressor.inspecoes.model.Servico;
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 import com.compressor.inspecoes.services.CidadeService;
 import com.compressor.inspecoes.services.EmpresaService;
+import com.compressor.inspecoes.services.InspecaoService;
+import com.compressor.inspecoes.services.ServicoService;
 
 import jakarta.validation.Valid;
 
@@ -28,7 +31,12 @@ public class EmpresaController {
 
 	@Autowired
 	private EmpresaService empresaService;
+	@Autowired
 	private CidadeService cidadeService;
+	@Autowired
+    private InspecaoService inspecaoService;
+	@Autowired
+	private ServicoService servicoService;
 
 	// Converte a data de inserção para Timestamp (data atual)
 	LocalDateTime now = LocalDateTime.now();
@@ -41,17 +49,13 @@ public class EmpresaController {
 
 	@GetMapping("/add")
 	public String showAddEmpresaForm(Model model) {
-		model.addAttribute("empresa", new Empresa());
-		model.addAttribute("cidades", cidadeService.findAll()); // Envia as cidades para o modelo
-		model.addAttribute("selos", SeloAbvtexEnum.values()); // Passa os valores do ENUM para o modelo
-		return "empresas/add";
+	    prepararModelParaFormulario(model, 0, new Empresa()); // Passa 0 como ID e uma nova instância de Empresa
+	    return "empresas/add";
 	}
 
 	@GetMapping
 	public String listEmpresas(Model model) {
-
 		model.addAttribute("empresas", empresaService.getAllEmpresas());
-
 		model.addAttribute("cidades", cidadeService.findAll()); // Adicione as cidades ao modelo
 
 		return "empresas/list";
@@ -59,91 +63,81 @@ public class EmpresaController {
 
 	@PostMapping("/save")
 	public String saveEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
-		// Verifica se há erros de validação no formulário
+		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
-			model.addAttribute("cidades", cidadeService.findAll());
-			model.addAttribute("selos", SeloAbvtexEnum.values());
+			prepararModelParaFormulario(model, 0, empresa); // 0 porque não há ID definido ainda
 			result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
 			return "empresas/add";
 		}
 
-		// Validação: Verifica se a data de vencimento é maior que a data da última inspeção
 		try {
-			empresaService.validarDatas(empresa);
+			// Atribui a data de inserção à empresa
+			empresa.setDatInsercaoEmpresa(formattedDate);
+
+			// Salva a empresa (validações internas feitas no Service)
+			empresaService.saveEmpresa(empresa);
+
 		} catch (IllegalArgumentException e) {
-			model.addAttribute("erroData", e.getMessage());
-			model.addAttribute("cidades", cidadeService.findAll());
-			model.addAttribute("selos", SeloAbvtexEnum.values());
+			// Captura erros de validação do Service e retorna para a página
+			model.addAttribute("erro", e.getMessage());
+			prepararModelParaFormulario(model, 0, empresa);
 			return "empresas/add";
 		}
-
-		// Atribui a data de inserção à empresa
-		empresa.setDatInsercaoEmpresa(formattedDate);
-
-		// Salva a empresa
-		empresaService.saveEmpresa(empresa);
 
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
 
 	@GetMapping("/cadastro/{id}")
 	public String showEmpresaDetails(@PathVariable int id, Model model) {
+		// Buscar a empresa pelo ID
 		Empresa empresa = empresaService.getEmpresaById(id);
+		
+		// Buscar as inspeções vinculadas à empresa
+        List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
+        List<Servico> servicos = servicoService.findAll();
 		model.addAttribute("empresa", empresa);
+		model.addAttribute("inspecoes", inspecoes);
+		model.addAttribute("servicos", servicos);
 		return "empresas/cadastro";
 	}
 
 	@GetMapping("/cadastro/{id}/edit")
 	public String editEmpresa(@PathVariable int id, Model model) {
-		Empresa empresa = empresaService.getEmpresaById(id);
-		model.addAttribute("empresa", empresa);
-		// Lista de cidades
-		List<Cidade> cidades = cidadeService.findAll();
-		model.addAttribute("cidades", cidades);
-
-		model.addAttribute("selos", SeloAbvtexEnum.values());
-
-		return "empresas/edit";
+	    Empresa empresa = empresaService.getEmpresaById(id);
+	    prepararModelParaFormulario(model, id, empresa); // Usa o método auxiliar para preparar o modelo
+	    return "empresas/edit";
 	}
 
 	@PostMapping("/cadastro/{id}/update")
 	public String updateEmpresa(@PathVariable int id, @Valid @ModelAttribute Empresa empresa, BindingResult result,
 			Model model) {
-		Empresa empresaExistente = empresaService.getEmpresaById(id);
-
-		// Verifica se há erros de validação no formulário
+		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
-			model.addAttribute("cidades", cidadeService.findAll());
-			model.addAttribute("selos", SeloAbvtexEnum.values());
-			empresa.setCodEmpresa(id);
-			model.addAttribute("empresa", empresa);
+			prepararModelParaFormulario(model, id, empresa);
 			return "empresas/edit";
 		}
 
-		// Validação: Verifica se a data de vencimento é maior que a data da última
-		// inspeção
 		try {
-			empresaService.validarDatas(empresa);
+			Empresa empresaExistente = empresaService.getEmpresaById(id);
+
+			// Mantém a data de inserção da empresa existente
+			if (empresaExistente != null) {
+				empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
+			}
+
+			// Atualiza a data de alteração
+			empresa.setCodEmpresa(id);
+			empresa.setDatAlteracaoEmpresa(formattedDate);
+
+			// Salva a empresa com validações internas no Service
+			empresaService.saveEmpresa(empresa);
+
 		} catch (IllegalArgumentException e) {
-			model.addAttribute("erroData", e.getMessage());
-			model.addAttribute("cidades", cidadeService.findAll());
-			model.addAttribute("selos", SeloAbvtexEnum.values());
-			empresa.setCodEmpresa(id); // Garantir que o ID seja mantido
-			model.addAttribute("empresa", empresa);
+			// Captura erros de validação do Service e retorna para a página de edição
+			model.addAttribute("erro", e.getMessage());
+			prepararModelParaFormulario(model, id, empresa);
 			return "empresas/edit";
 		}
-
-		// Mantém a data de inserção da empresa, se ela já existir
-		if (empresaExistente != null) {
-			empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
-		}
-
-		// Atualiza a data de alteração
-		empresa.setCodEmpresa(id);
-		empresa.setDatAlteracaoEmpresa(formattedDate);
-
-		// Salva a empresa
-		empresaService.saveEmpresa(empresa);
 
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
@@ -153,4 +147,12 @@ public class EmpresaController {
 		empresaService.deleteEmpresa(id);
 		return "redirect:/empresas";
 	}
+
+	private void prepararModelParaFormulario(Model model, int id, Empresa empresa) {
+		model.addAttribute("cidades", cidadeService.findAll());
+		model.addAttribute("selos", SeloAbvtexEnum.values());
+		empresa.setCodEmpresa(id); // Garante que o ID da empresa seja mantido no formulário
+		model.addAttribute("empresa", empresa);
+	}
+
 }

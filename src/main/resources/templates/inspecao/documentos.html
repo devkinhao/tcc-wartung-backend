@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Documentos da Inspeção</title>
+</head>
+<body>
+
+<h2>Documentos da Inspeção</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nome do Documento</th>
+            <th>Tamanho</th>
+            <th>Data de Upload</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="documento : ${documentos}">
+            <td th:text="${documento.codDocumento}"></td>
+            <td th:text="${documento.nomDocumento}"></td>
+            <td th:text="${documento.tamDocumento}"></td>
+            <td th:text="${documento.datUploadArquivo}"></td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

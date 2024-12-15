@@ -36,7 +36,7 @@ public class Empresa {
 	private String desLogradouro;
 	private String desComplemento;
 	private String nomBairro;
-	private Integer numResidencia;
+	private String numResidencia;
 	private String numCep;
 	private String numTelefone;
 	private String numCelular;
@@ -111,11 +111,11 @@ public class Empresa {
 		this.nomBairro = nomBairro;
 	}
 
-	public Integer getNumResidencia() {
+	public String getNumResidencia() {
 		return numResidencia;
 	}
 
-	public void setNumResidencia(Integer numResidencia) {
+	public void setNumResidencia(String numResidencia) {
 		this.numResidencia = numResidencia;
 	}
 

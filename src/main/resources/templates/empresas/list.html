@@ -63,7 +63,7 @@
 		/* Definições do container de inputs de filtro */
 		.filtros {
 			display: flex;
-			margin: 0 418px 30px 0;
+			margin: 0 278px 30px 0;
 		}
 
 		/* Definições do campo de texto para filtrar a tabela por CNPJ */
@@ -78,21 +78,10 @@
 			font-size: 18px;
 		}
 
-		/* Definições da caixa de seleção para filtrar a tabela por cidade */
-		.combobox-filtro-cidade {
-			width: 250px;
-			margin: 30px 0 30px 20px;
-			padding: 5px 10px;
-			border-radius: 5px;
-			border: 1px solid #9e9d99;
-			background-color: white;
-			color: #303030;
-			font-size: 18px;
-		}
-
-		/* Definições da caixa de seleção para filtrar a tabela por log-cliente */
+		/* Definições da caixa de seleção para filtrar a tabela por cidade e log-cliente */
+		.combobox-filtro-cidade,
 		.combobox-filtro-log-cliente {
-			width: 250px;
+			width: 185px;
 			margin: 30px 0 30px 20px;
 			padding: 5px 10px;
 			border-radius: 5px;
@@ -102,13 +91,8 @@
 			font-size: 18px;
 		}
 
-		/* Definições da opção de seleção do filtro por cidade */
-		.cidade-option {
-			color: #303030;
-			background-color: white;
-		}
-
-		/* Definições da opção de seleção do filtro log-cliente */
+		/* Definições da opção de seleção do filtro por cidade e log-cliente */
+		.cidade-option,
 		.log-cliente-option {
 			color: #303030;
 			background-color: white;
@@ -145,16 +129,18 @@
 
 		/* Definições da tabela de empresas */
 		.tabela-empresas {
-			color: #303030;
-			font-size: 18px;
 			flex: 1;
 			min-width: 1300px;
+			width: 1300px;
 			max-width: 1300px;
 			padding-bottom: 50px;
+			color: #303030;
+			font-size: 18px;
 		}
 
 		/* Definições do header da tabela de empresas */
 		.tabela-empresas th {
+			white-space: nowrap;
 			border-top: 1px solid #9e9d99;
 			border-left: 1px solid #9e9d99;
 			background-color: #2a4c61;
@@ -197,7 +183,7 @@
 			text-decoration: none;
 			text-align: center;
 		}
-
+		
 		/* Definições do footer da página */
 		.footer {
 			display: flex;
@@ -251,18 +237,35 @@
 			border: 1px solid #78744c;
 		}
 
-		/* Caixas de seleção ao passar o mouse */
-		.combobox-filtro-cidade:hover {
+		/* Campos de seleção ao passar o mouse */
+		.combobox-filtro-cidade:hover,
+		.combobox-filtro-log-cliente:hover {
 			cursor: pointer;
 			border: 1px solid #78744c;
+		}
+		
+		/* Botões de paginação da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+		    border: 1px solid #2a4c61;
+		    background: #e5e4de;
+			color: #303030 !important;
+		}
+		
+		/* Botão de paginação ativo da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+			border: 1px solid #2a4c61;
+		    background: #2a4c61;
+			color: white !important;
 		}
 
 
 		/* ----- Focus ----- */
 
-		/* Inputs e caixas de seleção ao serem focados pelo mouse */
+		/* Inputs e campos de seleção ao serem focados pelo mouse */
 		.input-filtro-cnpj:focus,
-		.combobox-filtro-cidade:focus {
+		.combobox-filtro-cidade:focus,
+		.combobox-filtro-log-cliente:focus {
 			outline: none;
 			border: 1px solid #78744c;
 		}
@@ -281,14 +284,14 @@
 				title="Informe o CNPJ da empresa que deseja buscar">
 
 			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
-				<option value="selecionar-cidade-option" selected disabled>Selecione a Cidade</option>
+				<option value="selecionar-cidade-option" selected disabled>Cidade</option>
 				<option class="cidade-option" th:each="cidade : ${cidades}" th:value="${cidade.getNomCidade()}"
 					th:text="${cidade.getNomCidade()}">
 				</option>
 			</select>
 
-			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Escolha o status do cliente">
-				<option value="selecionar-log-cliente-option" selected disabled>Cliente ativo?</option>
+			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Informe se a empresa é cliente ou não">
+				<option value="selecionar-log-cliente-option" selected disabled>Cliente</option>
 				<option class="log-cliente-option" value="Sim">Sim</option>
 				<option class="log-cliente-option" value="Não">Não</option>
 			</select>
@@ -304,26 +307,26 @@
 			<table id="tabelaEmpresas">
 				<thead>
 					<tr>
-						<th title="Nome da empresa">Razão Social</th>
-						<th title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
-						<th title="Cidade em que a empresa se localiza">Cidade</th>
-						<th title="Informa se a empresa já é cliente ou não">Cliente ativo?</th>
-						<th title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
-						<th title="Data da última inspeção realizada">Última Inspeção</th>
-						<th title="Data de vencimento da próxima inspeção">Vencimento Inspeção</th>
-						<th></th>
+						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social</th>
+						<th style="min-width: 145.844px; max-width: 145.844px;" title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
+						<th style="min-width: 100.516px; max-width: 100.516px;" title="Cidade em que a empresa se localiza">Cidade</th>
+						<th style="min-width: 58.047px; max-width: 58.047px;" title="Informa se a empresa já é cliente ou não">Cliente</th>
+						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;" title="Data da última inspeção realizada">Inspeções Ativas</th>
+						<th style="min-width: 176.844px; max-width: 176.744px;" title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
+						<th style="min-width: 83.500px; max-width: 83.500px;"></th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr th:each="empresa : ${empresas}">
-						<td th:text="${empresa.getNomRazaoSocial()}"></td>
-						<td th:text="${empresa.getNumCnpjCliente()}"></td>
-						<td th:text="${empresa.getCidade()?.getNomCidade()}"></td>
-						<td th:text="${empresa.getLogCliente() ? 'Sim' : 'Não'}"></td>
-						<td th:text="${empresa.getTipSeloAbvtex().displayValue}"></td>
-						<td th:text="${empresa.getDatUltimaInspecaoFormatada()}"></td>
-						<td th:text="${empresa.getDatProximaInspecaoFormatada()}"></td>
-						<td>
+						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.getNomRazaoSocial()}"></td>
+						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.getNumCnpjCliente()}"></td>
+						<td style="min-width: 100.516px; max-width: 100.516px;" th:text="${empresa.getCidade()?.getNomCidade()}"></td>
+						<td style="min-width: 58.047px; max-width: 58.047px;" th:text="${empresa.getLogCliente() ? 'Sim' : 'Não'}"></td>
+						<td style="min-width: 109.688px; max-width: 109.688px;" th:text="${empresa.getTipSeloAbvtex().displayValue}"></td>
+						<td style="min-width: 136.719px; max-width: 136.719px;" th:text="${empresa.getDatUltimaInspecaoFormatada()}"></td>
+						<td style="min-width: 176.844px; max-width: 176.744px;" th:text="${empresa.getDatProximaInspecaoFormatada()}"></td>
+						<td style="min-width: 83.500px; max-width: 83.500px;">
 							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}"
 								class="botao-detalhes" title="Ver detalhes da empresa">
 								Detalhes
@@ -368,58 +371,39 @@
 		$(document).ready(function () {
 			// Inicializa o DataTables
 			var table = $('#tabelaEmpresas').DataTable({
-				// Define as configurações de linguagem
-				language: {
+				language: { // Define as configurações de linguagem
 					processing: "Processando...",
-					info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
-					infoEmpty: "Mostrando 0 até 0 de 0 registros",
-					infoFiltered: "(filtrado de _MAX_ registros no total)",
-					zeroRecords: "Nenhum registro encontrado",
+					info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
+					infoEmpty: "Mostrando 0 empresas",
+					infoFiltered: "(Filtrado de _MAX_)",
+					zeroRecords: "Nenhuma empresa encontrada",
 					emptyTable: "Nenhum dado disponível nesta tabela",
 					paginate: {
-						first: "Primeiro",
 						previous: "Anterior",
 						next: "Próximo",
-						last: "Último"
 					}
 				},
-				// Define um tamanho padrão para o número de registros que aparecem
-				pageLength: 50,
-				// Remove a opção de selecionar o número de registros que aparecem
-				lengthChange: false,
-				// Personaliza as colunas da tabela de acordo com o número da coluna
-				columnDefs: [
-					{
-						targets: 0, // Índice da coluna "Razão Social"
-						width: '200px', // Define o tamanho da coluna, sem contar o padding
-					},
-					{
-						targets: 1, // Índice da coluna "CNPJ"
-						width: '140px',
-					},
+				pageLength: 50, // Define um tamanho padrão para o número de registros que aparecem
+				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
+				columnDefs: [ // Personaliza as colunas da tabela de acordo com o número da coluna
 					{
 						targets: 2, // Índice da coluna "Cidade"
-						width: '55px',
 						className: 'dt-center', // Centraliza a coluna
 					},
 					{
 						targets: 3, // Índice da coluna "Cliente"
-						width: '55px',
 						className: 'dt-center',
 					},
 					{
 						targets: 4, // Índice da coluna "Selo ABVTEX"
-						width: '105px',
 						className: 'dt-center',
 					},
 					{
-						targets: 5, // Índice da coluna "Última Inspeção"
-						width: '130px',
+						targets: 5, // Índice da coluna "Inspeção Ativa"
 						className: 'dt-center',
 					},
 					{
 						targets: 6, // Índice da coluna "Vencimento Inspeção"
-						width: '170px',
 						className: 'dt-center',
 						render: function (data, type, row) {
 							// Convertendo data para o formato timestamp
@@ -431,7 +415,6 @@
 					},
 					{
 						targets: 7, // Índice da última coluna, que é a do botão de detalhes
-						width: '80px',
 						className: 'dt-center',
 						orderable: false // Não permite que a coluna seja reordenada
 					}

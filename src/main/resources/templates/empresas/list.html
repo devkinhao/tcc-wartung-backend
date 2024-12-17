@@ -67,8 +67,8 @@
 			margin: 0 278px 30px 0;
 		}
 
-		/* Definições do campo de texto para filtrar a tabela por CNPJ */
-		.input-filtro-cnpj {
+		/* Definições do campo de texto para filtrar a tabela pela super busca*/
+		.input-filtro-super-busca {
 			width: 250px;
 			margin: 30px 0;
 			padding: 5px 10px;
@@ -233,7 +233,7 @@
 		}
 
 		/* Inputs ao passar o mouse */
-		.input-filtro-cnpj:hover {
+		.input-filtro-super-busca:hover {
 			cursor: text;
 			border: 1px solid #78744c;
 		}
@@ -264,7 +264,7 @@
 		/* ----- Focus ----- */
 
 		/* Inputs e campos de seleção ao serem focados pelo mouse */
-		.input-filtro-cnpj:focus,
+		.input-filtro-super-busca:focus,
 		.combobox-filtro-cidade:focus,
 		.combobox-filtro-log-cliente:focus {
 			outline: none;
@@ -281,8 +281,8 @@
 		</a>
 
 		<div class="filtros">
-			<input type="text" id="filtroCnpj" class="input-filtro-cnpj" placeholder="Informe o CNPJ"
-				title="Informe o CNPJ da empresa que deseja buscar">
+			<input type="text" id="filtroSuperBusca" class="input-filtro-super-busca" placeholder="Informe o CNPJ, razão social, ..."
+				title="Informe algum dado da empresa que deseja buscar">
 
 			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
 				<option value="selecionar-cidade-option" selected disabled>Cidade</option>
@@ -421,23 +421,29 @@
 					}
 				]
 			});
-
+/*
 			// Máscara para o CNPJ usando IMask
 			var maskOptions = {
 				mask: '00.000.000/0000-00'
 			};
-			var cnpjInput = document.getElementById('filtroCnpj');
-			var mask = IMask(cnpjInput, maskOptions);
+			var cnpjInput = document.getElementById('filtroSuperBusca');
+			var mask = IMask(cnpjInput, maskOptions);*/
 
 			// Aplicar filtros ao clicar no botão "Buscar"
 
 			$('#buscarFiltro').on('click', function () {
-				var cnpj = $('#filtroCnpj').val();
+				var superBusca = $('#filtroSuperBusca').val();
 				var cidade = $('#filtroCidade').val();
 				var logCliente = $('#filtroLogCliente').val();
+				
+				if (superBusca) {
+				        table.search(superBusca); // Filtrar pela super busca (todas as colunas)
+				    } else {
+				        table.search(''); // Limpar o filtro de super busca
+				    }
 
 				// Filtrar a tabela
-				table.columns(1).search(cnpj); // Filtrar pelo CNPJ
+				//table.columns(1).search(cnpj); // Filtrar pelo CNPJ
 				if (cidade && cidade !== 'selecionar-cidade-option') {
 					table.columns(2).search(cidade); // Filtrar pela cidade
 				} else {
@@ -455,7 +461,7 @@
 			});
 
 			$('#limparFiltro').on('click', function () {
-				$('#filtroCnpj').val('');
+				$('#filtroSuperBusca').val('');
 				$('#filtroCidade').val('selecionar-cidade-option');
 				$('#filtroLogCliente').val('selecionar-log-cliente-option');
 				table.search('').columns().search('').draw();

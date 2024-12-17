@@ -264,12 +264,12 @@
 					<div style="display: flex; align-items: center;">
 						<label for="cidade" class="label-formulario">Cidade: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<select id="cidade" th:field="*{cidade}" class="combobox-formulario" required title="Selecione a cidade em que a empresa se localiza">
-							<option value="" selected disabled>Selecione a cidade</option>
-							<option th:each="cidade : ${cidades}"
-									th:value="${cidade.codCidade}"
-									th:text="${cidade.nomCidade}">
-							</option>
-						</select>
+													<option value="" selected disabled>Selecione a cidade</option>
+													<option th:each="cidade : ${cidades}"
+															th:value="${cidade.codCidade}"
+															th:text="${cidade.nomCidade}">
+													</option>
+												</select>
 					
 						<label for="desLogradouro" class="label-formulario">Logradouro: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="text"

@@ -16,12 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.model.Inspecao;
-import com.compressor.inspecoes.model.Servico;
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 import com.compressor.inspecoes.services.CidadeService;
 import com.compressor.inspecoes.services.EmpresaService;
 import com.compressor.inspecoes.services.InspecaoService;
-import com.compressor.inspecoes.services.ServicoService;
 
 import jakarta.validation.Valid;
 
@@ -34,9 +32,7 @@ public class EmpresaController {
 	@Autowired
 	private CidadeService cidadeService;
 	@Autowired
-    private InspecaoService inspecaoService;
-	@Autowired
-	private ServicoService servicoService;
+	private InspecaoService inspecaoService;
 
 	// Converte a data de inserção para Timestamp (data atual)
 	LocalDateTime now = LocalDateTime.now();
@@ -49,8 +45,8 @@ public class EmpresaController {
 
 	@GetMapping("/add")
 	public String showAddEmpresaForm(Model model) {
-	    prepararModelParaFormulario(model, 0, new Empresa()); // Passa 0 como ID e uma nova instância de Empresa
-	    return "empresas/add";
+		prepararModelParaFormulario(model, 0, new Empresa()); // Passa 0 como ID e uma nova instância de Empresa
+		return "empresas/add";
 	}
 
 	@GetMapping
@@ -91,21 +87,19 @@ public class EmpresaController {
 	public String showEmpresaDetails(@PathVariable int id, Model model) {
 		// Buscar a empresa pelo ID
 		Empresa empresa = empresaService.getEmpresaById(id);
-		
+
 		// Buscar as inspeções vinculadas à empresa
-        List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
-        List<Servico> servicos = servicoService.findAll();
+		List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
 		model.addAttribute("empresa", empresa);
 		model.addAttribute("inspecoes", inspecoes);
-		model.addAttribute("servicos", servicos);
 		return "empresas/cadastro";
 	}
 
 	@GetMapping("/cadastro/{id}/edit")
 	public String editEmpresa(@PathVariable int id, Model model) {
-	    Empresa empresa = empresaService.getEmpresaById(id);
-	    prepararModelParaFormulario(model, id, empresa); // Usa o método auxiliar para preparar o modelo
-	    return "empresas/edit";
+		Empresa empresa = empresaService.getEmpresaById(id);
+		prepararModelParaFormulario(model, id, empresa); // Usa o método auxiliar para preparar o modelo
+		return "empresas/edit";
 	}
 
 	@PostMapping("/cadastro/{id}/update")

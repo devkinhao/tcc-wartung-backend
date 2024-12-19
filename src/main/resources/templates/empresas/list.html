@@ -269,7 +269,7 @@
 		.combobox-filtro-log-cliente:focus {
 			outline: none;
 			border: 1px solid #78744c;
-		}
+		}			
 	</style>
 </head>
 
@@ -306,7 +306,7 @@
 		</div>
 
 		<div class="tabela-empresas">
-			<table id="tabelaEmpresas">
+			<table id="tabelaEmpresas" style="display: none;">
 				<thead>
 					<tr>
 						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social
@@ -388,6 +388,7 @@
 		$(document).ready(function () {
 			// Inicializa o DataTables
 			var table = $('#tabelaEmpresas').DataTable({
+				order: [],
 				language: { // Define as configurações de linguagem
 					processing: "Processando...",
 					info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
@@ -422,13 +423,6 @@
 					{
 						targets: 6, // Índice da coluna "Vencimento Inspeção"
 						className: 'dt-center',
-						render: function (data, type, row) {
-							// Convertendo data para o formato timestamp
-							if (type === 'sort' || type === 'filter') {
-								return new Date(data).getTime();
-							}
-							return data; // Para exibição normal
-						}
 					},
 					{
 						targets: 7, // Índice da última coluna, que é a do botão de detalhes
@@ -437,14 +431,8 @@
 					}
 				]
 			});
-			/*
-						// Máscara para o CNPJ usando IMask
-						var maskOptions = {
-							mask: '00.000.000/0000-00'
-						};
-						var cnpjInput = document.getElementById('filtroSuperBusca');
-						var mask = IMask(cnpjInput, maskOptions);*/
-
+			$('#tabelaEmpresas').show();
+							
 			// Aplicar filtros ao clicar no botão "Buscar"
 
 			$('#buscarFiltro').on('click', function () {

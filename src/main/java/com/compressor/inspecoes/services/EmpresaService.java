@@ -19,13 +19,9 @@ public class EmpresaService {
 
 	@Autowired
 	private EmpresaRepository empresaRepository;
-	
-	@Autowired
-    private InspecaoRepository inspecaoRepository;
 
-	public List<Empresa> getAllEmpresas() {
-		return empresaRepository.findAllByOrderByNomRazaoSocialAsc();
-	}
+	@Autowired
+	private InspecaoRepository inspecaoRepository;
 
 	public Empresa getEmpresaById(int id) {
 		return empresaRepository.findById(id)
@@ -35,31 +31,31 @@ public class EmpresaService {
 	public void saveEmpresa(Empresa empresa) {
 		validarCnpj(empresa.getNumCnpjCliente());
 		if (empresa.getDatInsercaoEmpresa() == null) {
-	        empresa.setDatInsercaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
-	    }
+			empresa.setDatInsercaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
+		}
 		empresaRepository.save(empresa);
 	}
 
 	public void updateEmpresa(Empresa empresa) {
-	    // Garante que a data de alteração seja atribuída
-	    empresa.setDatAlteracaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
+		// Garante que a data de alteração seja atribuída
+		empresa.setDatAlteracaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
 
-	    // Atualiza a empresa no banco de dados
-	    empresaRepository.save(empresa);
+		// Atualiza a empresa no banco de dados
+		empresaRepository.save(empresa);
 	}
 
 	public void deleteEmpresa(int id) {
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Empresa não encontrada"));
+		Empresa empresa = empresaRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Empresa não encontrada"));
 
-        // Verificar se existem inspeções associadas
-        if (inspecaoRepository.existsByEmpresaCodEmpresa(id)) {
-            throw new IllegalArgumentException("Não é possível excluir a empresa porque há inspeções associadas.");
-        }
+		// Verificar se existem inspeções associadas
+		if (inspecaoRepository.existsByEmpresaCodEmpresa(id)) {
+			throw new IllegalArgumentException("Não é possível excluir a empresa porque há inspeções associadas.");
+		}
 
-        // Excluir a empresa
-        empresaRepository.delete(empresa);
-    }
+		// Excluir a empresa
+		empresaRepository.delete(empresa);
+	}
 
 	// Valida se o CNPJ já está cadastrado
 	public void validarCnpj(String cnpj) {

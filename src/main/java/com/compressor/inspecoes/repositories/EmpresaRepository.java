@@ -11,8 +11,6 @@ import com.compressor.inspecoes.model.Empresa;
 @Repository
 public interface EmpresaRepository extends JpaRepository<Empresa, Integer> {
 
-	List<Empresa> findAllByOrderByNomRazaoSocialAsc();
-	
 	boolean existsByNumCnpjCliente(String numCnpjCliente);
 	
 	@Query(value = """
@@ -33,6 +31,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Integer> {
 		        cidade c ON e.cod_cidade = c.cod_cidade
 		    GROUP BY 
 		        e.cod_empresa, e.nom_razao_social, e.num_cnpj_cliente, c.nom_cidade, e.log_cliente, e.tip_selo_abvtex
+		    ORDER BY menorDataVencimento ASC
 		""", nativeQuery = true)
 		List<Object[]> findEmpresasComDados();
 }

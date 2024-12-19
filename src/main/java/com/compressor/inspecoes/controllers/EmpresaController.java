@@ -1,7 +1,5 @@
 package com.compressor.inspecoes.controllers;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,10 +32,6 @@ public class EmpresaController {
 	@Autowired
 	private InspecaoService inspecaoService;
 
-	// Converte a data de inserção para Timestamp (data atual)
-	LocalDateTime now = LocalDateTime.now();
-	Timestamp formattedDate = Timestamp.valueOf(now);
-
 	public EmpresaController(EmpresaService empresaService, CidadeService cidadeService) {
 		this.empresaService = empresaService;
 		this.cidadeService = cidadeService;
@@ -51,7 +45,7 @@ public class EmpresaController {
 
 	@GetMapping
 	public String listEmpresas(Model model) {
-		model.addAttribute("empresas", empresaService.getAllEmpresas());
+		model.addAttribute("empresasComDados", empresaService.getEmpresasComDados());
 		model.addAttribute("cidades", cidadeService.findAll()); // Adicione as cidades ao modelo
 
 		return "empresas/list";
@@ -59,22 +53,14 @@ public class EmpresaController {
 
 	@PostMapping("/save")
 	public String saveEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
-		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
-			prepararModelParaFormulario(model, 0, empresa); // 0 porque não há ID definido ainda
-			result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
+			prepararModelParaFormulario(model, 0, empresa);
 			return "empresas/add";
 		}
 
 		try {
-			// Atribui a data de inserção à empresa
-			empresa.setDatInsercaoEmpresa(formattedDate);
-
-			// Salva a empresa (validações internas feitas no Service)
 			empresaService.saveEmpresa(empresa);
-
 		} catch (IllegalArgumentException e) {
-			// Captura erros de validação do Service e retorna para a página
 			model.addAttribute("erro", e.getMessage());
 			prepararModelParaFormulario(model, 0, empresa);
 			return "empresas/add";
@@ -85,10 +71,10 @@ public class EmpresaController {
 
 	@GetMapping("/cadastro/{id}")
 	public String showEmpresaDetails(@PathVariable int id, Model model) {
-		// Buscar a empresa pelo ID
 		Empresa empresa = empresaService.getEmpresaById(id);
-
-		// Buscar as inspeções vinculadas à empresa
+		if (empresa == null) {
+			throw new IllegalArgumentException("Empresa não encontrada.");
+		}
 		List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
 		model.addAttribute("empresa", empresa);
 		model.addAttribute("inspecoes", inspecoes);
@@ -97,8 +83,7 @@ public class EmpresaController {
 
 	@GetMapping("/cadastro/{id}/edit")
 	public String editEmpresa(@PathVariable int id, Model model) {
-		Empresa empresa = empresaService.getEmpresaById(id);
-		prepararModelParaFormulario(model, id, empresa); // Usa o método auxiliar para preparar o modelo
+		prepararModelParaFormulario(model, id, empresaService.getEmpresaById(id));
 		return "empresas/edit";
 	}
 
@@ -119,12 +104,11 @@ public class EmpresaController {
 				empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
 			}
 
-			// Atualiza a data de alteração
+			// Define o ID para a empresa
 			empresa.setCodEmpresa(id);
-			empresa.setDatAlteracaoEmpresa(formattedDate);
 
 			// Salva a empresa com validações internas no Service
-			empresaService.saveEmpresa(empresa);
+			empresaService.updateEmpresa(empresa);
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
@@ -136,10 +120,16 @@ public class EmpresaController {
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
 
-	@PostMapping("/cadastro/{id}/delete")
-	public String deleteEmpresa(@PathVariable int id) {
-		empresaService.deleteEmpresa(id);
-		return "redirect:/empresas";
+	@PostMapping("/empresas/cadastro/{id}/delete")
+	public String deleteEmpresa(@PathVariable int id, Model model) {
+	    try {
+	        empresaService.deleteEmpresa(id);
+	        model.addAttribute("success", "Empresa excluída com sucesso!");
+	    } catch (Exception e) {
+	        model.addAttribute("error", "Erro ao excluir a empresa: " + e.getMessage());
+	        return "empresas/list"; // Retorna para a lista com o erro exibido na mesma página
+	    }
+	    return "redirect:/empresas";
 	}
 
 	private void prepararModelParaFormulario(Model model, int id, Empresa empresa) {

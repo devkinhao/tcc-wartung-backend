@@ -13,7 +13,7 @@
 	<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
 	<!-- Flatpickr CSS -->
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.css">
-	
+
 	<style>
 		/* Definições para todos os componentes da tela */
 		* {
@@ -184,7 +184,7 @@
 			text-decoration: none;
 			text-align: center;
 		}
-		
+
 		/* Definições do footer da página */
 		.footer {
 			display: flex;
@@ -244,19 +244,19 @@
 			cursor: pointer;
 			border: 1px solid #78744c;
 		}
-		
+
 		/* Botões de paginação da datatable ao passar o mouse */
 		.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-		    border: 1px solid #2a4c61;
-		    background: #e5e4de;
+			border: 1px solid #2a4c61;
+			background: #e5e4de;
 			color: #303030 !important;
 		}
-		
+
 		/* Botão de paginação ativo da datatable ao passar o mouse */
 		.dataTables_wrapper .dataTables_paginate .paginate_button.current,
 		.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
 			border: 1px solid #2a4c61;
-		    background: #2a4c61;
+			background: #2a4c61;
 			color: white !important;
 		}
 
@@ -281,8 +281,8 @@
 		</a>
 
 		<div class="filtros">
-			<input type="text" id="filtroSuperBusca" class="input-filtro-super-busca" placeholder="Informe o CNPJ, razão social, ..."
-				title="Informe algum dado da empresa que deseja buscar">
+			<input type="text" id="filtroSuperBusca" class="input-filtro-super-busca"
+				placeholder="Informe o CNPJ, razão social, ..." title="Informe algum dado da empresa que deseja buscar">
 
 			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
 				<option value="selecionar-cidade-option" selected disabled>Cidade</option>
@@ -291,7 +291,8 @@
 				</option>
 			</select>
 
-			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Informe se a empresa é cliente ou não">
+			<select id="filtroLogCliente" class="combobox-filtro-log-cliente"
+				title="Informe se a empresa é cliente ou não">
 				<option value="selecionar-log-cliente-option" selected disabled>Cliente</option>
 				<option class="log-cliente-option" value="Sim">Sim</option>
 				<option class="log-cliente-option" value="Não">Não</option>
@@ -308,25 +309,38 @@
 			<table id="tabelaEmpresas">
 				<thead>
 					<tr>
-						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social</th>
-						<th style="min-width: 145.844px; max-width: 145.844px;" title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
-						<th style="min-width: 100.516px; max-width: 100.516px;" title="Cidade em que a empresa se localiza">Cidade</th>
-						<th style="min-width: 58.047px; max-width: 58.047px;" title="Informa se a empresa já é cliente ou não">Cliente</th>
-						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
-						<th style="min-width: 136.719px; max-width: 136.719px;" title="Número de inspeções ativas desta empresa">Inspeções Ativas</th>
-						<th style="min-width: 176.844px; max-width: 176.744px;" title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
+						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social
+						</th>
+						<th style="min-width: 145.844px; max-width: 145.844px;"
+							title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
+						<th style="min-width: 100.516px; max-width: 100.516px;"
+							title="Cidade em que a empresa se localiza">Cidade</th>
+						<th style="min-width: 58.047px; max-width: 58.047px;"
+							title="Informa se a empresa já é cliente ou não">Cliente</th>
+						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo
+							ABVTEX</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;"
+							title="Número de inspeções ativas desta empresa">Inspeções Ativas</th>
+						<th style="min-width: 176.844px; max-width: 176.744px;"
+							title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
 						<th style="min-width: 83.500px; max-width: 83.500px;"></th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr th:each="empresa : ${empresas}">
-						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.getNomRazaoSocial()}"></td>
-						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.getNumCnpjCliente()}"></td>
-						<td style="min-width: 100.516px; max-width: 100.516px;" th:text="${empresa.getCidade()?.getNomCidade()}"></td>
-						<td style="min-width: 58.047px; max-width: 58.047px;" th:text="${empresa.getLogCliente() ? 'Sim' : 'Não'}"></td>
-						<td style="min-width: 109.688px; max-width: 109.688px;" th:text="${empresa.getTipSeloAbvtex().displayValue}"></td>
-						<td style="min-width: 136.719px; max-width: 136.719px;" th:text="${empresa.getDatUltimaInspecaoFormatada()}"></td>
-						<td style="min-width: 176.844px; max-width: 176.744px;" th:text="${empresa.getDatProximaInspecaoFormatada()}"></td>
+
+					<tr th:each="empresa : ${empresasComDados}">
+						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.nomRazaoSocial}">
+						</td>
+						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.numCnpjCliente}">
+						</td>
+						<td style="min-width: 100.516px; max-width: 100.516px;" th:text="${empresa.nomCidade}"></td>
+						<td style="min-width: 58.047px; max-width: 58.047px;"
+							th:text="${empresa.logCliente ? 'Sim' : 'Não'}"></td>
+						<td style="min-width: 109.688px; max-width: 109.688px;" th:text="${empresa.tipSeloAbvtex}"></td>
+						<td style="min-width: 136.719px; max-width: 136.719px;"
+							th:text="${empresa.totalInspecoesAtivas}"></td>
+						<td style="min-width: 176.844px; max-width: 176.744px;"
+							th:text="${empresa.formatarDatas(empresa.menorDataVencimento)}"></td>
 						<td style="min-width: 83.500px; max-width: 83.500px;">
 							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}"
 								class="botao-detalhes" title="Ver detalhes da empresa">
@@ -334,6 +348,8 @@
 							</a>
 						</td>
 					</tr>
+
+
 				</tbody>
 			</table>
 		</div>
@@ -421,13 +437,13 @@
 					}
 				]
 			});
-/*
-			// Máscara para o CNPJ usando IMask
-			var maskOptions = {
-				mask: '00.000.000/0000-00'
-			};
-			var cnpjInput = document.getElementById('filtroSuperBusca');
-			var mask = IMask(cnpjInput, maskOptions);*/
+			/*
+						// Máscara para o CNPJ usando IMask
+						var maskOptions = {
+							mask: '00.000.000/0000-00'
+						};
+						var cnpjInput = document.getElementById('filtroSuperBusca');
+						var mask = IMask(cnpjInput, maskOptions);*/
 
 			// Aplicar filtros ao clicar no botão "Buscar"
 
@@ -435,12 +451,12 @@
 				var superBusca = $('#filtroSuperBusca').val();
 				var cidade = $('#filtroCidade').val();
 				var logCliente = $('#filtroLogCliente').val();
-				
+
 				if (superBusca) {
-				        table.search(superBusca); // Filtrar pela super busca (todas as colunas)
-				    } else {
-				        table.search(''); // Limpar o filtro de super busca
-				    }
+					table.search(superBusca); // Filtrar pela super busca (todas as colunas)
+				} else {
+					table.search(''); // Limpar o filtro de super busca
+				}
 
 				// Filtrar a tabela
 				//table.columns(1).search(cnpj); // Filtrar pelo CNPJ

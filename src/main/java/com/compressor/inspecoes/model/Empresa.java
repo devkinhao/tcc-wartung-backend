@@ -3,9 +3,11 @@ package com.compressor.inspecoes.model;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,7 +17,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
@@ -43,16 +47,23 @@ public class Empresa {
 	private String numCelular;
 	private String desEmail;
 	private boolean logCliente;
-	private LocalDate datUltimaInspecao;
-	private LocalDate datProximaInspecao;
 	@Enumerated(EnumType.STRING)
 	private SeloAbvtexEnum tipSeloAbvtex;
 	private Timestamp datInsercaoEmpresa;
 	private Timestamp datAlteracaoEmpresa;
 
+	@Transient // Marca este campo para não ser persistido no banco de dados
+	private LocalDate menorDataVencimento;
+
+	@Transient
+	private int numeroInspecoesAtivas;
+
 	@ManyToOne
 	@JoinColumn(name = "COD_CIDADE")
 	private Cidade cidade;
+
+	@OneToMany(mappedBy = "empresa", cascade = CascadeType.PERSIST, orphanRemoval = false)
+	private List<Inspecao> inspecoes;
 
 	public Empresa() {
 	}
@@ -62,8 +73,8 @@ public class Empresa {
 			@NotBlank(message = "CNPJ é obrigatório") @Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}", message = "CNPJ inválido") String numCnpjCliente,
 			@NotBlank(message = "Logradouro é obrigatório") String desLogradouro, String desComplemento,
 			String nomBairro, String numResidencia, String numCep, String numTelefone, String numCelular,
-			String desEmail, boolean logCliente, LocalDate datUltimaInspecao, LocalDate datProximaInspecao,
-			SeloAbvtexEnum tipSeloAbvtex, Timestamp datInsercaoEmpresa, Timestamp datAlteracaoEmpresa, Cidade cidade) {
+			String desEmail, boolean logCliente, SeloAbvtexEnum tipSeloAbvtex, Timestamp datInsercaoEmpresa,
+			Timestamp datAlteracaoEmpresa, Cidade cidade) {
 		this.codEmpresa = codEmpresa;
 		this.nomFantasia = nomFantasia;
 		this.nomRazaoSocial = nomRazaoSocial;
@@ -77,8 +88,6 @@ public class Empresa {
 		this.numCelular = numCelular;
 		this.desEmail = desEmail;
 		this.logCliente = logCliente;
-		this.datUltimaInspecao = datUltimaInspecao;
-		this.datProximaInspecao = datProximaInspecao;
 		this.tipSeloAbvtex = tipSeloAbvtex;
 		this.datInsercaoEmpresa = datInsercaoEmpresa;
 		this.datAlteracaoEmpresa = datAlteracaoEmpresa;
@@ -191,22 +200,6 @@ public class Empresa {
 		this.logCliente = logCliente;
 	}
 
-	public LocalDate getDatUltimaInspecao() {
-		return datUltimaInspecao;
-	}
-
-	public void setDatUltimaInspecao(LocalDate datUltimaInspecao) {
-		this.datUltimaInspecao = datUltimaInspecao;
-	}
-
-	public LocalDate getDatProximaInspecao() {
-		return datProximaInspecao;
-	}
-
-	public void setDatProximaInspecao(LocalDate datProximaInspecao) {
-		this.datProximaInspecao = datProximaInspecao;
-	}
-
 	public SeloAbvtexEnum getTipSeloAbvtex() {
 		return tipSeloAbvtex;
 	}
@@ -239,12 +232,32 @@ public class Empresa {
 		this.cidade = cidade;
 	}
 
-	public String getDatUltimaInspecaoFormatada() {
-		return datUltimaInspecao != null ? datUltimaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
+	public List<Inspecao> getInspecoes() {
+		return inspecoes;
 	}
 
-	public String getDatProximaInspecaoFormatada() {
-		return datProximaInspecao != null ? datProximaInspecao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
+	public LocalDate getMenorDataVencimento() {
+		return menorDataVencimento;
+	}
+
+	public String formatarDatas(LocalDate data) {
+		if (data != null) {
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			return data.format(formatter);
+		}
+		return null;
+	}
+
+	public void setMenorDataVencimento(LocalDate menorDataVencimento) {
+		this.menorDataVencimento = menorDataVencimento;
+	}
+
+	public int getNumeroInspecoesAtivas() {
+		return numeroInspecoesAtivas;
+	}
+
+	public void setNumeroInspecoesAtivas(int numeroInspecoesAtivas) {
+		this.numeroInspecoesAtivas = numeroInspecoesAtivas;
 	}
 
 	@Override
@@ -253,10 +266,9 @@ public class Empresa {
 				+ nomRazaoSocial + ", numCnpjCliente=" + numCnpjCliente + ", desLogradouro=" + desLogradouro
 				+ ", desComplemento=" + desComplemento + ", nomBairro=" + nomBairro + ", numResidencia=" + numResidencia
 				+ ", numCep=" + numCep + ", numTelefone=" + numTelefone + ", numCelular=" + numCelular + ", desEmail="
-				+ desEmail + ", logCliente=" + logCliente + ", datUltimaInspecao=" + datUltimaInspecao
-				+ ", datProximaInspecao=" + datProximaInspecao + ", tipSeloAbvtex=" + tipSeloAbvtex
-				+ ", datInsercaoEmpresa=" + datInsercaoEmpresa + ", datAlteracaoEmpresa=" + datAlteracaoEmpresa
-				+ ", cidade=" + cidade + "]";
+				+ desEmail + ", logCliente=" + logCliente + ", datUltimaInspecao=" + ", datProximaInspecao="
+				+ ", tipSeloAbvtex=" + tipSeloAbvtex + ", datInsercaoEmpresa=" + datInsercaoEmpresa
+				+ ", datAlteracaoEmpresa=" + datAlteracaoEmpresa + ", cidade=" + cidade + "]";
 	}
 
 }

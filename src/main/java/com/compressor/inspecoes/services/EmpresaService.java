@@ -1,13 +1,17 @@
 package com.compressor.inspecoes.services;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.compressor.inspecoes.dtos.EmpresaComDadosDTO;
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.repositories.EmpresaRepository;
+import com.compressor.inspecoes.repositories.InspecaoRepository;
 
 @Service
 @Transactional
@@ -15,9 +19,12 @@ public class EmpresaService {
 
 	@Autowired
 	private EmpresaRepository empresaRepository;
+	
+	@Autowired
+    private InspecaoRepository inspecaoRepository;
 
 	public List<Empresa> getAllEmpresas() {
-		return empresaRepository.findAllByOrderByDatProximaInspecaoAsc();
+		return empresaRepository.findAllByOrderByNomRazaoSocialAsc();
 	}
 
 	public Empresa getEmpresaById(int id) {
@@ -26,30 +33,49 @@ public class EmpresaService {
 	}
 
 	public void saveEmpresa(Empresa empresa) {
-		validarDatas(empresa);
 		validarCnpj(empresa.getNumCnpjCliente());
+		if (empresa.getDatInsercaoEmpresa() == null) {
+	        empresa.setDatInsercaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
+	    }
 		empresaRepository.save(empresa);
 	}
 
-	public void deleteEmpresa(int id) {
-		empresaRepository.deleteById(id);
+	public void updateEmpresa(Empresa empresa) {
+	    // Garante que a data de alteração seja atribuída
+	    empresa.setDatAlteracaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));
+
+	    // Atualiza a empresa no banco de dados
+	    empresaRepository.save(empresa);
 	}
 
-	// Valida se a data da próxima inspeção é inferior a data da última inspeção
-	public void validarDatas(Empresa empresa) {
-		if (empresa.getDatProximaInspecao() != null && empresa.getDatUltimaInspecao() != null) {
-			if (empresa.getDatProximaInspecao().isBefore(empresa.getDatUltimaInspecao())) {
-				throw new IllegalArgumentException(
-						"A data de vencimento deve ser maior que a data da última inspeção.");
-			}
+	public void deleteEmpresa(int id) {
+        Empresa empresa = empresaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Empresa não encontrada"));
+
+        // Verificar se existem inspeções associadas
+        if (inspecaoRepository.existsByEmpresaCodEmpresa(id)) {
+            throw new IllegalArgumentException("Não é possível excluir a empresa porque há inspeções associadas.");
+        }
+
+        // Excluir a empresa
+        empresaRepository.delete(empresa);
+    }
+
+	// Valida se o CNPJ já está cadastrado
+	public void validarCnpj(String cnpj) {
+		if (empresaRepository.existsByNumCnpjCliente(cnpj)) {
+			throw new IllegalArgumentException("O CNPJ informado já está cadastrado: " + cnpj);
 		}
 	}
-	
-	// Valida se o CNPJ já está cadastrado
-    public void validarCnpj(String cnpj) {
-        if (empresaRepository.existsByNumCnpjCliente(cnpj)) {
-            throw new IllegalArgumentException("O CNPJ informado já está cadastrado: " + cnpj);
-        }
-    }
+
+	public List<EmpresaComDadosDTO> getEmpresasComDados() {
+		List<Object[]> results = empresaRepository.findEmpresasComDados();
+		return results.stream()
+				.map(row -> new EmpresaComDadosDTO((Integer) row[0], (String) row[1], (String) row[2], (String) row[3],
+						(Boolean) row[4], // logCliente
+						(String) row[5], row[6] != null ? ((java.sql.Date) row[6]).toLocalDate() : null,
+						((Long) row[7])))
+				.toList();
+	}
 
 }

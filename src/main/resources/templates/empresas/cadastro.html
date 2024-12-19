@@ -127,20 +127,6 @@
 					class="form-control" disabled />
 			</div>
 
-			<!-- Última Inspeção -->
-			<div class="col-md-6">
-				<label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
-				<input type="text" id="datUltimaInspecao" th:field="*{datUltimaInspecao}" class="form-control"
-					disabled />
-			</div>
-
-			<!-- Próxima Inspeção -->
-			<div class="col-md-6">
-				<label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
-				<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}" class="form-control"
-					disabled />
-			</div>
-
 		</form>
 
 		<!-- Botões -->
@@ -156,6 +142,11 @@
 					onclick="return confirm('Tem certeza que deseja excluir esta empresa?');">Excluir</button>
 			</form>
 		</div>
+
+		<div class="alert alert-danger" th:if="${erro}">
+			<p th:text="${error}"></p>
+		</div>
+
 		<!-- teste TABLE-->
 		<h1>Inspeções</h1>
 
@@ -167,16 +158,18 @@
 					<th>Vencimento</th>
 					<th>Observações</th>
 					<th>Tipo do serviço</th>
+					<th>Ativa?</th>
 					<th>Ação</th>
 				</tr>
 			</thead>
 			<tbody>
 				<!-- Preenchendo a tabela com as inspeções vinculadas à empresa -->
 				<tr th:each="inspecao : ${inspecoes}">
-					<td th:text="${inspecao.datInspecao}"></td>
-					<td th:text="${inspecao.datVencimentoInspecao}"></td>
+					<td th:text="${inspecao.formatarDatas(inspecao.getDatInspecao())}"></td>
+					<td th:text="${inspecao.formatarDatas(inspecao.getDatVencimentoInspecao())}"></td>
 					<td th:text="${inspecao.desObservacoes}"></td>
 					<td th:text="${inspecao.getServico().desServico}"></td>
+					<td th:text="${inspecao.getLogAtivoInativo() ? 'Sim' : 'Não'}"></td>
 					<td>
 						<!-- Link para ver os documentos vinculados à inspeção -->
 						<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}">Ver Documentos</a>

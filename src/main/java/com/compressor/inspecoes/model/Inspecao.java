@@ -2,6 +2,7 @@ package com.compressor.inspecoes.model;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -132,6 +133,14 @@ public class Inspecao {
 
 	public void setServico(Servico servico) {
 		this.servico = servico;
+	}
+	
+	public String formatarDatas(LocalDate data) {
+		if (data != null) {
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			return data.format(formatter);
+		}
+		return null;
 	}
 
 }

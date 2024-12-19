@@ -75,7 +75,7 @@
 				<div class="form-col">
 					<label for="numCnpjCliente" class="form-label">CNPJ</label>
 					<input type="text" id="numCnpjCliente" th:field="*{numCnpjCliente}" class="form-control" required
-						placeholder="00.000.000/0000-00" disabled />
+						placeholder="00.000.000/0000-00" readonly />
 				</div>
 				<div class="form-col">
 					<label for="cidade" class="form-label">Cidade</label>
@@ -159,22 +159,6 @@
 				</div>
 			</div>
 
-			<!-- Última Inspeção e Próxima Inspeção -->
-			<div class="form-row">
-				<div class="form-col">
-					<label for="datUltimaInspecao" class="form-label">Última Inspeção</label>
-					<input type="text" id="datUltimaInspecao" th:field="*{datUltimaInspecao}"
-						th:value="${@thymeleafDateUtils.formatLocalDate(empresa.datUltimaInspecao, 'yyyy-MM-dd')}" class="form-control" />
-
-				</div>
-				<div class="form-col">
-					<label for="datProximaInspecao" class="form-label">Vencimento Inspeção</label>
-					<input type="text" id="datProximaInspecao" th:field="*{datProximaInspecao}"
-						th:value="${@thymeleafDateUtils.formatLocalDate(empresa.datProximaInspecao, 'yyyy-MM-dd')}" class="form-control" />
-				</div>
-			</div>
-
-
 			<div class="alert alert-danger" th:if="${erro}">
 				<p th:text="${erro}"></p>
 			</div>
@@ -189,9 +173,9 @@
 	</div>
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+	<!--<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-	<script>
+	<!--<script>
 		flatpickr("#datUltimaInspecao", {
 		    altInput: true,
 		    altFormat: "d/m/Y",
@@ -205,7 +189,7 @@
 		    dateFormat: "d/m/Y", // Alinha com o formato do backend
 		    allowInput: true
 		});
-	</script>
+	</script>-->
 </body>
 
 </html>

@@ -136,9 +136,10 @@
 				class="btn btn-warning btn-large">Editar</a>
 
 			<!-- Botão Excluir (em formulário separado) -->
-			<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post" style="display:inline;">
+			<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post"
+				style="display:inline;">
 				<button type="submit" class="btn btn-danger btn-large"
-			        onclick="return confirm('Tem certeza que deseja excluir esta empresa?');">Excluir</button>
+					onclick="return confirm('Tem certeza que deseja excluir esta empresa?');">Excluir</button>
 			</form>
 		</div>
 
@@ -186,7 +187,9 @@
 
 	<script>
 		$(document).ready(function () {
-			$('#inspecaoTable').DataTable(); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
+			$('#inspecaoTable').DataTable({
+				order: []
+			}); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
 		});
 	</script>
 

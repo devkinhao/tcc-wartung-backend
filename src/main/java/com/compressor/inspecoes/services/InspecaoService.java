@@ -24,7 +24,7 @@ public class InspecaoService {
         Empresa empresa = empresaService.getEmpresaById(codEmpresa);
 
         // Buscar as inspeções vinculadas à empresa
-        return inspecaoRepository.findByEmpresa(empresa);
+        return inspecaoRepository.findByEmpresaOrderByLogAtivoInativoDescDatVencimentoInspecaoAsc(empresa);
     }
     
     public Inspecao saveInspecao(Inspecao inspecao) {

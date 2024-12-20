@@ -11,7 +11,7 @@ import com.compressor.inspecoes.model.Inspecao;
 @Repository
 public interface InspecaoRepository extends JpaRepository<Inspecao, Integer> {
 
-    List<Inspecao> findByEmpresa(Empresa empresa);
+	List<Inspecao> findByEmpresaOrderByLogAtivoInativoDescDatVencimentoInspecaoAsc(Empresa empresa);
     
     boolean existsByEmpresaCodEmpresa(int codEmpresa);
 

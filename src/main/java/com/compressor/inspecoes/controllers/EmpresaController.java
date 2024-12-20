@@ -120,17 +120,26 @@ public class EmpresaController {
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
 
-	@PostMapping("/empresas/cadastro/{id}/delete")
+	@PostMapping("/cadastro/{id}/delete")
 	public String deleteEmpresa(@PathVariable int id, Model model) {
 	    try {
 	        empresaService.deleteEmpresa(id);
-	        model.addAttribute("success", "Empresa excluída com sucesso!");
-	    } catch (Exception e) {
+	    } catch (IllegalArgumentException e) {
+	        // Recuperar a empresa e as inspeções associadas
+	        Empresa empresa = empresaService.getEmpresaById(id);
+	        List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
+
+	        // Adicionar ao modelo para a exibição na página de cadastro
+	        model.addAttribute("empresa", empresa);
+	        model.addAttribute("inspecoes", inspecoes);
+	        
+	        // Adicionar mensagem de erro
 	        model.addAttribute("error", "Erro ao excluir a empresa: " + e.getMessage());
-	        return "empresas/list"; // Retorna para a lista com o erro exibido na mesma página
+	        return "empresas/cadastro"; // Voltar para a página de cadastro
 	    }
-	    return "redirect:/empresas";
+	    return "redirect:/empresas"; // Redirecionar para a lista de empresas
 	}
+
 
 	private void prepararModelParaFormulario(Model model, int id, Empresa empresa) {
 		model.addAttribute("cidades", cidadeService.findAll());

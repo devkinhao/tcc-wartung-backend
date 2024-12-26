@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.compressor.inspecoes.dtos.EmpresaComDadosDTO;
 import com.compressor.inspecoes.model.Empresa;
+import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 import com.compressor.inspecoes.repositories.EmpresaRepository;
 import com.compressor.inspecoes.repositories.InspecaoRepository;
 
@@ -65,13 +66,23 @@ public class EmpresaService {
 	}
 
 	public List<EmpresaComDadosDTO> getEmpresasComDados() {
-		List<Object[]> results = empresaRepository.findEmpresasComDados();
-		return results.stream()
-				.map(row -> new EmpresaComDadosDTO((Integer) row[0], (String) row[1], (String) row[2], (String) row[3],
-						(Boolean) row[4], // logCliente
-						(String) row[5], row[6] != null ? ((java.sql.Date) row[6]).toLocalDate() : null,
-						((Long) row[7])))
-				.toList();
+	    List<Object[]> results = empresaRepository.findEmpresasComDados();
+	    return results.stream()
+	            .map(row -> {
+	                SeloAbvtexEnum selo = row[5] != null ? SeloAbvtexEnum.valueOf((String) row[5]) : null;
+	                return new EmpresaComDadosDTO(
+	                        (Integer) row[0], 
+	                        (String) row[1], 
+	                        (String) row[2], 
+	                        (String) row[3],
+	                        (Boolean) row[4], 
+	                        selo, // Converte o valor de String para SeloAbvtexEnum
+	                        row[6] != null ? ((java.sql.Date) row[6]).toLocalDate() : null,
+	                        (Long) row[7]
+	                );
+	            })
+	            .toList();
 	}
+
 
 }

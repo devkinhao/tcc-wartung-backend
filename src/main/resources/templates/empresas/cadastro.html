@@ -188,7 +188,27 @@
 	<script>
 		$(document).ready(function () {
 			$('#inspecaoTable').DataTable({
-				order: []
+				order: [],
+				language: { // Define as configurações de linguagem
+					processing: "Processando...",
+					info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ inspeções",
+					infoEmpty: "Mostrando 0 empresas",
+					infoFiltered: "(Filtrado de _MAX_)",
+					zeroRecords: "Nenhuma inspeção encontrada",
+					emptyTable: "Nenhum dado disponível nesta tabela",
+
+				},
+				info: false, // Remover info da tabela
+				pageLength: 50, // Define um tamanho padrão para o número de registros que aparecem
+				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
+				searching: false, // Desabilita a pesquisa da tabela
+				paging: false, // Remove a paginação da tabela
+				columnDefs: [ // Remove a ordenação de todas as colunas
+					{
+						targets: [0, 1, 2, 3, 4, 5],
+						orderable: false
+					}
+				]
 			}); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
 		});
 	</script>

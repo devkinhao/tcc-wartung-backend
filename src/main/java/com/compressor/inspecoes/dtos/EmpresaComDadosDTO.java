@@ -3,6 +3,8 @@ package com.compressor.inspecoes.dtos;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
+
 public class EmpresaComDadosDTO {
 
 	private Integer codEmpresa;
@@ -10,12 +12,12 @@ public class EmpresaComDadosDTO {
 	private String numCnpjCliente;
 	private String nomCidade;
 	private Boolean logCliente;
-	private String tipSeloAbvtex;
+	private SeloAbvtexEnum tipSeloAbvtex;
 	private LocalDate menorDataVencimento;
 	private Long totalInspecoesAtivas;
 
 	public EmpresaComDadosDTO(Integer codEmpresa, String nomRazaoSocial, String numCnpjCliente, String nomCidade,
-			Boolean logCliente, String tipSeloAbvtex, LocalDate menorDataVencimento, Long totalInspecoesAtivas) {
+			Boolean logCliente, SeloAbvtexEnum tipSeloAbvtex, LocalDate menorDataVencimento, Long totalInspecoesAtivas) {
 		this.codEmpresa = codEmpresa;
 		this.nomRazaoSocial = nomRazaoSocial;
 		this.numCnpjCliente = numCnpjCliente;
@@ -66,11 +68,11 @@ public class EmpresaComDadosDTO {
 		this.logCliente = logCliente;
 	}
 
-	public String getTipSeloAbvtex() {
+	public SeloAbvtexEnum getTipSeloAbvtex() {
 		return tipSeloAbvtex;
 	}
 
-	public void setTipSeloAbvtex(String tipSeloAbvtex) {
+	public void setTipSeloAbvtex(SeloAbvtexEnum tipSeloAbvtex) {
 		this.tipSeloAbvtex = tipSeloAbvtex;
 	}
 

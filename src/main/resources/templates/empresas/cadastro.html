@@ -5,33 +5,147 @@
 	<title>Detalhes da Empresa</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+	
+	<style>
+		/* Definições das labels dos campos de texto do formulário */
+		.label-formulario {
+			display: block;
+			width: 180px;
+			margin: 20px 15px 20px 0;
+			color: #303030;
+			text-align: right;
+			font-size: 18px;
+		}
+		
+		/* Definições do asterisco de campo obrigatório */
+		.campo-obrigatorio {
+			color: #78744c;
+		}
+		
+		/* Definições dos campos de texto do formulário */
+		.input-formulario {
+			width: 198px;
+			margin: 20px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+		
+		/* Definições das caixas de seleção do formulário */
+		.combobox-formulario {
+			width: 220px;
+			margin: 20px 0;
+			padding: 4px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+		
+		/* Definições dos botões de adicionar inspeção, salvar, limpar campos e fechar */
+		.botao-adicionar-inspecao,
+		.botao-salvar,
+		.botao-fechar {
+			width: 250px;
+			margin-bottom: 50px;
+			padding: 10px 0;
+			border-radius: 5px;
+			border: none;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+		}
+		
+		/* Definições do botão de salvar */
+		.botao-salvar {
+			width: 150px;
+		}
+		
+		/* Definições do botão de fechar */
+		.botao-fechar {
+			width: 150px;
+			margin-left: 20px;
+			background-color: #9e9d99;
+		}
 
-</head>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<style>
-	.form-control:focus:disabled {
-		border-color: #ccc;
-	}
-
-	h1 {
-		text-align: center;
-		color: #007bff;
-	}
-
-	/* Botão "Voltar para a Lista" no canto superior esquerdo */
-	.btn-back {
-		position: absolute;
-		top: 20px;
-		left: 20px;
-	}
-
-	/* Estilo para botões maiores */
-	.btn-large {
-		font-size: 1.2rem;
-		padding: 10px 20px;
-		width: 200px;
-	}
-</style>
+		/* Definições do fundo transparente */
+		#visualizacaoAdicionarInspecao {
+			display: none;
+			position: absolute;
+		    top: 0;
+		    left: 0;
+			min-width: 1330px;
+		    width: 100%;
+			min-height: 840px;
+			height: 100vh;
+			justify-content: center;
+			align-items: center;
+			background-color: rgb(48, 48, 48, 0.5);
+		}
+		
+		/* Definições do container de adicionar uma inspeção */
+		.container-adicionar-inspecao {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			width: 930px;
+			border-radius: 5px;
+			background-color: #e5e4de;
+		}
+		
+		/* Definições do título secundário */
+		h2 {
+			margin: 25px 0;
+			color: #2a4c61;
+			font-size: 24px;
+			text-align: center;
+		}
+		
+		/* Definições do container dos campos em adicionar nova inspeção */
+		.container-campos-nova-inspecao {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			flex-direction: column;
+			width: 883px;
+			margin-bottom: 30px;
+			border-radius: 5px;
+			border: 1px solid #78744c;
+		}
+		
+		
+		/* ----- Hovers ----- */
+		
+		/* Botões verdes ao passar o mouse */
+		.botao-adicionar-inspecao:hover,
+		.botao-salvar:hover {
+			cursor: pointer;
+			background-color: #9c9662;
+		}
+		
+		/* Botões cinzas ao passar o mouse */
+		.botao-fechar:hover {
+			cursor: pointer;
+			background-color: #bdbcb7;
+		}
+		
+		/* Inputs ao passar o mouse */
+		.input-formulario:hover {
+			cursor: text;
+			border: 1px solid #78744c;
+		}
+		
+		/* Campos de seleção ao passar o mouse */
+		.combobox-formulario {
+			cursor: pointer;
+			border: 1px solid #78744c;
+		}
+	</style>
 </head>
 
 <body>
@@ -179,7 +293,63 @@
 		</table>
 
 	</div>
+	
+	<button type="button" onclick="abrirVisualizacaoInspecao()" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
 
+	<div id="visualizacaoAdicionarInspecao">
+		<div class="container-adicionar-inspecao">
+			<h2>Adicionar Inspeção</h2>
+			<div class="container-campos-nova-inspecao">
+				<div style="display: flex;">
+					<label for="desServico" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<input type="text"
+						   id="desServico"
+						   class="input-formulario"
+						   required
+						   title="Informe o tipo de inspeção que foi realizada"
+					/>
+					
+					<label for="desObservacoes" class="label-formulario">Descrição:</label>
+					<input type="text"
+						   id="desObservacoes"
+						   class="input-formulario"
+						   title="Adicione uma descrição ao que foi inspecionado"
+					/>
+				</div>
+				
+				<div style="display: flex;">
+					<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<input type="text"
+						   id="datInspecao"
+						   class="input-formulario"
+						   required
+						   title="Informe a data de realização da inspeção"
+					/>
+					
+					<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento:</label>
+					<input type="text"
+						   id="datVencimentoInspecao"
+						   class="input-formulario"
+						   title="Informe a data de vencimento da inspeção, se houver"
+					/>
+				</div>
+				
+				<div style="display: flex;">
+					<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não" style="margin-right: 415px;">
+						<option value="true">Sim</option>
+						<option value="false">Não</option>
+					</select>
+				</div>
+			</div>
+			
+			<div>
+				<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados informados e finalizar o cadastro de uma nova empresa">Salvar</button>
+				<button type="button" onclick="fecharVisualizacao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+			</div>
+		</div>
+	</div>
+	
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script type="text/javascript" charset="utf8"
@@ -211,8 +381,17 @@
 				]
 			}); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
 		});
+		
+		// Abre a visualização de adicionar uma inspeção
+		function abrirVisualizacaoInspecao() {
+			document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
+		}
+		
+		// Fecha a visualização de adicionar uma inspeção
+		function fecharVisualizacao() {
+			document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
+		}
 	</script>
-
 </body>
 
 </html>

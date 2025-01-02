@@ -27,7 +27,7 @@
 		body {
 			min-height: 100vh;
 			height: 100%;
-			min-width: 1350px;
+			min-width: 1330px;
 			width: 100%;
 			background: #e5e4de;
 		}
@@ -64,7 +64,7 @@
 		/* Definições do container de inputs de filtro */
 		.filtros {
 			display: flex;
-			margin: 0 278px 30px 0;
+			margin: 0 73px 30px 0;
 		}
 
 		/* Definições do campo de texto para filtrar a tabela pela super busca*/
@@ -79,9 +79,10 @@
 			font-size: 18px;
 		}
 
-		/* Definições da caixa de seleção para filtrar a tabela por cidade e log-cliente */
+		/* Definições da caixa de seleção para filtrar a tabela por cidade, log-cliente e mês */
 		.combobox-filtro-cidade,
-		.combobox-filtro-log-cliente {
+		.combobox-filtro-log-cliente,
+		.combobox-filtro-mes {
 			width: 185px;
 			margin: 30px 0 30px 20px;
 			padding: 5px 10px;
@@ -240,7 +241,8 @@
 
 		/* Campos de seleção ao passar o mouse */
 		.combobox-filtro-cidade:hover,
-		.combobox-filtro-log-cliente:hover {
+		.combobox-filtro-log-cliente:hover,
+		.combobox-filtro-mes:hover {
 			cursor: pointer;
 			border: 1px solid #78744c;
 		}
@@ -266,7 +268,8 @@
 		/* Inputs e campos de seleção ao serem focados pelo mouse */
 		.input-filtro-super-busca:focus,
 		.combobox-filtro-cidade:focus,
-		.combobox-filtro-log-cliente:focus {
+		.combobox-filtro-log-cliente:focus,
+		.combobox-filtro-mes:focus {
 			outline: none;
 			border: 1px solid #78744c;
 		}			
@@ -276,33 +279,45 @@
 <body>
 	<div class="container">
 		<h1>Lista de Empresas</h1>
-		<a href="/empresas/add" class="botao-adicionar-empresa" title="Ir para a tela de adicionar uma nova empresa">
-			Adicionar Nova Empresa
-		</a>
+		<a href="/empresas/add" class="botao-adicionar-empresa" title="Ir para a tela de adicionar uma nova empresa">Adicionar Nova Empresa</a>
 
 		<div class="filtros">
-			<input type="text" id="filtroSuperBusca" class="input-filtro-super-busca"
-				placeholder="Informe o CNPJ, razão social, ..." title="Informe algum dado da empresa que deseja buscar">
+			<input type="text"
+				   id="filtroSuperBusca"
+				   class="input-filtro-super-busca"
+				   placeholder="Insira um dado de busca"
+				   title="Informe algum dado da empresa que deseja buscar"
+			>
 
 			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
 				<option value="selecionar-cidade-option" selected disabled>Cidade</option>
-				<option class="cidade-option" th:each="cidade : ${cidades}" th:value="${cidade.getNomCidade()}"
-					th:text="${cidade.getNomCidade()}">
-				</option>
+				<option class="cidade-option" th:each="cidade : ${cidades}" th:value="${cidade.getNomCidade()}" th:text="${cidade.getNomCidade()}"></option>
 			</select>
 
-			<select id="filtroLogCliente" class="combobox-filtro-log-cliente"
-				title="Informe se a empresa é cliente ou não">
+			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Informe se a empresa é cliente ou não">
 				<option value="selecionar-log-cliente-option" selected disabled>Cliente</option>
 				<option class="log-cliente-option" value="Sim">Sim</option>
 				<option class="log-cliente-option" value="Não">Não</option>
 			</select>
+			
+			<select id="filtroMes" class="combobox-filtro-mes" title="Informe o mês de vencimento">
+					<option value="" selected disabled>Mês</option>
+				    <option value="01">Janeiro</option>
+				    <option value="02">Fevereiro</option>
+				    <option value="03">Março</option>
+				    <option value="04">Abril</option>
+				    <option value="05">Maio</option>
+				    <option value="06">Junho</option>
+				    <option value="07">Julho</option>
+				    <option value="08">Agosto</option>
+				    <option value="09">Setembro</option>
+				    <option value="10">Outubro</option>
+				    <option value="11">Novembro</option>
+				    <option value="12">Dezembro</option>
+			</select>
 
-			<button id="buscarFiltro" class="botao-buscar-filtro"
-				title="Buscar por dados na tabela de acordo com os filtros selecionados">Buscar</button>
-			<button id="limparFiltro" class="botao-limpar-filtro" title="Limpar os filtros selecionados">
-				Limpar Filtros
-			</button>
+			<button id="buscarFiltro" class="botao-buscar-filtro" title="Buscar por dados na tabela de acordo com os filtros selecionados">Buscar</button>
+			<button id="limparFiltro" class="botao-limpar-filtro" title="Limpar os filtros selecionados">Limpar Filtros</button>
 		</div>
 
 		<div class="tabela-empresas">
@@ -311,41 +326,27 @@
 					<tr>
 						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social
 						</th>
-						<th style="min-width: 145.844px; max-width: 145.844px;"
-							title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
-						<th style="min-width: 100.516px; max-width: 100.516px;"
-							title="Cidade em que a empresa se localiza">Cidade</th>
-						<th style="min-width: 58.047px; max-width: 58.047px;"
-							title="Informa se a empresa já é cliente ou não">Cliente</th>
-						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo
-							ABVTEX</th>
-						<th style="min-width: 136.719px; max-width: 136.719px;"
-							title="Número de inspeções ativas desta empresa">Inspeções Ativas</th>
-						<th style="min-width: 176.844px; max-width: 176.744px;"
-							title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
+						<th style="min-width: 145.844px; max-width: 145.844px;" title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
+						<th style="min-width: 100.516px; max-width: 100.516px;" title="Cidade em que a empresa se localiza">Cidade</th>
+						<th style="min-width: 58.047px; max-width: 58.047px;" title="Informa se a empresa já é cliente ou não">Cliente</th>
+						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;" title="Número de inspeções ativas desta empresa">Inspeções Ativas</th>
+						<th style="min-width: 176.844px; max-width: 176.744px;" title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
 						<th style="min-width: 83.500px; max-width: 83.500px;"></th>
 					</tr>
 				</thead>
 				<tbody>
 
 					<tr th:each="empresa : ${empresasComDados}">
-						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.nomRazaoSocial}">
-						</td>
-						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.numCnpjCliente}">
-						</td>
+						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.nomRazaoSocial}"></td>
+						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.numCnpjCliente}"></td>
 						<td style="min-width: 100.516px; max-width: 100.516px;" th:text="${empresa.nomCidade}"></td>
-						<td style="min-width: 58.047px; max-width: 58.047px;"
-							th:text="${empresa.logCliente ? 'Sim' : 'Não'}"></td>
+						<td style="min-width: 58.047px; max-width: 58.047px;" th:text="${empresa.logCliente ? 'Sim' : 'Não'}"></td>
 						<td style="min-width: 109.688px; max-width: 109.688px;" th:text="${empresa.tipSeloAbvtex.displayValue}"></td>
-						<td style="min-width: 136.719px; max-width: 136.719px;"
-							th:text="${empresa.totalInspecoesAtivas}"></td>
-						<td style="min-width: 176.844px; max-width: 176.744px;"
-							th:text="${empresa.formatarDatas(empresa.menorDataVencimento)}"></td>
+						<td style="min-width: 136.719px; max-width: 136.719px;" th:text="${empresa.totalInspecoesAtivas}"></td>
+						<td style="min-width: 176.844px; max-width: 176.744px;" th:text="${empresa.formatarDatas(empresa.menorDataVencimento)}"></td>
 						<td style="min-width: 83.500px; max-width: 83.500px;">
-							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}"
-								class="botao-detalhes" title="Ver detalhes da empresa">
-								Detalhes
-							</a>
+							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}" class="botao-detalhes" title="Ver detalhes da empresa">Detalhes</a>
 						</td>
 					</tr>
 
@@ -431,10 +432,10 @@
 					}
 				]
 			});
+			
 			$('#tabelaEmpresas').show();
 							
 			// Aplicar filtros ao clicar no botão "Buscar"
-
 			$('#buscarFiltro').on('click', function () {
 				var superBusca = $('#filtroSuperBusca').val();
 				var cidade = $('#filtroCidade').val();
@@ -468,9 +469,9 @@
 				$('#filtroSuperBusca').val('');
 				$('#filtroCidade').val('selecionar-cidade-option');
 				$('#filtroLogCliente').val('selecionar-log-cliente-option');
+				$('#filtroMes').val('');
 				table.search('').columns().search('').draw();
 			});
-
 		});
 	</script>
 </body>

@@ -440,6 +440,7 @@
 				var superBusca = $('#filtroSuperBusca').val();
 				var cidade = $('#filtroCidade').val();
 				var logCliente = $('#filtroLogCliente').val();
+				var mesSelecionado = $('#filtroMes').val(); // Obtém o mês selecionado
 
 				if (superBusca) {
 					table.search(superBusca); // Filtrar pela super busca (todas as colunas)
@@ -461,7 +462,19 @@
 				} else {
 					table.columns(3).search(''); // Limpa o filtro de log_cliente
 				}
+				
+				// Filtrar pelo mês selecionado
+				if (mesSelecionado) {
+				    // Cria uma expressão regular para filtrar pelo mês selecionado
+				    const regexMes = `.*\\/${mesSelecionado}\\/.*`; // Exemplo: para "01", busca "*/01/*"
 
+				    // Aplica o filtro na coluna de vencimento (índice 6)
+				    table.columns(6).search(regexMes, true, false); // true: regex, false: busca exata
+				} else {
+				    // Limpa o filtro de mês se não houver seleção
+				    table.columns(6).search('');
+				}
+				
 				table.draw(); // Atualiza a tabela
 			});
 

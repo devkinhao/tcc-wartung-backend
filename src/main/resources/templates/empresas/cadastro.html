@@ -124,21 +124,14 @@
 			font-size: 18px;
 		}
 		
-		/* Definição do container de botões que fica abaixo dos detalhes da empresa */
-		.container-botoes-detalhes {
+		/* Definição do container de botões */
+		.container-botoes {
 			display: flex;
-			justify-content: right;
+			justify-content: space-between;
 			margin-top: 30px;
 		}
 		
-		/* Definição do container de botões que fica acima da tabela de inspeções */
-		.container-botoes-inspecoes {
-			width: 1300px;
-			display: flex;
-			justify-content: left;
-		}
-		
-		/* Definições dos botões de editar, excluir, adicionar inspeção, salvar, limpar campos e fechar */
+		/* Definições dos botões de editar, excluir, adicionar inspeção, salvar e fechar */
 		.botao-editar,
 		.botao-excluir,
 		.botao-adicionar-inspecao,
@@ -160,11 +153,6 @@
 			width: 150px;
 			text-decoration: none;
 			text-align: center;
-		}
-		
-		/* Definições do botão de adicionar inspeção */
-		.botao-adicionar-inspecao {
-			margin-bottom: 30px;
 		}
 		
 		/* Definições do botão de salvar */
@@ -239,8 +227,9 @@
 			border-right: 1px solid #9e9d99;
 		}
 		
-		/* Definições do botão de visualizar documentos da inspeção */
-		.botao-documentos {
+		/* Definições do botão de visualizar documentos e renovar uma inspeção */
+		.botao-documentos,
+		.botao-renovar-inspecao {
 			width: 100px;
 			border-radius: 5px;
 			padding: 5px;
@@ -249,6 +238,12 @@
 			font-size: 18px;
 			text-decoration: none;
 			text-align: center;
+		}
+		
+		/* Definições do botão de renovar uma inspeção */
+		.botao-renovar-inspecao {
+			width: 75px;
+			border: none;
 		}
 		
 		/* Definições do ícone de editar a inspeção */
@@ -264,6 +259,7 @@
 
 		/* Definições do fundo transparente */
 		#visualizacaoAdicionarInspecao,
+		#visualizacaoRenovarInspecao,
 		#visualizacaoEditarInspecao {
 			display: none;
 			position: absolute;
@@ -277,8 +273,9 @@
 			background-color: rgb(48, 48, 48, 0.5);
 		}
 		
-		/* Definições dos containeres de adicionar e editar uma inspeção */
+		/* Definições dos containeres de adicionar, renovar e editar uma inspeção */
 		.container-adicionar-inspecao,
+		.container-renovar-inspecao,
 		.container-editar-inspecao {
 			display: flex;
 			flex-direction: column;
@@ -286,6 +283,11 @@
 			width: 500px;
 			border-radius: 5px;
 			background-color: #e5e4de;
+		}
+		
+		/* Definições do container de renovar uma inspeção */
+		.container-renovar-inspecao {
+			width: 900px;
 		}
 		
 		/* Definições do título secundário */
@@ -296,8 +298,9 @@
 			text-align: center;
 		}
 		
-		/* Definições do container dos campos em adicionar e editar uma nova inspeção */
+		/* Definições do container dos campos de adicionar, renovar e editar uma nova inspeção */
 		.container-campos-nova-inspecao,
+		.container-campos-renovar-inspecao,
 		.container-campos-editar-inspecao {
 			display: flex;
 			justify-content: center;
@@ -307,6 +310,12 @@
 			margin-bottom: 30px;
 			border-radius: 5px;
 			border: 1px solid #78744c;
+		}
+		
+		/* Definições do container do campos de renovar uma nova inspeção */
+		.container-campos-renovar-inspecao {
+			flex-direction: row;
+			width: 860px;
 		}
 		
 		/* Definições do footer da página */
@@ -352,21 +361,23 @@
 		/* Botões verdes ao passar o mouse */
 		.botao-adicionar-inspecao:hover,
 		.botao-editar:hover,
+		.botao-documentos:hover,
+		.botao-renovar-inspecao:hover,
 		.botao-salvar:hover {
 			cursor: pointer;
 			background-color: #9c9662;
-		}
-		
-		/* Botões cinzas ao passar o mouse */
-		.botao-fechar:hover {
-			cursor: pointer;
-			background-color: #bdbcb7;
 		}
 		
 		/* Botões vermelhos ao passar o mouse */
 		.botao-excluir:hover {
 			cursor: pointer;
 			background-color: #de6f61;
+		}
+		
+		/* Botões cinzas ao passar o mouse */
+		.botao-fechar:hover {
+			cursor: pointer;
+			background-color: #bdbcb7;
 		}
 		
 		/* Inputs ao passar o mouse */
@@ -541,24 +552,25 @@
 			</div>
 			
 			<!-- Botões -->
-			<div class="container-botoes-detalhes">
-				<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
-				<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
-					<button type="submit"
-							class="botao-excluir"
-							onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
-							title="Excluir a empresa da lista">Excluir
-					</button>
-				</form>
+			<div class="container-botoes">
+				<button type="button" onclick="abrirAdicaoInspecao()" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
+				
+				<div>
+					<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
+					
+					<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
+						<button type="submit"
+								class="botao-excluir"
+								onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
+								title="Excluir a empresa da lista">Excluir
+						</button>
+					</form>
+				</div>
 			</div>
 		</form>
 
 		<h2>Inspeções</h2>
-		
-		<!-- Botões -->
-		<div class="container-botoes-inspecoes">
-			<button type="button" onclick="abrirVisualizacaoInspecao('visualizacaoAdicionarInspecao')" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
-		</div>
+			
 		<div class="tabela-inspecoes">
 			<table id="tabelaInspecoes" style="display: none;">
 				<thead>
@@ -569,6 +581,7 @@
 						<th style="min-width: 176.844px; max-width: 176.844px;">Próximo Vencimento</th>
 						<th style="min-width: 60.734px; max-width: 60.734px;">Ativa</th>
 						<th style="min-width: 102.016px; max-width: 102.016px;">Documentos</th>
+						<th style="min-width: 70.734px; max-width: 70.734px;">Ação</th>
 						<th style="min-width: 60.734px; max-width: 60.734px;"></th>
 					</tr>
 				</thead>
@@ -584,8 +597,9 @@
 							<!-- Link para ver os documentos vinculados à inspeção -->
 							<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}" class="botao-documentos" title="Ver documentos da inspeção selecionada">Visualizar</a>
 						</td>
+						<td style="min-width: 70.734px; max-width: 70.734px;"></td>
 						<td style="min-width: 60.734px; max-width: 60.734px;">
-							<span id="iconeEditar" onclick="abrirVisualizacaoInspecao('visualizacaoEditarInspecao')" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
+							<span id="iconeEditar" onclick="abrirEdicaoInspecao()" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
 							<span id="iconeExcluir" class="material-symbols-outlined" title="Excluir a inspeção selecionada">delete</span>
 						</td>
 					</tr>
@@ -655,7 +669,89 @@
 				
 				<div>
 					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-					<button type="button" onclick="fecharVisualizacao('visualizacaoAdicionarInspecao')" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+					<button type="button" onclick="fecharAdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+				</div>
+			</div>
+		</div>
+		
+		<div id="visualizacaoRenovarInspecao">
+			<div class="container-renovar-inspecao">
+				<h3>Renovar Inspeção</h3>
+				
+				<div class="container-campos-renovar-inspecao">
+					<div style="display: flex; flex-direction: column;">
+						<div style="display: flex; align-items: center;">
+							<label for="desServico" class="label-formulario">Tipo de Inspeção:</label>
+							<input type="text"
+								   id="desServico"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+
+						<div style="display: flex; align-items: center;">
+							<label for="desObservacoes" class="label-formulario">Descrição:</label>
+							<input type="text"
+								   id="desObservacoes"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+
+						<div style="display: flex; align-items: center;">
+							<label for="logAtivoInativo" class="label-formulario">Ativa:</label>
+							<input type="text"
+								   id="logAtivoInativo"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+					</div>
+					
+					<div style="display: flex; flex-direction: column; margin-bottom: 74px;">
+						<div style="display: flex; align-items: center;">
+							<label for="datInspecao" class="label-formulario">Data da Inspeção:</label>
+							<input type="date"
+								   id="datInspecao"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento:</label>
+							<input type="date"
+								   id="datVencimentoInspecao"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+					</div>
+				</div>
+				
+				<div class="container-campos-renovar-inspecao">
+					<div style="display: flex; align-items: center;">
+						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a nova data de realização da inspeção"
+						/>
+						
+						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datVencimentoInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a nova data de vencimento da inspeção"
+						/>
+					</div>
+				</div>
+				
+				<div>
+					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e renovar a inspeção">Salvar</button>
+					<button type="button" onclick="fecharRenovacaoInspecao()" class="botao-fechar" title="Cancelar a renovação de uma nova inspeção">Cancelar</button>
 				</div>
 			</div>
 		</div>
@@ -713,7 +809,7 @@
 				
 				<div>
 					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-					<button type="button" onclick="fecharVisualizacao('visualizacaoEditarInspecao')" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+					<button type="button" onclick="fecharEdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 				</div>
 			</div>
 		</div>
@@ -763,7 +859,7 @@
 				paging: false, // Remove a paginação da tabela
 				columnDefs: [ // Remove a ordenação de todas as colunas
 					{
-						targets: [0, 1, 2, 3, 4, 5, 6], // Seleciona todas as colunas
+						targets: [0, 1, 2, 3, 4, 5, 6, 7], // Seleciona todas as colunas
 						orderable: false // Remove a ordenação
 					},
 					{
@@ -787,7 +883,19 @@
 						className: 'dt-center',
 					},
 					{
-						targets: 6, // Índice da coluna última coluna, que é a dos botões de editar e excluir
+						targets: 6, // Índice da coluna "Ação"
+						className: 'dt-center',
+						render: function (data, type, row) {
+                            if (row[4] == 'Sim') { // Verifica se a inspeção é ativa
+								// Se ativa, adiciona o botão de renovação
+                                return '<button type="button" onclick="abrirRenovacaoInspecao()" class="botao-renovar-inspecao" title="Abrir a tela de renovação de inspeção">Renovar</button>';
+                            } else {
+                                return ''; // Se inativa, não adiciona nada
+                            }
+                        }
+					},
+					{
+						targets: 7, // Índice da coluna última coluna, que é a dos botões de editar e excluir
 						className: 'dt-center',
 					}
 				]
@@ -815,6 +923,7 @@
 						row.cells[3].style.backgroundColor = '#c2795d';
 						row.cells[4].style.backgroundColor = '#c2795d';
 						row.cells[5].style.backgroundColor = '#c2795d';
+						row.cells[6].style.backgroundColor = '#c2795d';
 		            }
 					
 					if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
@@ -824,6 +933,7 @@
 						row.cells[3].style.backgroundColor = '#d49a6f';
 						row.cells[4].style.backgroundColor = '#d49a6f';
 						row.cells[5].style.backgroundColor = '#d49a6f';
+						row.cells[6].style.backgroundColor = '#d49a6f';
 					}
 					
 					if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
@@ -833,6 +943,7 @@
 						row.cells[3].style.backgroundColor = '#c2a65b';
 						row.cells[4].style.backgroundColor = '#c2a65b';
 						row.cells[5].style.backgroundColor = '#c2a65b';
+						row.cells[6].style.backgroundColor = '#c2a65b';
 					}
 				}
 	        });
@@ -844,22 +955,34 @@
 			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
 		}
 		
-		// Abre as visualizações de adicionar e editar uma inspeção
-		function abrirVisualizacaoInspecao(visualizacao) {
-			if (visualizacao == 'visualizacaoAdicionarInspecao') {
-				document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
-			} else {
-				document.getElementById('visualizacaoEditarInspecao').style.display = "flex";
-			}
+		// Abre a visualização de adicionar uma inspeção
+		function abrirAdicaoInspecao() {
+			document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
 		}
 		
-		// Fecha as visualizações de adicionar e editar uma inspeção
-		function fecharVisualizacao(visualizacao) {
-			if (visualizacao == 'visualizacaoAdicionarInspecao') {
-				document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
-			} else {
-				document.getElementById('visualizacaoEditarInspecao').style.display = "none";
-			}
+		// Fecha a visualização de adicionar uma inspeção
+		function fecharAdicaoInspecao() {
+			document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
+		}
+		
+		// Abre a visualização de renovar uma inspeção
+		function abrirRenovacaoInspecao() {
+			document.getElementById('visualizacaoRenovarInspecao').style.display = "flex";
+		}
+		
+		// Fecha a visualização de renovar uma inspeção
+		function fecharRenovacaoInspecao() {
+			document.getElementById('visualizacaoRenovarInspecao').style.display = "none";
+		}
+		
+		// Abre a visualização de editar uma inspeção
+		function abrirEdicaoInspecao() {
+			document.getElementById('visualizacaoEditarInspecao').style.display = "flex";
+		}
+		
+		// Fecha a visualização de editar uma inspeção
+		function fecharEdicaoInspecao() {
+			document.getElementById('visualizacaoEditarInspecao').style.display = "none";
 		}
 	</script>
 </body>

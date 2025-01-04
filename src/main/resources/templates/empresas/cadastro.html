@@ -3,11 +3,82 @@
 
 <head>
 	<title>Detalhes da Empresa</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-	<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+	<!-- Link do favicon -->
+	<link rel="icon" href="https://i.postimg.cc/wjLsDBqb/Picture2.png" type="image/png">
+	<!-- Link da font -->
+	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
+	<!-- Link dos ícones -->
+	<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+	<!-- CSS do DataTables -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
 	
 	<style>
+		/* Definições para todos os componentes da tela */
+		* {
+			margin: 0;
+			padding: 0;
+			font-family: 'Barlow', serif;
+		}
+		
+		/* Defições da página */
+		html,
+		body {
+			min-height: 100vh;
+			height: 100%;
+			min-width: 1330px;
+			width: 100%;
+			background: #e5e4de;
+		}
+		
+		/* Centraliza o todo o conteúdo da página */
+		.container {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			min-height: calc(100vh - 100px);
+		}
+		
+		/* Definições do ícone de voltar da página */
+		#iconeVoltar {
+			position: absolute;
+			top: 20px;
+			left: 20px;
+			color: #78744c;
+			text-decoration: none;
+		}
+
+		/* Definições do título principal */
+		h1 {
+			margin: 50px 0;
+			color: #2a4c61;
+			font-size: 42px;
+			text-align: center;
+		}
+		
+		/* Definições do container de formulário */
+		.container-formulario {
+			width: 1300px;
+		}
+		
+		/* Definições dos containeres de registros da empresa */
+		.dados-empresa,
+		.endereco-empresa,
+		.contato-empresa,
+		.cliente-empresa {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			margin-bottom: 30px;
+			border-radius: 5px;
+			border: 1px solid #78744c;
+		}
+		
+		/* Definição para deixar o container de endereço em duas linhas */
+		.endereco-empresa {
+			flex-direction: column;
+		}
+		
 		/* Definições das labels dos campos de texto do formulário */
 		.label-formulario {
 			display: block;
@@ -18,21 +89,22 @@
 			font-size: 18px;
 		}
 		
-		/* Definições do asterisco de campo obrigatório */
-		.campo-obrigatorio {
-			color: #78744c;
-		}
-		
 		/* Definições dos campos de texto do formulário */
 		.input-formulario {
 			width: 198px;
 			margin: 20px 0;
 			padding: 5px 10px;
 			border-radius: 5px;
-			border: 1px solid #9e9d99;
+			border: 1px solid #bdbcb7;
 			background-color: white;
 			color: #303030;
 			font-size: 18px;
+		}
+		
+		/* Definições dos campos de texto do formulário que estão desabilitados */
+		.input-formulario[disabled] {
+			border: 1px solid #9e9d99;
+			background-color: #bdbcb7;
 		}
 		
 		/* Definições das caixas de seleção do formulário */
@@ -47,8 +119,17 @@
 			font-size: 18px;
 		}
 		
-		/* Definições dos botões de adicionar inspeção, salvar, limpar campos e fechar */
+		/* Definição do container de botões */
+		.container-botoes {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 30px;
+		}
+		
+		/* Definições dos botões de adicionar inspeção, editar, excluir, salvar, limpar campos e fechar */
 		.botao-adicionar-inspecao,
+		.botao-editar,
+		.botao-excluir,
 		.botao-salvar,
 		.botao-fechar {
 			width: 250px;
@@ -59,6 +140,14 @@
 			background-color: #78744c;
 			color: white;
 			font-size: 18px;
+		}
+		
+		/* Definições do botão de editar */
+		.botao-editar {
+			display: inline-block;
+			width: 150px;
+			text-decoration: none;
+			text-align: center;
 		}
 		
 		/* Definições do botão de salvar */
@@ -72,17 +161,99 @@
 			margin-left: 20px;
 			background-color: #9e9d99;
 		}
+		
+		/* Definições do botão de excluir */
+		.botao-excluir {
+			width: 150px;
+			margin-left: 20px;
+			background-color: #c96558;
+		}
+		
+		/* Definições do segundo título principal */
+		h2 {
+			margin-bottom: 50px;
+			color: #2a4c61;
+			font-size: 42px;
+			text-align: center;
+		}
+		
+		/* Definições da tabela de inspeções */
+		.tabela-inspecoes {
+			flex: 1;
+			min-width: 1300px;
+			width: 1300px;
+			max-width: 1300px;
+			padding-bottom: 50px;
+			color: #303030;
+			font-size: 18px;
+		}
+
+		/* Definições do header da tabela de inspeções */
+		.tabela-inspecoes th {
+			white-space: nowrap;
+			border-top: 1px solid #9e9d99;
+			border-left: 1px solid #9e9d99;
+			background-color: #2a4c61;
+			color: white;
+		}
+
+		/* Definições da última coluna do header da tabela de inspeções */
+		.tabela-inspecoes th:last-child {
+			border-right: 1px solid #9e9d99;
+		}
+
+		/* Definições das linhas ímpares da tabela de inspeções */
+		.tabela-inspecoes tr:nth-child(odd) {
+			background-color: #f2f2f2;
+		}
+
+		/* Definições das linhas pares da tabela de inspeções */
+		.tabela-inspecoes tr:nth-child(even) {
+			background-color: #e8e8e8;
+		}
+
+		/* Definições do body da tabela de inspeções */
+		.tabela-inspecoes td {
+			border-left: 1px solid #9e9d99;
+		}
+
+		/* Definições da última coluna do body da tabela de inspeções */
+		.tabela-inspecoes td:last-child {
+			border-right: 1px solid #9e9d99;
+		}
+		
+		/* Definições do botão de visualizar documentos da inspeção */
+		.botao-documentos {
+			width: 100px;
+			border-radius: 5px;
+			padding: 5px;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+			text-decoration: none;
+			text-align: center;
+		}
+		
+		/* Definições do ícone de editar a inspeção */
+		#iconeEditar {
+			margin-right: 5px;
+			color: #78744c;
+		}
+		
+		/* Definições do ícone de excluir a inspeção */
+		#iconeExcluir {
+			color: #c96558;
+		}
 
 		/* Definições do fundo transparente */
 		#visualizacaoAdicionarInspecao {
 			display: none;
 			position: absolute;
 		    top: 0;
-		    left: 0;
+			left: 0;
 			min-width: 1330px;
 		    width: 100%;
-			min-height: 840px;
-			height: 100vh;
+			height: 100%;
 			justify-content: center;
 			align-items: center;
 			background-color: rgb(48, 48, 48, 0.5);
@@ -93,13 +264,13 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			width: 930px;
+			width: 500px;
 			border-radius: 5px;
 			background-color: #e5e4de;
 		}
 		
 		/* Definições do título secundário */
-		h2 {
+		h3 {
 			margin: 25px 0;
 			color: #2a4c61;
 			font-size: 24px;
@@ -112,17 +283,55 @@
 			justify-content: center;
 			align-items: center;
 			flex-direction: column;
-			width: 883px;
+			width: 460px;
 			margin-bottom: 30px;
 			border-radius: 5px;
 			border: 1px solid #78744c;
 		}
 		
+		/* Definições do footer da página */
+		.footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			width: 100%;
+			height: 100px;
+			background-color: #2a4c61;
+			color: white;
+		}
+
+		/* Definições da logo do footer */
+		.footer img {
+			height: 80px;
+			width: auto;
+			margin: 0 15px 0 30px;
+		}
+
+		/* Definições da logo e nome da empresa no footer */
+		.logo-footer {
+			display: flex;
+			align-items: center;
+		}
+
+		/* Definições dos textos de informação do footer */
+		.informacoes-footer p {
+			margin: 0 30px 0 0;
+			text-align: right;
+		}
+		
 		
 		/* ----- Hovers ----- */
 		
+		/* Ícones de voltar e editar ao passar o mouse */
+		#iconeVoltar:hover,
+		#iconeEditar:hover {
+			cursor: pointer;
+			color: #9c9662;
+		}
+		
 		/* Botões verdes ao passar o mouse */
 		.botao-adicionar-inspecao:hover,
+		.botao-editar:hover,
 		.botao-salvar:hover {
 			cursor: pointer;
 			background-color: #9c9662;
@@ -134,230 +343,331 @@
 			background-color: #bdbcb7;
 		}
 		
+		/* Botões vermelhos ao passar o mouse */
+		.botao-excluir:hover {
+			cursor: pointer;
+			background-color: #de6f61;
+		}
+		
 		/* Inputs ao passar o mouse */
-		.input-formulario:hover {
+		.input-formulario:not([disabled]):hover {
 			cursor: text;
 			border: 1px solid #78744c;
 		}
 		
 		/* Campos de seleção ao passar o mouse */
-		.combobox-formulario {
+		.combobox-formulario:not([disabled]):hover {
 			cursor: pointer;
+			border: 1px solid #78744c;
+		}
+		
+		/* Ícone de excluir ao passar o mouse */
+		#iconeExcluir:hover {
+			cursor: pointer;
+			color: #de6f61;
+		}
+
+
+		/* ----- Focus ----- */
+
+		/* Inputs e campos de seleção ao serem focados pelo mouse */
+		.input-formulario:focus,
+		.combobox-formulario:focus {
+			outline: none;
 			border: 1px solid #78744c;
 		}
 	</style>
 </head>
 
 <body>
-	<div class="container mt-5">
-		<h1 class="mb-4">Detalhes da Empresa</h1>
+	<div class="container">
+		<h1>Detalhes da Empresa</h1>
 
-		<!-- Botão "Voltar para a Lista" no canto superior esquerdo -->
-		<a href="/empresas" class="btn btn-secondary btn-back">Voltar para a Lista</a>
-
-		<form th:action="@{/empresas/save}" th:object="${empresa}" method="post" class="row g-3">
-			<!-- Nome Fantasia -->
-			<div class="col-md-6">
-				<label for="nomFantasia" class="form-label">Nome Fantasia</label>
-				<input type="text" id="nomFantasia" th:field="*{nomFantasia}" class="form-control" disabled />
-			</div>
-
-			<!-- Razão Social -->
-			<div class="col-md-6">
-				<label for="nomRazaoSocial" class="form-label">Razão Social</label>
-				<input type="text" id="nomRazaoSocial" th:field="*{nomRazaoSocial}" class="form-control" disabled />
-			</div>
-
-			<!-- CNPJ -->
-			<div class="col-md-6">
-				<label for="numCnpjCliente" class="form-label">CNPJ</label>
-				<input type="text" id="numCnpjCliente" th:field="*{numCnpjCliente}" class="form-control" disabled />
-			</div>
-
-			<!-- Cidade -->
-			<div class="col-md-6">
-				<label for="cidade" class="form-label">Cidade</label>
-				<input type="text" th:value="${empresa.cidade.nomCidade}" class="form-control" disabled />
-			</div>
-
-			<!-- Logradouro -->
-			<div class="col-md-6">
-				<label for="desLogradouro" class="form-label">Logradouro</label>
-				<input type="text" id="desLogradouro" th:field="*{desLogradouro}" class="form-control" disabled />
-			</div>
-
-			<!-- Complemento -->
-			<div class="col-md-6">
-				<label for="desComplemento" class="form-label">Complemento</label>
-				<input type="text" id="desComplemento" th:field="*{desComplemento}" class="form-control" disabled />
-			</div>
-
-			<!-- Bairro -->
-			<div class="col-md-6">
-				<label for="nomBairro" class="form-label">Bairro</label>
-				<input type="text" id="nomBairro" th:field="*{nomBairro}" class="form-control" disabled />
-			</div>
-
-			<!-- Número da Residência -->
-			<div class="col-md-6">
-				<label for="numResidencia" class="form-label">Número da Residência</label>
-				<input type="text" id="numResidencia" th:field="*{numResidencia}" class="form-control" disabled />
-			</div>
-
-			<!-- CEP -->
-			<div class="col-md-6">
-				<label for="numCep" class="form-label">CEP</label>
-				<input type="text" id="numCep" th:field="*{numCep}" class="form-control" disabled />
-			</div>
-
-			<!-- Telefone -->
-			<div class="col-md-6">
-				<label for="numTelefone" class="form-label">Telefone</label>
-				<input type="text" id="numTelefone" th:field="*{numTelefone}" class="form-control" disabled />
-			</div>
-
-			<!-- Celular -->
-			<div class="col-md-6">
-				<label for="numCelular" class="form-label">Celular</label>
-				<input type="text" id="numCelular" th:field="*{numCelular}" class="form-control" disabled />
-			</div>
-
-			<!-- Email -->
-			<div class="col-md-6">
-				<label for="desEmail" class="form-label">Email</label>
-				<input type="email" id="desEmail" th:field="*{desEmail}" class="form-control" disabled />
-			</div>
-
-			<!-- Cliente Ativo -->
-			<div class="col-md-6">
-				<label for="logCliente" class="form-label">Cliente Ativo</label>
-				<input type="text" th:value="${empresa.logCliente ? 'Sim' : 'Não'}" class="form-control" disabled />
-			</div>
-
-			<!-- Selo ABVTEX -->
-			<div class="col-md-6">
-				<label for="tipSeloAbvtex" class="form-label">Selo ABVTEX</label>
-				<input type="text" th:value="${empresa.tipSeloAbvtex != null ? empresa.tipSeloAbvtex.displayValue : ''}"
-					class="form-control" disabled />
-			</div>
-
-		</form>
-
-		<!-- Botões -->
-		<div class="col-12 text-center mt-4">
-			<!-- Botão Editar -->
-			<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}"
-				class="btn btn-warning btn-large">Editar</a>
-
-			<!-- Botão Excluir (em formulário separado) -->
-			<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post"
-				style="display:inline;">
-				<button type="submit" class="btn btn-danger btn-large"
-					onclick="return confirm('Tem certeza que deseja excluir esta empresa?');">Excluir</button>
-			</form>
-		</div>
-
-		<div class="alert alert-danger" th:if="${error}">
-			<p th:text="${error}"></p>
-		</div>
-
-		<!-- teste TABLE-->
-		<h1>Inspeções</h1>
-
-		<!-- Tabela com DataTables -->
-		<table id="inspecaoTable" class="display">
-			<thead>
-				<tr>
-					<th>Data da Inspeção</th>
-					<th>Vencimento</th>
-					<th>Observações</th>
-					<th>Tipo do serviço</th>
-					<th>Ativa?</th>
-					<th>Ação</th>
-				</tr>
-			</thead>
-			<tbody>
-				<!-- Preenchendo a tabela com as inspeções vinculadas à empresa -->
-				<tr th:each="inspecao : ${inspecoes}">
-					<td th:text="${inspecao.formatarDatas(inspecao.getDatInspecao())}"></td>
-					<td th:text="${inspecao.formatarDatas(inspecao.getDatVencimentoInspecao())}"></td>
-					<td th:text="${inspecao.desObservacoes}"></td>
-					<td th:text="${inspecao.getServico().desServico}"></td>
-					<td th:text="${inspecao.getLogAtivoInativo() ? 'Sim' : 'Não'}"></td>
-					<td>
-						<!-- Link para ver os documentos vinculados à inspeção -->
-						<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}">Ver Documentos</a>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-
-	</div>
-	
-	<button type="button" onclick="abrirVisualizacaoInspecao()" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
-
-	<div id="visualizacaoAdicionarInspecao">
-		<div class="container-adicionar-inspecao">
-			<h2>Adicionar Inspeção</h2>
-			<div class="container-campos-nova-inspecao">
-				<div style="display: flex;">
-					<label for="desServico" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+		<form th:action="@{/empresas/save}" th:object="${empresa}" method="post">
+			<!-- Nome Fantasia, Razão Social e CNPJ -->
+			<div class="container-formulario">
+				<div class="dados-empresa">
+					<label for="nomFantasia" class="label-formulario">Nome Fantasia:</label>
 					<input type="text"
-						   id="desServico"
+						   id="nomFantasia"
+						   th:field="*{nomFantasia}"
 						   class="input-formulario"
-						   required
-						   title="Informe o tipo de inspeção que foi realizada"
+						   disabled
 					/>
 					
-					<label for="desObservacoes" class="label-formulario">Descrição:</label>
+					<label for="nomRazaoSocial" class="label-formulario">Razão Social:</label>
 					<input type="text"
-						   id="desObservacoes"
+						   id="nomRazaoSocial"
+						   th:field="*{nomRazaoSocial}"
 						   class="input-formulario"
-						   title="Adicione uma descrição ao que foi inspecionado"
+						   disabled
+					/>
+				
+					<label for="numCnpjCliente" class="label-formulario">CNPJ:</label>
+					<input type="text"
+						   id="numCnpjCliente"
+						   th:field="*{numCnpjCliente}"
+						   class="input-formulario"
+						   disabled
 					/>
 				</div>
 				
-				<div style="display: flex;">
-					<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+				<!-- Cidade, Logradouro, Complemento, Bairro, Número Residencial e CEP -->
+				<div class="endereco-empresa">
+					<div style="display: flex; align-items: center;">
+						<label for="cidade" class="label-formulario">Cidade:</label>
+						<input type="text"
+							   id="cidade"
+							   th:value="${empresa.cidade.nomCidade}"
+							   class="input-formulario"
+							   disabled
+						/>
+					
+						<label for="desLogradouro" class="label-formulario">Logradouro:</label>
+						<input type="text"
+							   id="desLogradouro"
+							   th:field="*{desLogradouro}"
+							   class="input-formulario"
+							   disabled
+						/>
+					
+						<label for="desComplemento" class="label-formulario">Complemento:</label>
+						<input type="text"
+							   id="desComplemento"
+							   th:field="*{desComplemento}"
+							   class="input-formulario"
+							   disabled
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="nomBairro" class="label-formulario">Bairro:</label>
+						<input type="text"
+							   id="nomBairro"
+							   th:field="*{nomBairro}"
+							   class="input-formulario"
+							   disabled
+						/>
+						
+						<label for="numResidencia" class="label-formulario">Número:</label>
+						<input type="text"
+							   id="numResidencia"
+							   th:field="*{numResidencia}"
+							   class="input-formulario"
+							   disabled
+						/>
+						
+						<label for="numCep" class="label-formulario">CEP:</label>
+						<input type="text"
+							   id="numCep"
+							   th:field="*{numCep}"
+							   class="input-formulario"
+							   disabled
+						/>
+					</div>
+				</div>
+				
+				<!-- Telefone, Celular e E-mail -->
+				<div class="contato-empresa">
+					<label for="numTelefone" class="label-formulario">Telefone:</label>
 					<input type="text"
-						   id="datInspecao"
+						   id="numTelefone"
+						   th:field="*{numTelefone}"
 						   class="input-formulario"
-						   required
-						   title="Informe a data de realização da inspeção"
+						   disabled
 					/>
 					
-					<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento:</label>
+					<label for="numCelular" class="label-formulario">Celular:</label>
 					<input type="text"
-						   id="datVencimentoInspecao"
+						   id="numCelular"
+						   th:field="*{numCelular}"
 						   class="input-formulario"
-						   title="Informe a data de vencimento da inspeção, se houver"
+						   disabled
+					/>
+					
+					<label for="desEmail" class="label-formulario">Email:</label>
+					<input type="email"
+						   id="desEmail"
+						   th:field="*{desEmail}"
+						   class="input-formulario"
+						   disabled
 					/>
 				</div>
 				
-				<div style="display: flex;">
-					<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-					<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não" style="margin-right: 415px;">
-						<option value="true">Sim</option>
-						<option value="false">Não</option>
-					</select>
+				<!-- Cliente e Selo ABVTEX -->
+				<div class="cliente-empresa">
+					<label for="logCliente" class="label-formulario">Cliente:</label>
+					<input type="text"
+						   id="logCliente"
+						   th:value="${empresa.logCliente ? 'Sim' : 'Não'}"
+						   class="input-formulario"
+						   disabled
+					/>
+					
+					<label for="tipSeloAbvtex" class="label-formulario">Selo ABVTEX:</label>
+					<input type="text"
+						   id="tipSeloAbvtex"
+						   th:value="${empresa.tipSeloAbvtex != null ? empresa.tipSeloAbvtex.displayValue : ''}"
+						   class="input-formulario"
+						   style="margin-right: 415px;"
+						   disabled
+					/>
 				</div>
 			</div>
 			
-			<div>
-				<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados informados e finalizar o cadastro de uma nova empresa">Salvar</button>
-				<button type="button" onclick="fecharVisualizacao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+			<!-- Alerta de erro -->
+			<div class="alert alert-danger" th:if="${erro}">
+				<p th:text="${erro}"></p>
+			</div>
+			
+			<!-- Botões -->
+			<div class="container-botoes">
+				<button type="button" onclick="abrirVisualizacaoInspecao()" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
+				
+				<div>
+					<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
+					<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
+						<button type="submit"
+								class="botao-excluir"
+								onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
+								title="Excluir a empresa da lista">Excluir
+						</button>
+					</form>
+				</div>
+			</div>
+		</form>
+
+		<h2>Inspeções</h2>
+		
+		<div class="tabela-inspecoes">
+			<table id="tabelaInspecoes" style="display: none;">
+				<thead>
+					<tr>
+						<th style="min-width: 326.234px; max-width: 326.234px;">Observações</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;">Tipo de Inspeção</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;">Data da Inspeção</th>
+						<th style="min-width: 176.844px; max-width: 176.844px;">Próximo Vencimento</th>
+						<th style="min-width: 60.734px; max-width: 60.734px;">Ativa</th>
+						<th style="min-width: 102.016px; max-width: 102.016px;">Documentos</th>
+						<th style="min-width: 60.734px; max-width: 60.734px;"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- Preenchendo a tabela com as inspeções vinculadas à empresa -->
+					<tr th:each="inspecao : ${inspecoes}">
+						<td style="min-width: 326.234px; max-width: 326.234px;" th:text="${inspecao.desObservacoes}"></td>
+						<td style="min-width: 117.440px; max-width: 117.440px;" th:text="${inspecao.getServico().desServico}"></td>
+						<td style="min-width: 136.719px; max-width: 136.719px;" th:text="${inspecao.formatarDatas(inspecao.getDatInspecao())}"></td>
+						<td style="min-width: 176.844px; max-width: 176.844px;" th:text="${inspecao.formatarDatas(inspecao.getDatVencimentoInspecao())}"></td>
+						<td style="min-width: 60.734px; max-width: 60.734px;" th:text="${inspecao.getLogAtivoInativo() ? 'Sim' : 'Não'}"></td>
+						<td style="min-width: 102.016px; max-width: 102.016px;">
+							<!-- Link para ver os documentos vinculados à inspeção -->
+							<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}" class="botao-documentos" title="Ver documentos da inspeção selecionada">Visualizar</a>
+						</td>
+						<td style="min-width: 60.734px; max-width: 60.734px;">
+							<span id="iconeEditar" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
+							<span id="iconeExcluir" class="material-symbols-outlined" title="Excluir a inspeção selecionada">delete</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Botão de voltar, no canto superior esquerdo -->
+		<a href="/empresas"
+			  id="iconeVoltar"
+			  class="material-symbols-outlined btn btn-secondary btn-back"
+			  title="Voltar para a página de lista de empresas">arrow_back
+		</a>
+		
+		<div id="visualizacaoAdicionarInspecao">
+			<div class="container-adicionar-inspecao">
+				<h3>Adicionar Inspeção</h3>
+				<div class="container-campos-nova-inspecao">
+					<div style="display: flex;">
+						<label for="desServico" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<!--<select id="desServico" th:field="*{}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
+							<option value="selecionar-inspecao-option" selected disabled>Selecione a cidade</option>
+							<option th:each="cidade : ${cidades}"
+									th:value="${cidade.codCidade}"
+									th:text="${cidade.nomCidade}">
+							</option>
+						</select>-->
+					</div>
+					
+					<div style="display: flex;">
+						<label for="desObservacoes" class="label-formulario">Descrição:</label>
+						<input type="text"
+							   id="desObservacoes"
+							   class="input-formulario"
+							   title="Adicione uma descrição ao que foi inspecionado"
+						/>
+					</div>
+					
+					<div style="display: flex;">
+						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a data de realização da inspeção"
+						/>
+					</div>
+					
+					<div style="display: flex;">
+						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datVencimentoInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a data de vencimento da inspeção"
+						/>
+					</div>
+					
+					<div style="display: flex;">
+						<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
+							<option value="true">Sim</option>
+							<option value="false">Não</option>
+						</select>
+					</div>
+				</div>
+				
+				<div>
+					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
+					<button type="button" onclick="fecharVisualizacao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+				</div>
 			</div>
 		</div>
 	</div>
 	
+	<div class="footer">
+		<div class="logo-footer">
+			<img src="https://i.postimg.cc/m2c92w04/Picture1.png" alt="Logo Engenharia Maas">
+			<div>
+				<p>ENGENHARIA</p>
+				<p style="font-size: 40px;">MAAS</p>
+			</div>
+		</div>
+
+		<div class="informacoes-footer">
+			<p>Carlos Alberto Maas</p>
+			<p>Engenheiro Mecânico</p>
+			<p>CREA-SC 029961-1</p>
+		</div>
+	</div>
+	
+	<!-- Script do Bootstrap -->
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-	<script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	<script type="text/javascript" charset="utf8"
-		src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+	<!-- Script do JQuery (necessário para DataTables) -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<!-- Script do DataTables -->
+	<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
 
 	<script>
 		$(document).ready(function () {
-			$('#inspecaoTable').DataTable({
+			// Inicializa o DataTables com o ID 'tabelaInspecoes'
+			$('#tabelaInspecoes').DataTable({
 				order: [],
 				language: { // Define as configurações de linguagem
 					processing: "Processando...",
@@ -368,19 +678,45 @@
 					emptyTable: "Nenhum dado disponível nesta tabela",
 
 				},
-				info: false, // Remover info da tabela
+				info: false, // Remove a info localizada abaixo da tabela
 				pageLength: 50, // Define um tamanho padrão para o número de registros que aparecem
 				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
 				searching: false, // Desabilita a pesquisa da tabela
 				paging: false, // Remove a paginação da tabela
 				columnDefs: [ // Remove a ordenação de todas as colunas
 					{
-						targets: [0, 1, 2, 3, 4, 5],
-						orderable: false
+						targets: [0, 1, 2, 3, 4, 5, 6], // Seleciona todas as colunas
+						orderable: false // Remove a ordenação
+					},
+					{
+						targets: 1, // Índice da coluna "Tipo de Inspeção"
+						className: 'dt-center', // Centraliza a coluna
+					},
+					{
+						targets: 2, // Índice da coluna "Data da Inspeção"
+						className: 'dt-center',
+					},
+					{
+						targets: 3, // Índice da coluna "Vencimento"
+						className: 'dt-center',
+					},
+					{
+						targets: 4, // Índice da coluna "Ativa"
+						className: 'dt-center',
+					},
+					{
+						targets: 5, // Índice da coluna "Documentos"
+						className: 'dt-center',
+					},
+					{
+						targets: 6, // Índice da coluna última coluna, que é a dos botões de editar e excluir
+						className: 'dt-center',
 					}
 				]
-			}); // Inicializa o DataTable na tabela com ID 'inspecaoTable'
+			});
 		});
+		
+		$('#tabelaInspecoes').show();
 		
 		// Abre a visualização de adicionar uma inspeção
 		function abrirVisualizacaoInspecao() {

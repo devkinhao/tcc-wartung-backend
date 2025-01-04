@@ -9,10 +9,6 @@
 	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
 	<!-- CSS do DataTables -->
 	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-	<!-- jQuery UI CSS -->
-	<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-	<!-- Flatpickr CSS -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.css">
 
 	<style>
 		/* Definições para todos os componentes da tela */
@@ -324,8 +320,7 @@
 			<table id="tabelaEmpresas" style="display: none;">
 				<thead>
 					<tr>
-						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social
-						</th>
+						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social</th>
 						<th style="min-width: 145.844px; max-width: 145.844px;" title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
 						<th style="min-width: 100.516px; max-width: 100.516px;" title="Cidade em que a empresa se localiza">Cidade</th>
 						<th style="min-width: 58.047px; max-width: 58.047px;" title="Informa se a empresa já é cliente ou não">Cliente</th>
@@ -374,20 +369,20 @@
 
 	<!-- Script do Bootstrap -->
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-	<!-- jQuery (necessário para DataTables) -->
+	<!-- Script do JQuery (necessário para DataTables) -->
 	<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-	<!-- JavaScript do DataTables -->
+	<!-- Script do DataTables -->
 	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-	<!-- jQuery UI e Locale pt-BR -->
+	<!-- Script do JQuery UI e Locale pt-BR -->
 	<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-	<!-- Flatpickr JS -->
+	<!-- Script do Flatpickr -->
 	<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.js"></script>
-	<!-- IMask JS -->
+	<!-- Script do IMask -->
 	<script src="https://unpkg.com/imask"></script>
 
 	<script>
 		$(document).ready(function () {
-			// Inicializa o DataTables
+			// Inicializa o DataTables com o ID 'tabelaEmpresas'
 			var table = $('#tabelaEmpresas').DataTable({
 				order: [],
 				language: { // Define as configurações de linguagem

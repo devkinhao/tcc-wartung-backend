@@ -89,6 +89,11 @@
 			font-size: 18px;
 		}
 		
+		/* Definições do asterisco de campo obrigatório */
+		.campo-obrigatorio {
+			color: #78744c;
+		}
+		
 		/* Definições dos campos de texto do formulário */
 		.input-formulario {
 			width: 198px;
@@ -119,17 +124,24 @@
 			font-size: 18px;
 		}
 		
-		/* Definição do container de botões */
-		.container-botoes {
+		/* Definição do container de botões que fica abaixo dos detalhes da empresa */
+		.container-botoes-detalhes {
 			display: flex;
-			justify-content: space-between;
+			justify-content: right;
 			margin-top: 30px;
 		}
 		
-		/* Definições dos botões de adicionar inspeção, editar, excluir, salvar, limpar campos e fechar */
-		.botao-adicionar-inspecao,
+		/* Definição do container de botões que fica acima da tabela de inspeções */
+		.container-botoes-inspecoes {
+			width: 1300px;
+			display: flex;
+			justify-content: left;
+		}
+		
+		/* Definições dos botões de editar, excluir, adicionar inspeção, salvar, limpar campos e fechar */
 		.botao-editar,
 		.botao-excluir,
+		.botao-adicionar-inspecao,
 		.botao-salvar,
 		.botao-fechar {
 			width: 250px;
@@ -148,6 +160,11 @@
 			width: 150px;
 			text-decoration: none;
 			text-align: center;
+		}
+		
+		/* Definições do botão de adicionar inspeção */
+		.botao-adicionar-inspecao {
+			margin-bottom: 30px;
 		}
 		
 		/* Definições do botão de salvar */
@@ -246,7 +263,8 @@
 		}
 
 		/* Definições do fundo transparente */
-		#visualizacaoAdicionarInspecao {
+		#visualizacaoAdicionarInspecao,
+		#visualizacaoEditarInspecao {
 			display: none;
 			position: absolute;
 		    top: 0;
@@ -259,8 +277,9 @@
 			background-color: rgb(48, 48, 48, 0.5);
 		}
 		
-		/* Definições do container de adicionar uma inspeção */
-		.container-adicionar-inspecao {
+		/* Definições dos containeres de adicionar e editar uma inspeção */
+		.container-adicionar-inspecao,
+		.container-editar-inspecao {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
@@ -277,8 +296,9 @@
 			text-align: center;
 		}
 		
-		/* Definições do container dos campos em adicionar nova inspeção */
-		.container-campos-nova-inspecao {
+		/* Definições do container dos campos em adicionar e editar uma nova inspeção */
+		.container-campos-nova-inspecao,
+		.container-campos-editar-inspecao {
 			display: flex;
 			justify-content: center;
 			align-items: center;
@@ -521,24 +541,24 @@
 			</div>
 			
 			<!-- Botões -->
-			<div class="container-botoes">
-				<button type="button" onclick="abrirVisualizacaoInspecao()" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
-				
-				<div>
-					<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
-					<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
-						<button type="submit"
-								class="botao-excluir"
-								onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
-								title="Excluir a empresa da lista">Excluir
-						</button>
-					</form>
-				</div>
+			<div class="container-botoes-detalhes">
+				<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
+				<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
+					<button type="submit"
+							class="botao-excluir"
+							onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
+							title="Excluir a empresa da lista">Excluir
+					</button>
+				</form>
 			</div>
 		</form>
 
 		<h2>Inspeções</h2>
 		
+		<!-- Botões -->
+		<div class="container-botoes-inspecoes">
+			<button type="button" onclick="abrirVisualizacaoInspecao('visualizacaoAdicionarInspecao')" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</button>
+		</div>
 		<div class="tabela-inspecoes">
 			<table id="tabelaInspecoes" style="display: none;">
 				<thead>
@@ -565,7 +585,7 @@
 							<a th:href="@{/inspecao/{id}/documentos(id=${inspecao.codInspecao})}" class="botao-documentos" title="Ver documentos da inspeção selecionada">Visualizar</a>
 						</td>
 						<td style="min-width: 60.734px; max-width: 60.734px;">
-							<span id="iconeEditar" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
+							<span id="iconeEditar" onclick="abrirVisualizacaoInspecao('visualizacaoEditarInspecao')" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
 							<span id="iconeExcluir" class="material-symbols-outlined" title="Excluir a inspeção selecionada">delete</span>
 						</td>
 					</tr>
@@ -584,7 +604,7 @@
 			<div class="container-adicionar-inspecao">
 				<h3>Adicionar Inspeção</h3>
 				<div class="container-campos-nova-inspecao">
-					<div style="display: flex;">
+					<div style="display: flex; align-items: center;">
 						<label for="desServico" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<!--<select id="desServico" th:field="*{}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
 							<option value="selecionar-inspecao-option" selected disabled>Selecione a cidade</option>
@@ -595,7 +615,7 @@
 						</select>-->
 					</div>
 					
-					<div style="display: flex;">
+					<div style="display: flex; align-items: center;">
 						<label for="desObservacoes" class="label-formulario">Descrição:</label>
 						<input type="text"
 							   id="desObservacoes"
@@ -604,7 +624,7 @@
 						/>
 					</div>
 					
-					<div style="display: flex;">
+					<div style="display: flex; align-items: center;">
 						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
 							   id="datInspecao"
@@ -614,7 +634,7 @@
 						/>
 					</div>
 					
-					<div style="display: flex;">
+					<div style="display: flex; align-items: center;">
 						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
 							   id="datVencimentoInspecao"
@@ -624,7 +644,7 @@
 						/>
 					</div>
 					
-					<div style="display: flex;">
+					<div style="display: flex; align-items: center;">
 						<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
 							<option value="true">Sim</option>
@@ -635,7 +655,65 @@
 				
 				<div>
 					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-					<button type="button" onclick="fecharVisualizacao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+					<button type="button" onclick="fecharVisualizacao('visualizacaoAdicionarInspecao')" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+				</div>
+			</div>
+		</div>
+		
+		<div id="visualizacaoEditarInspecao">
+			<div class="container-editar-inspecao">
+				<h3>Editar Inspeção</h3>
+				<div class="container-campos-editar-inspecao">
+					<div style="display: flex; align-items: center;">
+						<label for="desServico" class="label-formulario">Tipo de Inspeção:</label>
+						<input type="text"
+							   id="desServico"
+							   class="input-formulario"
+							   disabled
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="desObservacoes" class="label-formulario">Descrição:</label>
+						<input type="text"
+							   id="desObservacoes"
+							   class="input-formulario"
+							   title="Adicione uma nova descrição ao que foi inspecionado"
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a nova data de realização da inspeção"
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="date"
+							   id="datVencimentoInspecao"
+							   class="input-formulario"
+							   required
+							   title="Informe a nova data de vencimento da inspeção"
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
+							<option value="true">Sim</option>
+							<option value="false">Não</option>
+						</select>
+					</div>
+				</div>
+				
+				<div>
+					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
+					<button type="button" onclick="fecharVisualizacao('visualizacaoEditarInspecao')" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 				</div>
 			</div>
 		</div>
@@ -718,14 +796,70 @@
 		
 		$('#tabelaInspecoes').show();
 		
-		// Abre a visualização de adicionar uma inspeção
-		function abrirVisualizacaoInspecao() {
-			document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
+		// Define as cores da tabela de inspeções para os vencimentos próximos
+		window.onload = function () {
+			const tabelaInspecoes = document.getElementById("tabelaInspecoes").getElementsByTagName("tbody")[0]; // Pega todos os 'td' da tabela, que estão dentro do tbody
+			const dataAtual = new Date();
+	        const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
+			const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
+			const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
+			
+			Array.from(tabelaInspecoes.rows).forEach((row) => {
+				if (row.cells[4].innerText.trim() == "Sim") { // Verifica se a inspeção é ativa
+					const dataVencimento = new Date(formatarData(row.cells[3].innerText.trim())); // Pega o valor da coluna "Data de Vencimento"
+
+		            if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
+		                row.cells[0].style.backgroundColor = '#c2795d';
+						row.cells[1].style.backgroundColor = '#c2795d';
+						row.cells[2].style.backgroundColor = '#c2795d';
+						row.cells[3].style.backgroundColor = '#c2795d';
+						row.cells[4].style.backgroundColor = '#c2795d';
+						row.cells[5].style.backgroundColor = '#c2795d';
+		            }
+					
+					if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
+						row.cells[0].style.backgroundColor = '#d49a6f';
+						row.cells[1].style.backgroundColor = '#d49a6f';
+						row.cells[2].style.backgroundColor = '#d49a6f';
+						row.cells[3].style.backgroundColor = '#d49a6f';
+						row.cells[4].style.backgroundColor = '#d49a6f';
+						row.cells[5].style.backgroundColor = '#d49a6f';
+					}
+					
+					if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
+						row.cells[0].style.backgroundColor = '#c2a65b';
+						row.cells[1].style.backgroundColor = '#c2a65b';
+						row.cells[2].style.backgroundColor = '#c2a65b';
+						row.cells[3].style.backgroundColor = '#c2a65b';
+						row.cells[4].style.backgroundColor = '#c2a65b';
+						row.cells[5].style.backgroundColor = '#c2a65b';
+					}
+				}
+	        });
 		}
 		
-		// Fecha a visualização de adicionar uma inspeção
-		function fecharVisualizacao() {
-			document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
+		// Formata a data de vencimento para "YYY-MM-DD"
+		function formatarData(data) {
+			const [dia, mes, ano] = data.split("/"); // Divide a data recebida
+			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
+		}
+		
+		// Abre as visualizações de adicionar e editar uma inspeção
+		function abrirVisualizacaoInspecao(visualizacao) {
+			if (visualizacao == 'visualizacaoAdicionarInspecao') {
+				document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
+			} else {
+				document.getElementById('visualizacaoEditarInspecao').style.display = "flex";
+			}
+		}
+		
+		// Fecha as visualizações de adicionar e editar uma inspeção
+		function fecharVisualizacao(visualizacao) {
+			if (visualizacao == 'visualizacaoAdicionarInspecao') {
+				document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
+			} else {
+				document.getElementById('visualizacaoEditarInspecao').style.display = "none";
+			}
 		}
 	</script>
 </body>

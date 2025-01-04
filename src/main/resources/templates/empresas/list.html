@@ -331,7 +331,6 @@
 					</tr>
 				</thead>
 				<tbody>
-
 					<tr th:each="empresa : ${empresasComDados}">
 						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.nomRazaoSocial}"></td>
 						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.numCnpjCliente}"></td>
@@ -344,8 +343,6 @@
 							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}" class="botao-detalhes" title="Ver detalhes da empresa">Detalhes</a>
 						</td>
 					</tr>
-
-
 				</tbody>
 			</table>
 		</div>
@@ -481,6 +478,37 @@
 				table.search('').columns().search('').draw();
 			});
 		});
+		
+		// Define as cores da tabela de empresas para os vencimentos próximos
+		window.onload = function () {
+			const tabelaEmpresas = document.getElementById("tabelaEmpresas").getElementsByTagName("tbody")[0]; // Pega todos os 'td' da tabela, que estão dentro do tbody
+			const dataAtual = new Date();
+	        const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
+			const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
+			const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
+			
+			Array.from(tabelaEmpresas.rows).forEach((row) => {
+				const dataVencimento = new Date(formatarData(row.cells[6].innerText.trim())); // Pega o valor da coluna "Data de Vencimento"
+
+	            if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
+	                row.style.backgroundColor = '#c2795d';
+	            }
+				
+				if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
+					row.style.backgroundColor = '#d49a6f';
+				}
+				
+				if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
+					row.style.backgroundColor = '#c2a65b';
+				}
+	        });
+		}
+		
+		// Formata a data de vencimento para "YYY-MM-DD"
+		function formatarData(data) {
+			const [dia, mes, ano] = data.split("/"); // Divide a data recebida
+			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
+		}
 	</script>
 </body>
 

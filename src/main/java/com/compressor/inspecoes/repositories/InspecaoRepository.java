@@ -15,4 +15,5 @@ public interface InspecaoRepository extends JpaRepository<Inspecao, Integer> {
     
     boolean existsByEmpresaCodEmpresa(int codEmpresa);
 
+    long countByEmpresa(Empresa empresa);
 }

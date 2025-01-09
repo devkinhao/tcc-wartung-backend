@@ -1,0 +1,23 @@
+<configuration>
+    <!-- Console Appender (opcional para desenvolvimento) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File Appender para salvar os logs em um arquivo -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>logs/app-log.txt</file> <!-- Caminho do arquivo -->
+        <append>true</append> <!-- Adicionar ao arquivo existente -->
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Configuração do nível de log -->
+    <root level="info">
+        <appender-ref ref="CONSOLE" /> <!-- Log no console -->
+        <appender-ref ref="FILE" />    <!-- Log no arquivo -->
+    </root>
+</configuration>

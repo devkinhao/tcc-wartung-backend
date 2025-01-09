@@ -267,8 +267,8 @@ public class Empresa {
 				+ ", desComplemento=" + desComplemento + ", nomBairro=" + nomBairro + ", numResidencia=" + numResidencia
 				+ ", numCep=" + numCep + ", numTelefone=" + numTelefone + ", numCelular=" + numCelular + ", desEmail="
 				+ desEmail + ", logCliente=" + logCliente + ", datUltimaInspecao=" + ", datProximaInspecao="
-				+ ", tipSeloAbvtex=" + tipSeloAbvtex + ", datInsercaoEmpresa=" + datInsercaoEmpresa
-				+ ", datAlteracaoEmpresa=" + datAlteracaoEmpresa + ", cidade=" + cidade + "]";
+				+ ", tipSeloAbvtex=" + tipSeloAbvtex.getDisplayValue() + ", datInsercaoEmpresa=" + datInsercaoEmpresa
+				+ ", datAlteracaoEmpresa=" + datAlteracaoEmpresa + ", cidade=" + cidade.getNomCidade() + " - " + cidade.getSigUf() + "]";
 	}
 
 }

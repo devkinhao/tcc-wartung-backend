@@ -599,8 +599,24 @@
 						</td>
 						<td style="min-width: 70.734px; max-width: 70.734px;"></td>
 						<td style="min-width: 60.734px; max-width: 60.734px;">
-							<span id="iconeEditar" onclick="abrirEdicaoInspecao()" class="material-symbols-outlined" title="Editar a inspeção selecionada">edit</span>
-							<span id="iconeExcluir" class="material-symbols-outlined" title="Excluir a inspeção selecionada">delete</span>
+								
+							<span 
+								id="iconeEditar" 
+								onclick="abrirEdicaoInspecao()"         
+								class="material-symbols-outlined" 
+								title="Editar a inspeção selecionada">
+								edit</span>
+						
+						<form th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/delete(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" style="display: inline;">
+							<span 
+								id="iconeExcluir" 
+								class="material-symbols-outlined" 
+								title="Excluir a inspeção selecionada"
+								th:onclick="if(confirm('Tem certeza que deseja excluir esta inspeção?')) { this.closest('form').submit(); }">
+								delete
+							</span>
+						</form>
+						
 						</td>
 					</tr>
 				</tbody>
@@ -617,51 +633,56 @@
 		<div id="visualizacaoAdicionarInspecao">
 			<div class="container-adicionar-inspecao">
 				<h3>Adicionar Inspeção</h3>
+			
+			<form action="#" th:action="@{/empresas/cadastro/{id}/inspecao/add(id=${empresa.codEmpresa})}" th:object="${inspecaoAddForm}" method="post">
 				<div class="container-campos-nova-inspecao">
 					<div style="display: flex; align-items: center;">
 						<label for="desServico" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<!--<select id="desServico" th:field="*{}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
-							<option value="selecionar-inspecao-option" selected disabled>Selecione a cidade</option>
-							<option th:each="cidade : ${cidades}"
-									th:value="${cidade.codCidade}"
-									th:text="${cidade.nomCidade}">
+						<select id="desServico" th:field="*{servico}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
+							<option value="selecionar-inspecao-option" selected disabled>Selecione o tipo de serviço</option>
+							<option th:each="servico : ${servicos}"
+									th:value="${servico.codServico}"
+									th:text="${servico.desServico}">
 							</option>
-						</select>-->
+						</select>
 					</div>
 					
 					<div style="display: flex; align-items: center;">
 						<label for="desObservacoes" class="label-formulario">Descrição:</label>
 						<input type="text"
-							   id="desObservacoes"
-							   class="input-formulario"
-							   title="Adicione uma descrição ao que foi inspecionado"
+								th:field="*{desObservacoes}"
+							   	id="desObservacoes"
+							   	class="input-formulario"
+							   	title="Adicione uma descrição ao que foi inspecionado"
 						/>
 					</div>
 					
 					<div style="display: flex; align-items: center;">
 						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
-							   id="datInspecao"
-							   class="input-formulario"
-							   required
-							   title="Informe a data de realização da inspeção"
+								th:field="*{datInspecao}"
+							  	id="datInspecao"
+							   	class="input-formulario"
+							   	required
+							   	title="Informe a data de realização da inspeção"
 						/>
 					</div>
 					
 					<div style="display: flex; align-items: center;">
 						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
-							   id="datVencimentoInspecao"
-							   class="input-formulario"
-							   required
-							   title="Informe a data de vencimento da inspeção"
+								th:field="*{datVencimentoInspecao}"
+							   	id="datVencimentoInspecao"
+							   	class="input-formulario"
+							   	required
+							   	title="Informe a data de vencimento da inspeção"
 						/>
 					</div>
 					
 					<div style="display: flex; align-items: center;">
 						<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
-							<option value="true">Sim</option>
+						<select id="logAtivoInativo" th:field="*{logAtivoInativo}" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
+							<option value="true" selected>Sim</option>
 							<option value="false">Não</option>
 						</select>
 					</div>
@@ -671,6 +692,8 @@
 					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
 					<button type="button" onclick="fecharAdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 				</div>
+			</form>
+			
 			</div>
 		</div>
 		
@@ -681,27 +704,27 @@
 				<div class="container-campos-renovar-inspecao">
 					<div style="display: flex; flex-direction: column;">
 						<div style="display: flex; align-items: center;">
-							<label for="desServico" class="label-formulario">Tipo de Inspeção:</label>
+							<label for="desServicoRenovar" class="label-formulario">Tipo de Inspeção:</label>
 							<input type="text"
-								   id="desServico"
+								   id="desServicoRenovar"
 								   class="input-formulario"
 								   disabled
 							/>
 						</div>
 
 						<div style="display: flex; align-items: center;">
-							<label for="desObservacoes" class="label-formulario">Descrição:</label>
+							<label for="desObservacoesRenovar" class="label-formulario">Descrição:</label>
 							<input type="text"
-								   id="desObservacoes"
+								   id="desObservacoesRenovar"
 								   class="input-formulario"
 								   disabled
 							/>
 						</div>
 
 						<div style="display: flex; align-items: center;">
-							<label for="logAtivoInativo" class="label-formulario">Ativa:</label>
+							<label for="logAtivoInativoRenovar" class="label-formulario">Ativa:</label>
 							<input type="text"
-								   id="logAtivoInativo"
+								   id="logAtivoInativoRenovar"
 								   class="input-formulario"
 								   disabled
 							/>
@@ -710,18 +733,18 @@
 					
 					<div style="display: flex; flex-direction: column; margin-bottom: 74px;">
 						<div style="display: flex; align-items: center;">
-							<label for="datInspecao" class="label-formulario">Data da Inspeção:</label>
+							<label for="datInspecaoRenovar" class="label-formulario">Data da Inspeção:</label>
 							<input type="date"
-								   id="datInspecao"
+								   id="datInspecaoRenovar"
 								   class="input-formulario"
 								   disabled
 							/>
 						</div>
 						
 						<div style="display: flex; align-items: center;">
-							<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento:</label>
+							<label for="datVencimentoInspecaoRenovar" class="label-formulario">Data de Vencimento:</label>
 							<input type="date"
-								   id="datVencimentoInspecao"
+								   id="datVencimentoInspecaoRenovar"
 								   class="input-formulario"
 								   disabled
 							/>
@@ -731,17 +754,17 @@
 				
 				<div class="container-campos-renovar-inspecao">
 					<div style="display: flex; align-items: center;">
-						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<label for="datInspecaoNovaRenovar" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
-							   id="datInspecao"
+							   id="datInspecaoNovaRenovar"
 							   class="input-formulario"
 							   required
 							   title="Informe a nova data de realização da inspeção"
 						/>
 						
-						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<label for="datVencimentoInspecaoNovaRenovar" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<input type="date"
-							   id="datVencimentoInspecao"
+							   id="datVencimentoInspecaoNovaRenovar"
 							   class="input-formulario"
 							   required
 							   title="Informe a nova data de vencimento da inspeção"
@@ -757,61 +780,67 @@
 		</div>
 		
 		<div id="visualizacaoEditarInspecao">
-			<div class="container-editar-inspecao">
-				<h3>Editar Inspeção</h3>
-				<div class="container-campos-editar-inspecao">
-					<div style="display: flex; align-items: center;">
-						<label for="desServico" class="label-formulario">Tipo de Inspeção:</label>
-						<input type="text"
-							   id="desServico"
-							   class="input-formulario"
-							   disabled
-						/>
+			
+			<form id="formInspecaoEdit" method="post">
+			
+				<div class="container-editar-inspecao">
+					<h3>Editar Inspeção</h3>
+					<div class="container-campos-editar-inspecao">
+						<div style="display: flex; align-items: center;">
+							<label for="desServicoEditar" class="label-formulario">Tipo de Inspeção:</label>
+							<input type="text"
+								   id="desServicoEditar"
+								   class="input-formulario"
+								   disabled
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="desObservacoesEditar" class="label-formulario">Descrição:</label>
+							<input type="text"
+								   id="desObservacoesEditar"
+								   class="input-formulario"
+								   title="Adicione uma nova descrição ao que foi inspecionado"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="datInspecaoEditar" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<input type="date"							     
+								   id="datInspecaoEditar"
+								   class="input-formulario"
+								   required
+								   title="Informe a nova data de realização da inspeção"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="datVencimentoInspecaoEditar" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<input type="date"				       
+								   id="datVencimentoInspecaoEditar"
+								   class="input-formulario"
+								   required
+								   title="Informe a nova data de vencimento da inspeção"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="logAtivoInativoEditar" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<select id="logAtivoInativoEditar" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
+								<option th:value="true">Sim</option>
+								<option th:value="false">Não</option>
+							</select>
+						</div>
 					</div>
 					
-					<div style="display: flex; align-items: center;">
-						<label for="desObservacoes" class="label-formulario">Descrição:</label>
-						<input type="text"
-							   id="desObservacoes"
-							   class="input-formulario"
-							   title="Adicione uma nova descrição ao que foi inspecionado"
-						/>
-					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="datInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<input type="date"
-							   id="datInspecao"
-							   class="input-formulario"
-							   required
-							   title="Informe a nova data de realização da inspeção"
-						/>
-					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="datVencimentoInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<input type="date"
-							   id="datVencimentoInspecao"
-							   class="input-formulario"
-							   required
-							   title="Informe a nova data de vencimento da inspeção"
-						/>
-					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="logAtivoInativo" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<select id="logAtivoInativo" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
-							<option value="true">Sim</option>
-							<option value="false">Não</option>
-						</select>
+					<div>
+						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
+						<button type="button" onclick="fecharEdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 					</div>
 				</div>
 				
-				<div>
-					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-					<button type="button" onclick="fecharEdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
-				</div>
-			</div>
+			</form>
+				
 		</div>
 	</div>
 	
@@ -976,8 +1005,8 @@
 		}
 		
 		// Abre a visualização de editar uma inspeção
-		function abrirEdicaoInspecao() {
-			document.getElementById('visualizacaoEditarInspecao').style.display = "flex";
+		function abrirEdicaoInspecao(id, idInspecao) {
+			document.getElementById('visualizacaoEditarInspecao').style.display = 'flex';			    
 		}
 		
 		// Fecha a visualização de editar uma inspeção

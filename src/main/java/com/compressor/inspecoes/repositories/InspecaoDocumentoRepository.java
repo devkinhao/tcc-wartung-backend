@@ -13,4 +13,6 @@ public interface InspecaoDocumentoRepository extends JpaRepository<InspecaoDocum
 	
 	// Método para buscar todos os documentos de uma inspeção
     List<InspecaoDocumento> findByInspecao(Inspecao inspecao);
+    
+    boolean existsByInspecaoCodInspecao(int codInspecao);
 }

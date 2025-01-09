@@ -29,12 +29,11 @@ public class Inspecao {
 
 	private String desObservacoes;
 
-	private Boolean logAtivoInativo;
+	private boolean logAtivoInativo;
 
 	@NotNull
 	private Timestamp datCadastroInspecao;
 
-	@NotNull
 	private Timestamp datAlteracaoInspecao;
 
 	@ManyToOne
@@ -103,6 +102,10 @@ public class Inspecao {
 		this.logAtivoInativo = logAtivoInativo;
 	}
 
+	public boolean isLogAtivoInativo() {
+	    return logAtivoInativo;
+	}
+
 	public Timestamp getDatCadastroInspecao() {
 		return datCadastroInspecao;
 	}
@@ -142,5 +145,15 @@ public class Inspecao {
 		}
 		return null;
 	}
+
+	@Override
+	public String toString() {
+		return "Inspecao [codInspecao=" + codInspecao + ", datInspecao=" + datInspecao + ", datVencimentoInspecao="
+				+ datVencimentoInspecao + ", desObservacoes=" + desObservacoes + ", logAtivoInativo=" + logAtivoInativo
+				+ ", datCadastroInspecao=" + datCadastroInspecao + ", datAlteracaoInspecao=" + datAlteracaoInspecao
+				+ ", empresa=" + empresa.getNomRazaoSocial() + ", servico=" + servico.getDesServico() + "]";
+	}
+	
+	
 
 }

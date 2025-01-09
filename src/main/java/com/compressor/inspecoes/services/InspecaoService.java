@@ -1,5 +1,7 @@
 package com.compressor.inspecoes.services;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.model.Inspecao;
+import com.compressor.inspecoes.repositories.InspecaoDocumentoRepository;
 import com.compressor.inspecoes.repositories.InspecaoRepository;
 
 @Service
@@ -14,10 +17,18 @@ public class InspecaoService {
 
     @Autowired
     private InspecaoRepository inspecaoRepository;
+    @Autowired
+    private InspecaoDocumentoRepository inspecaoDocumentoRepository;
 
     @Autowired
     private EmpresaService empresaService;
 
+    
+    public Inspecao getInspecaoById(int id) {
+    	return inspecaoRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Inspeção não encontrada: " + id));
+    }
+    
     // Método para retornar todas as inspeções de uma empresa
     public List<Inspecao> obterInspecoesPorEmpresa(Integer codEmpresa) {
         // Buscar a empresa usando o código
@@ -28,17 +39,39 @@ public class InspecaoService {
     }
     
     public Inspecao saveInspecao(Inspecao inspecao) {
+    	if (inspecao == null || inspecao.getEmpresa() == null) {
+            throw new IllegalArgumentException("Inspeção ou empresa associada não pode ser nula.");
+        }
+    	
+    	if (inspecao.getDatCadastroInspecao() == null) {
+			inspecao.setDatCadastroInspecao(Timestamp.valueOf(LocalDateTime.now()));
+		}
+    	
     	validarDatas(inspecao);
         return inspecaoRepository.save(inspecao);
     }
     
     public Inspecao updateInspecao(Inspecao inspecao) {
+    	if (inspecao == null || inspecao.getEmpresa() == null) {
+            throw new IllegalArgumentException("Inspeção ou empresa associada não pode ser nula.");
+        }
+    	
+    	inspecao.setDatAlteracaoInspecao(Timestamp.valueOf(LocalDateTime.now()));
     	validarDatas(inspecao);
         return inspecaoRepository.save(inspecao);
     }
     
     public void deleteInspecao(int id) {
-        inspecaoRepository.deleteById(id);
+    	
+    	Inspecao inspecao = inspecaoRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Inspeção não encontrada"));
+
+		// Verificar se existem inspeções associadas
+		if (inspecaoDocumentoRepository.existsByInspecaoCodInspecao(id)) {
+			throw new IllegalArgumentException("Não é possível excluir a inspeção porque há documentos associados.");
+		}
+    	
+        inspecaoRepository.delete(inspecao);
     }
     
  // Valida se a data da próxima inspeção é inferior a data da última inspeção

@@ -93,7 +93,8 @@
 		}
 		
 		/* Definições dos campos de texto do formulário que estão desabilitados */
-		.input-formulario[disabled] {
+		.input-formulario[disabled],
+		.input-formulario[readonly] {
 			border: 1px solid #9e9d99;
 			background-color: #bdbcb7;
 		}
@@ -239,7 +240,7 @@
 						   id="numCnpjCliente"
 						   th:field="*{numCnpjCliente}"
 						   class="input-formulario"
-						   disabled
+						   readonly
 					/>
 				</div>
 				

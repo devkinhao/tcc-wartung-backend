@@ -34,7 +34,6 @@ public class InspecaoDocumento {
 	@Column(name = "CON_DOCUMENTO", columnDefinition = "bytea")
 	private byte[] conDocumento;
 
-	@NotNull
 	private Timestamp datUploadArquivo;
 
 	@ManyToOne

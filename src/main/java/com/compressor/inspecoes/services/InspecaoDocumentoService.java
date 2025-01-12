@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.compressor.inspecoes.model.Inspecao;
 import com.compressor.inspecoes.model.InspecaoDocumento;
@@ -11,6 +12,7 @@ import com.compressor.inspecoes.repositories.InspecaoDocumentoRepository;
 import com.compressor.inspecoes.repositories.InspecaoRepository;
 
 @Service
+@Transactional
 public class InspecaoDocumentoService {
 
 	@Autowired

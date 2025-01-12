@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,18 +24,14 @@ public class Inspecao {
 	private int codInspecao;
 
 	@NotNull(message = "Data da inspeção é obrigatória")
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	private LocalDate datInspecao;
-
 	@NotNull(message = "Data de vencimento da inspeção é obrigatória")
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	private LocalDate datVencimentoInspecao;
-
 	private String desObservacoes;
-
 	private boolean logAtivoInativo;
-
-	@NotNull
-	private Timestamp datCadastroInspecao;
-
+	private Timestamp datInsercaoInspecao;
 	private Timestamp datAlteracaoInspecao;
 
 	@ManyToOne
@@ -49,14 +47,14 @@ public class Inspecao {
 
 	public Inspecao(int codInspecao, @NotNull(message = "Data da inspeção é obrigatória") LocalDate datInspecao,
 			@NotNull(message = "Data de vencimento da inspeção é obrigatória") LocalDate datVencimentoInspecao,
-			String desObservacoes, Boolean logAtivoInativo, @NotNull Timestamp datCadastroInspecao,
-			@NotNull Timestamp datAlteracaoInspecao, Empresa empresa, Servico servico) {
+			String desObservacoes, Boolean logAtivoInativo, Timestamp datInsercaoInspecao, 
+			Timestamp datAlteracaoInspecao, Empresa empresa, Servico servico) {
 		this.codInspecao = codInspecao;
 		this.datInspecao = datInspecao;
 		this.datVencimentoInspecao = datVencimentoInspecao;
 		this.desObservacoes = desObservacoes;
 		this.logAtivoInativo = logAtivoInativo;
-		this.datCadastroInspecao = datCadastroInspecao;
+		this.datInsercaoInspecao = datInsercaoInspecao;
 		this.datAlteracaoInspecao = datAlteracaoInspecao;
 		this.empresa = empresa;
 		this.servico = servico;
@@ -106,12 +104,12 @@ public class Inspecao {
 	    return logAtivoInativo;
 	}
 
-	public Timestamp getDatCadastroInspecao() {
-		return datCadastroInspecao;
+	public Timestamp getDatInsercaoInspecao() {
+		return datInsercaoInspecao;
 	}
 
-	public void setDatCadastroInspecao(Timestamp datCadastroInspecao) {
-		this.datCadastroInspecao = datCadastroInspecao;
+	public void setDatInsercaoInspecao(Timestamp datCadastroInspecao) {
+		this.datInsercaoInspecao = datCadastroInspecao;
 	}
 
 	public Timestamp getDatAlteracaoInspecao() {
@@ -150,7 +148,7 @@ public class Inspecao {
 	public String toString() {
 		return "Inspecao [codInspecao=" + codInspecao + ", datInspecao=" + datInspecao + ", datVencimentoInspecao="
 				+ datVencimentoInspecao + ", desObservacoes=" + desObservacoes + ", logAtivoInativo=" + logAtivoInativo
-				+ ", datCadastroInspecao=" + datCadastroInspecao + ", datAlteracaoInspecao=" + datAlteracaoInspecao
+				+ ", datInsercaoInspecao=" + datInsercaoInspecao + ", datAlteracaoInspecao=" + datAlteracaoInspecao
 				+ ", empresa=" + empresa.getNomRazaoSocial() + ", servico=" + servico.getDesServico() + "]";
 	}
 	

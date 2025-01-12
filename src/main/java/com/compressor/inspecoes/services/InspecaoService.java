@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.model.Inspecao;
@@ -13,6 +14,7 @@ import com.compressor.inspecoes.repositories.InspecaoDocumentoRepository;
 import com.compressor.inspecoes.repositories.InspecaoRepository;
 
 @Service
+@Transactional
 public class InspecaoService {
 
     @Autowired
@@ -38,27 +40,27 @@ public class InspecaoService {
         return inspecaoRepository.findByEmpresaOrderByLogAtivoInativoDescDatVencimentoInspecaoAsc(empresa);
     }
     
-    public Inspecao saveInspecao(Inspecao inspecao) {
+    public void saveInspecao(Inspecao inspecao) {
     	if (inspecao == null || inspecao.getEmpresa() == null) {
             throw new IllegalArgumentException("Inspeção ou empresa associada não pode ser nula.");
         }
     	
-    	if (inspecao.getDatCadastroInspecao() == null) {
-			inspecao.setDatCadastroInspecao(Timestamp.valueOf(LocalDateTime.now()));
+    	if (inspecao.getDatInsercaoInspecao() == null) {
+			inspecao.setDatInsercaoInspecao(Timestamp.valueOf(LocalDateTime.now()));
 		}
     	
     	validarDatas(inspecao);
-        return inspecaoRepository.save(inspecao);
+        inspecaoRepository.save(inspecao);
     }
     
-    public Inspecao updateInspecao(Inspecao inspecao) {
+    public void updateInspecao(Inspecao inspecao) {
     	if (inspecao == null || inspecao.getEmpresa() == null) {
             throw new IllegalArgumentException("Inspeção ou empresa associada não pode ser nula.");
         }
+    	validarDatas(inspecao);
     	
     	inspecao.setDatAlteracaoInspecao(Timestamp.valueOf(LocalDateTime.now()));
-    	validarDatas(inspecao);
-        return inspecaoRepository.save(inspecao);
+        inspecaoRepository.save(inspecao);
     }
     
     public void deleteInspecao(int id) {

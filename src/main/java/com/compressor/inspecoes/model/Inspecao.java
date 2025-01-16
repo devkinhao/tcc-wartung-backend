@@ -31,6 +31,7 @@ public class Inspecao {
 	private LocalDate datVencimentoInspecao;
 	private String desObservacoes;
 	private boolean logAtivoInativo;
+	private boolean logRenovada;
 	private Timestamp datInsercaoInspecao;
 	private Timestamp datAlteracaoInspecao;
 
@@ -47,7 +48,7 @@ public class Inspecao {
 
 	public Inspecao(int codInspecao, @NotNull(message = "Data da inspeção é obrigatória") LocalDate datInspecao,
 			@NotNull(message = "Data de vencimento da inspeção é obrigatória") LocalDate datVencimentoInspecao,
-			String desObservacoes, Boolean logAtivoInativo, Timestamp datInsercaoInspecao, 
+			String desObservacoes, boolean logAtivoInativo, boolean logRenovada, Timestamp datInsercaoInspecao, 
 			Timestamp datAlteracaoInspecao, Empresa empresa, Servico servico) {
 		this.codInspecao = codInspecao;
 		this.datInspecao = datInspecao;
@@ -92,16 +93,28 @@ public class Inspecao {
 		this.desObservacoes = desObservacoes;
 	}
 
-	public Boolean getLogAtivoInativo() {
+	public boolean getLogAtivoInativo() {
 		return logAtivoInativo;
 	}
 
-	public void setLogAtivoInativo(Boolean logAtivoInativo) {
+	public void setLogAtivoInativo(boolean logAtivoInativo) {
 		this.logAtivoInativo = logAtivoInativo;
 	}
-
+	
 	public boolean isLogAtivoInativo() {
 	    return logAtivoInativo;
+	}
+
+	public boolean isLogRenovada() {
+		return logRenovada;
+	}
+	
+	public boolean getLogRenovada() {
+		return logRenovada;
+	}
+
+	public void setLogRenovada(boolean logRenovada) {
+		this.logRenovada = logRenovada;
 	}
 
 	public Timestamp getDatInsercaoInspecao() {

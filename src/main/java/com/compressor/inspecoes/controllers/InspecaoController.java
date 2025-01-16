@@ -161,6 +161,7 @@ public class InspecaoController {
 
 			// Desativar a inspeção existente
 			inspecaoExistente.setLogAtivoInativo(false); // Definindo a inspeção anterior como inativa
+			inspecaoExistente.setLogRenovada(true); //Definindo a inspeção anterior como renovada
 
 			// Criar uma nova inspeção com os dados antigos e as novas datas
 			Inspecao novaInspecao = new Inspecao();

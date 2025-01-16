@@ -614,6 +614,7 @@
 								
 							<a
 								id="iconeEditar" 
+								th:if="${inspecao.logRenovada == false}" 
 								th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/edit(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}"       		
 								class="material-symbols-outlined" 
 								title="Editar a inspeção selecionada">

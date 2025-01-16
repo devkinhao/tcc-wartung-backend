@@ -45,7 +45,9 @@ public class InspecaoController {
 
 	@GetMapping("/add")
 	public String mostrarFormularioAdicaoInspecao(@PathVariable int empresaId, Model model) {
-		prepararModelInspecao(model, 0, empresaId, new Inspecao());
+		Inspecao novaInspecao = new Inspecao();
+		novaInspecao.setLogAtivoInativo(true);
+		prepararModelInspecao(model, 0, empresaId, novaInspecao);
 		model.addAttribute("isAdicao", true); // Indica que estamos adicionando
 		return "empresas/detalhesEmpresaView"; // Página para cadastro da inspeção
 	}

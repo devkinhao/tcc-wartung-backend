@@ -417,6 +417,16 @@
 			outline: none;
 			border: 1px solid #78744c;
 		}
+		
+		/*Ícone de editar desabilitado nas inspeções já renovadas*/
+		.disabled-link {
+		    pointer-events: none; /* Impede o clique */
+		    color: #b0b0b0; /* Cor acinzentada para indicar estado desabilitado */
+		    cursor: not-allowed; /* Cursor de "não permitido" */
+		    text-decoration: none; /* Remove sublinhado */
+		    opacity: 0.4; /* Torna o link visualmente mais claro */
+		}
+		
 	</style>
 </head>
 
@@ -614,8 +624,8 @@
 								
 							<a
 								id="iconeEditar" 
-								th:if="${inspecao.logRenovada == false}" 
-								th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/edit(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}"       		
+								th:classappend="${inspecao.logRenovada == true} ? 'disabled-link' : ''" 
+								th:href="${inspecao.logRenovada == false} ? @{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/edit(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})} : null"  						       		
 								class="material-symbols-outlined" 
 								title="Editar a inspeção selecionada">
 								edit</a>

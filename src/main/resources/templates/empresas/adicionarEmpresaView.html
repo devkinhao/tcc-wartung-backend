@@ -9,7 +9,8 @@
 	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
 	<!-- Link dos ícones -->
 	<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
-
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
 	<style>
 		/* Definições para todos os componentes da tela */
 		* {
@@ -257,7 +258,7 @@
 					<div style="display: flex; align-items: center;">
 						<label for="cidade" class="label-formulario">Cidade: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 						<select id="cidade" th:field="*{cidade}" class="combobox-formulario" required title="Selecione a cidade em que a empresa se localiza">
-							<option value="selecionar-cidade-option" selected disabled>Selecione a cidade</option>
+							<!--<option value="selecionar-cidade-option" selected disabled>Selecione a cidade</option>-->
 							<option th:each="cidade : ${cidades}"
 									th:value="${cidade.codCidade}"
 									th:text="${cidade.nomCidade}">
@@ -350,16 +351,16 @@
 					
 					<label for="tipSeloAbvtex" class="label-formulario">Selo ABVTEX: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 					<select id="tipSeloAbvtex" th:field="*{tipSeloAbvtex}" class="combobox-formulario" title="Selecione o selo ABVTEX da empresa" style="margin-right: 415px;">
-						<option value="selecionar-selo-option" selected disabled>Selecione o Selo</option>
+						<!--<option value="selecionar-selo-option" selected disabled>Selecione o Selo</option>-->
 						<option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo.displayValue}"></option>
 					</select>
 				</div>
 			</div>
 
 			<!-- Alerta de erro -->
-			<div class="alert alert-danger" th:if="${erro}">
-				<p th:text="${erro}"></p>
-			</div>
+			    <div id="error-popup" class="popup" th:if="${erro}">
+			        <p th:text="${erro}"></p>
+			    </div>>
 
 			<!-- Botões -->
 			<div class="container-botoes">
@@ -398,6 +399,8 @@
 	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 	<!-- Script do IMask -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/imask/6.0.1/imask.min.js"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
 
 	<script>
 		document.addEventListener('DOMContentLoaded', () => {
@@ -456,8 +459,8 @@
 			document.getElementById('logCliente').value = 'false';
 			document.getElementById('tipSeloAbvtex').value = 'selecionar-selo-option';
 		}
-		document.getElementById('tipSeloAbvtex').value = 'selecionar-selo-option';
-		document.getElementById('cidade').value = 'selecionar-cidade-option';
+		/*document.getElementById('tipSeloAbvtex').value = 'selecionar-selo-option';*/
+		/*document.getElementById('cidade').value = 'selecionar-cidade-option';*/
 	</script>
 </body>
 

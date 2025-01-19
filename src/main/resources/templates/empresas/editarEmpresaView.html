@@ -7,6 +7,8 @@
 	<link rel="icon" href="https://i.postimg.cc/wjLsDBqb/Picture2.png" type="image/png">
 	<!-- Link da font -->
 	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
 
 	<style>
 		/* Definições para todos os componentes da tela */
@@ -350,9 +352,9 @@
 			</div>
 
 			<!-- Alerta de erro -->
-			<div class="alert alert-danger" th:if="${erro}">
-				<p th:text="${erro}"></p>
-			</div>
+		    <div id="error-popup" class="popup" th:if="${erro}">
+		        <p th:text="${erro}"></p>
+		    </div>
 
 			<!-- Botões -->
 			<div class="container-botoes">
@@ -382,6 +384,8 @@
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<!-- Script do JQuery Ajax -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
 </body>
 
 </html>

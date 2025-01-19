@@ -11,6 +11,8 @@
 	<link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
 	<!-- CSS do DataTables -->
 	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
 	
 	<style>
 		/* Definições para todos os componentes da tela */
@@ -567,9 +569,9 @@
 			</div>
 			
 			<!-- Alerta de erro -->
-			<div class="alert alert-danger" th:if="${erro}">
-				<p th:text="${erro}"></p>
-			</div>
+		    <div id="error-popup" class="popup" th:if="${erro}">
+		        <p th:text="${erro}"></p>
+		    </div>
 			
 			<!-- Botões -->
 			<div class="container-botoes">
@@ -917,6 +919,8 @@
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<!-- Script do DataTables -->
 	<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
 
 	<script>
 		$(document).ready(function () {

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.model.Inspecao;
@@ -136,7 +137,7 @@ public class EmpresaController {
 	}
 
 	@PostMapping("/cadastro/{id}/delete")
-	public String deletarEmpresa(@PathVariable int id, Model model) {
+	public String deletarEmpresa(@PathVariable int id, Model model, RedirectAttributes redirectAttributes) {
 		try {
 			Empresa empresa = empresaService.getEmpresaById(id);
 
@@ -152,11 +153,14 @@ public class EmpresaController {
 			model.addAttribute("empresa", empresa);
 			model.addAttribute("inspecoes", inspecoes);
 
-			// Adicionar mensagem de erro
-			model.addAttribute("erro", "Erro ao excluir a empresa: " + e.getMessage());
+			 // Adicionar mensagem de erro no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("erro", "Erro ao excluir a empresa: " + e.getMessage());
+	        
 			String errorMessage = "Erro ao excluir a empresa com ID " + id + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
-			return "empresas/detalhesEmpresaView"; // Voltar para a página de cadastro
+			
+			// Redireciona de volta para a página de detalhes da empresa
+	        return "redirect:/empresas/cadastro/" + id; // Redireciona para a página de detalhes da empresa
 		}
 		return "redirect:/empresas"; // Redirecionar para a lista de empresas
 	}

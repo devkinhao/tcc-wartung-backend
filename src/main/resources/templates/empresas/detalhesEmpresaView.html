@@ -661,7 +661,8 @@
 		</div>
 
 		<!-- Botão de voltar, no canto superior esquerdo -->
-		<a href="/empresas"
+		<a 
+			  href="/empresas"
 			  id="iconeVoltar"
 			  class="material-symbols-outlined btn btn-secondary btn-back"
 			  title="Voltar para a página de lista de empresas">arrow_back
@@ -678,7 +679,7 @@
 						<div style="display: flex; align-items: center;">
 							<label for="desServicoAdicionarInspecao" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 							<select id="desServicoAdicionarInspecao" th:field="*{servico}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
-								<option value="selecionar-servico-option" selected disabled>Selecione o serviço</option>
+								<option value="" selected disabled>Selecione o serviço</option>
 								<option th:each="servico : ${servicos}"
 										th:value="${servico.codServico}"
 										th:text="${servico.desServico}">
@@ -729,7 +730,7 @@
 					
 					<div style="display: flex; justify-content: center;">
 						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-						<button onclick="event.preventDefault(); fecharAdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 					</div>
 				</form>
 			</div>
@@ -769,8 +770,8 @@
 								<input type="text"
 								       th:value="*{logAtivoInativo ? 'Sim' : 'Não'}"
 									   id="logAtivoInativoRenovarInspecao"
-									   class="input-formulario"
-									   disabled
+									   class="input-formulario-readonly"
+									   readonly
 								/>
 							</div>
 						</div>
@@ -781,8 +782,8 @@
 								<input type="date"
 									   th:field="*{datInspecao}"
 									   id="datInspecaoRenovarInspecao"
-									   class="input-formulario"
-									   disabled
+									   class="input-formulario-readonly"
+									   readonly
 								/>
 							</div>
 							
@@ -808,7 +809,9 @@
 								   class="input-formulario"
 								   required
 								   title="Informe a nova data de realização da inspeção"
-							/>
+								   th:value="${datInspecaoNova != null ? datInspecaoNova : ''}" 
+								   />
+							
 							
 							<label for="datVencimentoInspecaoNova" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 							<input type="date"
@@ -817,13 +820,14 @@
 								   class="input-formulario"
 								   required
 								   title="Informe a nova data de vencimento da inspeção"
-							/>
+								   th:value="${datVencimentoInspecaoNova != null ? datVencimentoInspecaoNova : ''}" 
+								   />			
 						</div>
 					</div>
 					
 					<div>
 						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e renovar a inspeção">Salvar</button>
-						<button onclick="event.preventDefault(); fecharRenovacaoInspecao()" class="botao-fechar" title="Cancelar a renovação de uma nova inspeção">Cancelar</button>
+						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a renovação da inspeção">Cancelar</button>
 					</div>
 				</div>
 			</form>
@@ -888,8 +892,8 @@
 					</div>
 					
 					<div>
-						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-						<button onclick="event.preventDefault(); fecharEdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e editar a inspeção">Salvar</button>
+						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a edição da inspeção">Cancelar</button>
 					</div>
 				</div>
 			</form>
@@ -1043,24 +1047,23 @@
 		function formatarData(data) {
 			const [dia, mes, ano] = data.split("/"); // Divide a data recebida
 			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
-		}
+		}	
 		
-		// Fecha a visualização de adicionar uma inspeção
-		function fecharAdicaoInspecao() {
-			document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
-		}
-			
-		// Fecha a visualização de renovar uma inspeção
-		function fecharRenovacaoInspecao() {
-			document.getElementById('visualizacaoRenovarInspecao').style.display = "none";
-		}
-				
-		// Fecha a visualização de editar uma inspeção
-		function fecharEdicaoInspecao() {
-			document.getElementById('visualizacaoEditarInspecao').style.display = "none";
-		}
 		
-		document.getElementById('desServicoAdicionarInspecao').value = 'selecionar-servico-option';
+		/*document.getElementById('desServicoAdicionarInspecao').value = 'selecionar-servico-option';*/
+	</script>
+	
+	
+	<script th:inline="javascript">
+		/*Verifica se estourou erro na tela para saber quantas páginas tem que voltar */
+	   function voltarPagina() {
+	      var erro = /*[[${erro}]]*/ "";
+	      if (erro) {
+	         window.history.go(-2);  // Volta duas páginas no histórico
+	      } else {
+	         window.history.back();  // Volta uma página no histórico
+	      }
+	   }
 	</script>
 </body>
 

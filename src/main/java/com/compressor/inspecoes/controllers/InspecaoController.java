@@ -57,6 +57,7 @@ public class InspecaoController {
 			BindingResult result, Model model) {
 		if (result.hasErrors()) {
 			prepararModelInspecao(model, 0, empresaId, inspecao);
+			model.addAttribute("isAdicao", true); // Manter a DIV aberta
 			System.out.println(result.getAllErrors());
 			return "empresas/detalhesEmpresaView";
 		}
@@ -78,8 +79,9 @@ public class InspecaoController {
 
 			logger.info("Inspeção criada com sucesso! Dados da inspeção: {}", inspecao);
 		} catch (IllegalArgumentException e) {
-			prepararModelInspecao(model, 0, empresaId, inspecao);
 			model.addAttribute("erro", "Erro ao cadastrar a inspeção: " + e.getMessage());
+			prepararModelInspecao(model, 0, empresaId, inspecao);
+			model.addAttribute("isAdicao", true); // Manter a DIV aberta
 			String errorMessage = "Erro ao salvar a inspeção para a empresa com ID " + empresaId + ": "
 					+ e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
@@ -104,6 +106,7 @@ public class InspecaoController {
 		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
 			prepararModelInspecao(model, inspecaoId, empresaId, inspecao);
+			model.addAttribute("isEdicao", true);
 			return "empresas/detalhesEmpresaView";
 		}
 
@@ -128,6 +131,7 @@ public class InspecaoController {
 			// Captura erros de validação do Service e retorna para a página de edição
 			model.addAttribute("erro", "Erro ao atualizar a inspeção: " + e.getMessage());
 			prepararModelInspecao(model, inspecaoId, empresaId, inspecao);
+			model.addAttribute("isEdicao", true);
 			String errorMessage = "Erro ao atualizar a inspeção com ID " + inspecaoId + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
 			return "empresas/detalhesEmpresaView";
@@ -159,10 +163,6 @@ public class InspecaoController {
 				throw new IllegalArgumentException("Inspeção não encontrada.");
 			}
 
-			// Desativar a inspeção existente
-			inspecaoExistente.setLogAtivoInativo(false); // Definindo a inspeção anterior como inativa
-			inspecaoExistente.setLogRenovada(true); //Definindo a inspeção anterior como renovada
-
 			// Criar uma nova inspeção com os dados antigos e as novas datas
 			Inspecao novaInspecao = new Inspecao();
 			novaInspecao.setEmpresa(inspecaoExistente.getEmpresa());
@@ -173,14 +173,24 @@ public class InspecaoController {
 			novaInspecao.setLogAtivoInativo(true); // Definindo como ativa
 
 			inspecaoService.saveInspecao(novaInspecao); // Salvar nova inspeção
+			
+			// Inativar a inspeção existente
+			inspecaoExistente.setLogAtivoInativo(false); // Definindo a inspeção anterior como inativa
+			inspecaoExistente.setLogRenovada(true); //Definindo a inspeção anterior como renovada
+			
 			inspecaoService.updateInspecao(inspecaoExistente); // Atualizar a inspeção com logAtivoInativo = false
 
 			logger.info("Inspeção renovada com sucesso! Dados da nova inspeção gerada: {}", novaInspecao);
 
 		} catch (IllegalArgumentException e) {
+			// Restaurar o estado original em caso de erro
+	        Inspecao inspecaoOriginal = inspecaoService.getInspecaoById(inspecaoId);
 			// Captura erros de validação do Service e retorna para a página de edição
 			model.addAttribute("erro", "Erro ao renovar a inspeção: " + e.getMessage());
-			prepararModelInspecao(model, inspecaoId, empresaId, renovacaoInspecao);
+			prepararModelInspecao(model, inspecaoId, empresaId, inspecaoOriginal);
+			model.addAttribute("isRenovacao", true);
+			model.addAttribute("datInspecaoNova", datInspecaoNova); // Adiciona o valor da nova data de inspeção
+		    model.addAttribute("datVencimentoInspecaoNova", datVencimentoInspecaoNova); // Adiciona o valor da nova data de vencimento
 			String errorMessage = "Erro ao renovar a inspeção com ID " + inspecaoId + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
 			return "empresas/detalhesEmpresaView";

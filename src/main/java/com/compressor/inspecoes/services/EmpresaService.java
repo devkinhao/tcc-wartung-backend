@@ -30,14 +30,14 @@ public class EmpresaService {
 	}
 
 	public void saveEmpresa(Empresa empresa) {
-		validarCnpj(empresa.getNumCnpjCliente());
+		
 		if (empresa.getTipSeloAbvtex() == null) {
 			throw new IllegalArgumentException("O tipo do selo ABVTEX deve ser informado!");
-		} 
-		
-		if (empresa.getCidade() == null) {
+		} else if(empresa.getCidade() == null) {
 			throw new IllegalArgumentException("A cidade deve ser informada!");
 		}
+		
+		validarCnpj(empresa.getNumCnpjCliente());
 		
 		if (empresa.getDatInsercaoEmpresa() == null) {
 			empresa.setDatInsercaoEmpresa(Timestamp.valueOf(LocalDateTime.now()));

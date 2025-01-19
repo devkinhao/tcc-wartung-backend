@@ -49,6 +49,15 @@
 			color: #78744c;
 			text-decoration: none;
 		}
+		
+		/* Definições do ícone de voltar para os detalhes da empresa */
+		#iconeVoltarDetalhes {
+			position: absolute;
+			top: 20px;
+			left: 20px;
+			color: #78744c;
+			text-decoration: none;
+		}
 
 		/* Definições do título principal */
 		h1 {
@@ -178,8 +187,6 @@
 			text-align: center;
 		}
 		
-		
-		
 		/* Definições do botão de salvar */
 		.botao-salvar {
 			width: 150px;
@@ -207,19 +214,28 @@
 			text-align: center;
 		}
 		
-		/* Definições da tabela de inspeções */
-		.tabela-inspecoes {
+		/* Definições das tabelas de inspeção e documentos */
+		.tabela-inspecoes,
+		.tabela-documentos {
 			flex: 1;
 			min-width: 1300px;
 			width: 1300px;
 			max-width: 1300px;
-			padding-bottom: 50px;
+			padding-bottom: 25px;
 			color: #303030;
 			font-size: 18px;
 		}
+		
+		/* Definições da tabela de documentos */
+		.tabela-documentos {
+			min-width: 830px;
+			width: 830px;
+			max-width: 830px;
+		}
 
-		/* Definições do header da tabela de inspeções */
-		.tabela-inspecoes th {
+		/* Definições do header das tabelas de inspeção e documentos */
+		.tabela-inspecoes th,
+		.tabela-documentos th {
 			white-space: nowrap;
 			border-top: 1px solid #9e9d99;
 			border-left: 1px solid #9e9d99;
@@ -227,28 +243,33 @@
 			color: white;
 		}
 
-		/* Definições da última coluna do header da tabela de inspeções */
-		.tabela-inspecoes th:last-child {
+		/* Definições da última coluna do header das tabelas de inspeção e documentos */
+		.tabela-inspecoes th:last-child,
+		.tabela-documentos th:last-child {
 			border-right: 1px solid #9e9d99;
 		}
 
-		/* Definições das linhas ímpares da tabela de inspeções */
-		.tabela-inspecoes tr:nth-child(odd) {
+		/* Definições das linhas ímpares das tabelas de inspeção e documentos */
+		.tabela-inspecoes tr:nth-child(odd),
+		.tabela-documentos tr:nth-child(odd) {
 			background-color: #f2f2f2;
 		}
 
-		/* Definições das linhas pares da tabela de inspeções */
-		.tabela-inspecoes tr:nth-child(even) {
+		/* Definições das linhas pares das tabelas de inspeção e documentos */
+		.tabela-inspecoes tr:nth-child(even),
+		.tabela-documentos tr:nth-child(even) {
 			background-color: #e8e8e8;
 		}
 
-		/* Definições do body da tabela de inspeções */
-		.tabela-inspecoes td {
+		/* Definições do body das tabelas de inspeção e documentos */
+		.tabela-inspecoes td,
+		.tabela-documentos td {
 			border-left: 1px solid #9e9d99;
 		}
 
-		/* Definições da última coluna do body da tabela de inspeções */
-		.tabela-inspecoes td:last-child {
+		/* Definições da última coluna do body das tabelas de inspeção e documentos */
+		.tabela-inspecoes td:last-child,
+		.tabela-documentos td:last-child {
 			border-right: 1px solid #9e9d99;
 		}
 		
@@ -270,22 +291,25 @@
 			width: 65px;
 		}
 		
-		/* Definições do ícone de editar a inspeção */
-		#iconeEditar {
+		/* Definições dos ícones de editar inspeção e baixar documento */
+		#iconeEditar,
+		#iconeBaixarDocumento {
 			margin-right: 5px;
 			color: #78744c;
 			text-decoration: none;
 		}
 		
 		/* Definições do ícone de excluir a inspeção */
-		#iconeExcluir {
+		#iconeExcluirInspecao,
+		#iconeExcluirDocumento {
 			color: #c96558;
 		}
 
 		/* Definições do fundo transparente*/
 		#visualizacaoAdicionarInspecao,
-		#visualizacaoEditarInspecao,
-		#visualizacaoRenovarInspecao {
+		#visualizacaoVerDocumentos,
+		#visualizacaoRenovarInspecao,
+		#visualizacaoEditarInspecao {
 			position: fixed;
 			top: 0;
 			left: 0;
@@ -297,8 +321,9 @@
 			background-color: rgb(48, 48, 48, 0.5);
 		} 
 			
-		/* Definições dos containeres de adicionar, renovar e editar uma inspeção */
+		/* Definições dos containeres de adicionar, ver documentos, renovar e editar uma inspeção */
 		.container-adicionar-inspecao,
+		.container-ver-documentos,
 		.container-renovar-inspecao,
 		.container-editar-inspecao {
 			display: flex;
@@ -309,8 +334,10 @@
 			background-color: #e5e4de;
 		}
 		
-		/* Definições do container de renovar uma inspeção */
+		/* Definições do container de ver documentos e renovar uma inspeção */
+		.container-ver-documentos,
 		.container-renovar-inspecao {
+			position: relative;
 			width: 900px;
 		}
 		
@@ -340,6 +367,52 @@
 		.container-campos-renovar-inspecao {
 			flex-direction: row;
 			width: 860px;
+		}
+		
+		/* Definições do container dos campos para adicionar um novo documento */
+		.container-campos-ver-documentos {
+			display: flex;
+			justify-content: space-between;
+			width: 830px;
+			margin: 20px 0 30px 0;
+		}
+		
+		/* Esconde o input de arquivo original */
+	    #inputSelecionarArquivo {
+	      display: none;
+	    }
+		
+		/* Definições do botão de escolher um arquivo */
+		#iconeSelecionarArquivo {
+			display: inline-block;
+			margin-left: 20px;
+			padding: 5px;
+			border-radius: 5px;
+			background-color: #9e9d99;
+			color: white;
+		}
+		
+		/* Definições do texto após o botão de selecionar um arquivo */
+		#desSelecionarArquivo {
+			max-width: 260px;
+			display: inline-block;
+			overflow: hidden;
+			white-space: nowrap;
+		    text-overflow: ellipsis;
+			margin-left: 10px;
+			font-size: 18px;
+			color: #303030;
+		}
+		
+		/* Definições do botão de adicionar um documento com a descrição informada */
+		#botaoAdicionarDocumento {
+			width: 150px;
+			padding: 5px 0;
+			border-radius: 5px;
+			border: none;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
 		}
 		
 		/* Definições do footer da página */
@@ -377,7 +450,9 @@
 		
 		/* Ícones de voltar e editar ao passar o mouse */
 		#iconeVoltar:hover,
-		#iconeEditar:hover {
+		#iconeVoltarDetalhes:hover,
+		#iconeEditar:hover,
+		#iconeBaixarDocumento:hover {
 			cursor: pointer;
 			color: #9c9662;
 		}
@@ -387,7 +462,8 @@
 		.botao-editar:hover,
 		.botao-documentos:hover,
 		#botaoRenovarInspecao:hover,
-		.botao-salvar:hover {
+		.botao-salvar:hover,
+		#botaoAdicionarDocumento:hover {
 			cursor: pointer;
 			background-color: #9c9662;
 		}
@@ -399,7 +475,8 @@
 		}
 		
 		/* Botões cinzas ao passar o mouse */
-		.botao-fechar:hover {
+		.botao-fechar:hover,
+		#iconeSelecionarArquivo:hover {
 			cursor: pointer;
 			background-color: #bdbcb7;
 		}
@@ -417,9 +494,25 @@
 		}
 		
 		/* Ícone de excluir ao passar o mouse */
-		#iconeExcluir:hover {
+		#iconeExcluirInspecao:hover,
+		#iconeExcluirDocumento:hover {
 			cursor: pointer;
 			color: #de6f61;
+		}
+		
+		/* Botões de paginação da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+			border: 1px solid #2a4c61;
+			background: #e5e4de;
+			color: #303030 !important;
+		}
+
+		/* Botão de paginação ativo da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+			border: 1px solid #2a4c61;
+			background: #2a4c61;
+			color: white !important;
 		}
 
 
@@ -440,7 +533,6 @@
 		    text-decoration: none; /* Remove sublinhado */
 		    opacity: 0.4; /* Torna o link visualmente mais claro */
 		}
-		
 	</style>
 </head>
 
@@ -601,7 +693,7 @@
 					</button>
 				</form>
 			</div>
-					</div>
+		</div>
 
 		<h2>Inspeções</h2>
 			
@@ -619,6 +711,7 @@
 						<th style="min-width: 60.734px; max-width: 60.734px;"></th>
 					</tr>
 				</thead>
+				
 				<tbody>
 					<!-- Preenchendo a tabela com as inspeções vinculadas à empresa -->
 					<tr th:each="inspecao : ${inspecoes}">
@@ -635,25 +728,23 @@
 							<a id="botaoRenovarInspecao" th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/renovar(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" title="Abrir a tela de renovação de inspeção">Renovar</a>
 						</td>
 						<td style="min-width: 60.734px; max-width: 60.734px;">
-								
 							<a
 								id="iconeEditar" 
 								th:classappend="${inspecao.logRenovada == true} ? 'disabled-link' : ''" 
 								th:href="${inspecao.logRenovada == false} ? @{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/edit(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})} : null"  						       		
 								class="material-symbols-outlined" 
-								title="Editar a inspeção selecionada">
-								edit</a>
+								title="Editar a inspeção selecionada">edit
+							</a>
 						
-						<form th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/delete(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" style="display: inline;">
-							<span 
-								id="iconeExcluir" 
-								class="material-symbols-outlined" 
-								title="Excluir a inspeção selecionada"
-								th:onclick="if(confirm('Tem certeza que deseja excluir esta inspeção?')) { this.closest('form').submit(); }">
-								delete
-							</span>
-						</form>
-						
+							<form th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/delete(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" style="display: inline;">
+								<span 
+									id="iconeExcluirInspecao" 
+									class="material-symbols-outlined" 
+									title="Excluir a inspeção selecionada"
+									th:onclick="if(confirm('Tem certeza que deseja excluir esta inspeção?')) { this.closest('form').submit(); }">
+									delete
+								</span>
+							</form>
 						</td>
 					</tr>
 				</tbody>
@@ -733,6 +824,73 @@
 						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 					</div>
 				</form>
+			</div>
+		</div>
+		
+		<div id="visualizacaoVerDocumentos">
+			<div class="container-ver-documentos">
+				<h3>Visualização de Documentos</h3>
+				
+				<div class="container-campos-ver-documentos">
+					<div style="display: flex; align-items: center;">
+						<input type="text"
+							   id=""
+							   class="input-formulario"
+							   style="margin: 0;"
+							   title=" Informe a descrição para o arquivo selecionado"
+							   placeholder="Descrição do arquivo"
+						/>
+						
+						<label id="iconeSelecionarArquivo" class="material-symbols-outlined" for="inputSelecionarArquivo" title="Escolher o arquivo para fazer o upload">upload_file</label>
+						<input id="inputSelecionarArquivo" type="file" accept=".pdf, .doc, .docx"/>
+						<span id="desSelecionarArquivo">Nenhum arquivo selecionado</span>
+					</div>
+					
+					<button id="botaoAdicionarDocumento" title="Adicionar o arquivo selecionado à tabela">Adicionar</button>
+				</div>
+				
+				<div class="tabela-documentos">
+					<table id="tabelaDocumentos" style="display: none;">
+						<thead>
+							<tr>
+								<th style="min-width: 226.234px; max-width: 226.234px;">Descrição</th>
+								<th style="min-width: 157.440px; max-width: 157.440px;">Nome do Arquivo</th>
+								<th style="min-width: 86.719px; max-width: 86.719px;">Tamanho</th>
+								<th style="min-width: 116.844px; max-width: 116.844px;">Data de Upload</th>
+								<th style="min-width: 60.734px; max-width: 60.734px;"></th>
+							</tr>
+						</thead>
+						
+						<tbody>
+							<tr>
+								<td style="min-width: 226.234px; max-width: 226.234px;"></td>
+								<td style="min-width: 157.440px; max-width: 157.440px;"></td>
+								<td style="min-width: 86.719px; max-width: 86.719px;"></td>
+								<td style="min-width: 116.844px; max-width: 116.844px;"></td>
+								<td style="min-width: 60.734px; max-width: 60.734px;">
+									<a
+										id="iconeBaixarDocumento"
+										class="material-symbols-outlined"
+										title="Baixar o documento selecionado">download
+									</a>
+								
+									<form style="display: inline;">
+										<span 
+											id="iconeExcluirDocumento" 
+											class="material-symbols-outlined" 
+											title="Excluir o documento selecionado">delete
+										</span>
+									</form>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				
+				<a id="iconeVoltarDetalhes"
+				   class="material-symbols-outlined btn btn-secondary btn-back"
+				   title="Voltar para os detalhes da empresa">arrow_back
+				</a>
 			</div>
 		</div>
 		
@@ -936,15 +1094,14 @@
 					infoEmpty: "Mostrando 0 empresas",
 					infoFiltered: "(Filtrado de _MAX_)",
 					zeroRecords: "Nenhuma inspeção encontrada",
-					emptyTable: "Nenhum dado disponível nesta tabela",
-
+					emptyTable: "Nenhum dado disponível nesta tabela"
 				},
 				info: false, // Remove a info localizada abaixo da tabela
 				pageLength: 50, // Define um tamanho padrão para o número de registros que aparecem
 				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
 				searching: false, // Desabilita a pesquisa da tabela
 				paging: false, // Remove a paginação da tabela
-				columnDefs: [ // Remove a ordenação de todas as colunas
+				columnDefs: [
 					{
 						targets: [0, 1, 2, 3, 4, 5, 6, 7], // Seleciona todas as colunas
 						orderable: false // Remove a ordenação
@@ -979,9 +1136,53 @@
 					}
 				]
 			});
+			
+			// Inicializa o DataTables com o ID 'tabelaDocumentos'
+			$('#tabelaDocumentos').DataTable({
+				order: [],
+				language: { // Define as configurações de linguagem
+					processing: "Processando...",
+					info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ inspeções",
+					infoEmpty: "Mostrando 0 empresas",
+					infoFiltered: "(Filtrado de _MAX_)",
+					zeroRecords: "Nenhuma inspeção encontrada",
+					emptyTable: "Nenhum dado disponível nesta tabela",
+					paginate: {
+						previous: "Anterior",
+						next: "Próximo"
+					}
+				},
+				info: false, // Remove a info localizada abaixo da tabela
+				pageLength: 5, // Define um tamanho padrão para o número de registros que aparecem
+				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
+				searching: false, // Desabilita a pesquisa da tabela
+				columnDefs: [
+					{
+						targets: [0, 1, 2, 3, 4], // Seleciona todas as colunas
+						orderable: false // Remove a ordenação
+					},
+					{
+						targets: 1, // Índice da coluna "Nome"
+						className: 'dt-center',
+					},
+					{
+						targets: 2, // Índice da coluna "Tamanho"
+						className: 'dt-center',
+					},
+					{
+						targets: 3, // Índice da coluna "Data de Upload"
+						className: 'dt-center',
+					},
+					{
+						targets: 4, // Índice da última coluna, que é a dos botões de baixar e excluir documento
+						className: 'dt-center',
+					}
+				]
+			});
 		});
 		
 		$('#tabelaInspecoes').show();
+		$('#tabelaDocumentos').show();
 		
 		// Define as cores da tabela de inspeções para os vencimentos próximos
 		window.onload = function () {
@@ -1030,8 +1231,6 @@
 					
 					botaoRenovar.style.display = "block"; // Exibe o botão de renovação
 				} else { // Se a inspeção é inativa
-					botaoRenovar.style.display = "none"; // Oculta o botão de renovação
-					
 					row.cells[0].style.backgroundColor = '#bdbcb7';
 					row.cells[1].style.backgroundColor = '#bdbcb7';
 					row.cells[2].style.backgroundColor = '#bdbcb7';
@@ -1039,6 +1238,8 @@
 					row.cells[4].style.backgroundColor = '#bdbcb7';
 					row.cells[5].style.backgroundColor = '#bdbcb7';
 					row.cells[6].style.backgroundColor = '#bdbcb7';
+					
+					botaoRenovar.style.display = "none"; // Oculta o botão de renovação
 				}
 	        });
 		}
@@ -1049,8 +1250,13 @@
 			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
 		}	
 		
-		
-		/*document.getElementById('desServicoAdicionarInspecao').value = 'selecionar-servico-option';*/
+		const inputArquivo = document.getElementById('inputSelecionarArquivo');
+	    const nomeArquivoSelecionado = document.getElementById('desSelecionarArquivo');
+
+	    inputArquivo.addEventListener('change', () => {
+	      const nome = inputArquivo.files.length > 0 ? inputArquivo.files[0].name : 'Nenhum arquivo selecionado';
+	      nomeArquivoSelecionado.textContent = nome;
+	    });
 	</script>
 	
 	

@@ -286,6 +286,11 @@
 			text-align: center;
 		}
 		
+		/*Definições do botão visualizar para inspeções com documentos ativos */
+		.botao-documentos.documentos-existentes {
+		    background-color: #2a4c61; /* Cor diferenciada */
+		}
+		
 		/* Definições do botão de renovar uma inspeção */
 		#botaoRenovarInspecao {
 			width: 65px;
@@ -466,6 +471,11 @@
 		#botaoAdicionarDocumento:hover {
 			cursor: pointer;
 			background-color: #9c9662;
+		}
+		
+		/* Botões azuis ao passar o mouse */
+		.botao-documentos.documentos-existentes:hover {
+	    	background-color: #303030; /* Cor diferenciada */
 		}
 		
 		/* Botões vermelhos ao passar o mouse */
@@ -722,7 +732,10 @@
 						<td style="min-width: 60.734px; max-width: 60.734px;" th:text="${inspecao.getLogAtivoInativo() ? 'Sim' : 'Não'}"></td>
 						<td style="min-width: 102.016px; max-width: 102.016px;">
 							<!-- Link para ver os documentos vinculados à inspeção -->
-							<a th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/documentos(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" class="botao-documentos" title="Ver documentos da inspeção selecionada">Visualizar</a>
+							<a  th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/documentos(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" 
+								th:class="${inspecao.documentos != null and inspecao.documentos.size() > 0} ? 'botao-documentos documentos-existentes' : 'botao-documentos'"
+								class="botao-documentos" 
+								title="Ver documentos da inspeção selecionada">Visualizar</a>
 						</td>
 						<td style="min-width: 70.734px; max-width: 70.734px;">
 							<a id="botaoRenovarInspecao" th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/renovar(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" title="Abrir a tela de renovação de inspeção">Renovar</a>
@@ -827,26 +840,30 @@
 			</div>
 		</div>
 		
-		<div id="visualizacaoVerDocumentos">
+		<div id="visualizacaoVerDocumentos" th:if="${inspecaoDocumento != null} and ${isDocumento == true}">
 			<div class="container-ver-documentos">
 				<h3>Visualização de Documentos</h3>
-				
+			
+			<form id="formInserirDocumentoInspecao" th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/documentos/save(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" enctype="multipart/form-data" th:object="${inspecaoDocumento}">	
 				<div class="container-campos-ver-documentos">
 					<div style="display: flex; align-items: center;">
 						<input type="text"
+							   name="desDocumento"
 							   class="input-formulario"
 							   style="margin: 0;"
 							   title=" Informe a descrição para o arquivo selecionado"
 							   placeholder="Descrição do arquivo"
+							   required
 						/>
 						
 						<label id="iconeSelecionarArquivo" class="material-symbols-outlined" for="inputSelecionarArquivo" title="Escolher o arquivo para fazer o upload">upload_file</label>
-						<input id="inputSelecionarArquivo" type="file" accept=".pdf, .doc, .docx"/>
+						<input id="inputSelecionarArquivo" type="file" name="file" accept=".pdf, .doc, .docx" required/>
 						<span id="desSelecionarArquivo">Nenhum arquivo selecionado</span>
 					</div>
 					
 					<button id="botaoAdicionarDocumento" title="Adicionar o arquivo selecionado à tabela">Adicionar</button>
 				</div>
+			</form>
 				
 				<div class="tabela-documentos">
 					<table id="tabelaDocumentos" style="display: none;">
@@ -861,22 +878,28 @@
 						</thead>
 						
 						<tbody>
-							<tr>
-								<td style="min-width: 226.234px; max-width: 226.234px;"></td>
-								<td style="min-width: 157.440px; max-width: 157.440px;"></td>
-								<td style="min-width: 86.719px; max-width: 86.719px;"></td>
-								<td style="min-width: 116.844px; max-width: 116.844px;"></td>
-								<td style="min-width: 60.734px; max-width: 60.734px;">
-									<a
+							<tr th:each="documento : ${inspecaoDocumentos}">
+								<td style="min-width: 226.234px; max-width: 226.234px;" th:text="${documento.desDocumento}"></td>
+								<td style="min-width: 157.440px; max-width: 157.440px;" th:text="${documento.nomDocumento}"></td>
+								<td style="min-width: 86.719px; max-width: 86.719px;" 								
+									th:text="${documento.tamDocumento < 1048576 
+						            ? #numbers.formatDecimal(documento.tamDocumento / 1024.0, 0, 2) + ' KB' 
+						            : #numbers.formatDecimal(documento.tamDocumento / 1048576.0, 0, 2) + ' MB'}"></td>
+								<td style="min-width: 116.844px; max-width: 116.844px;" th:text="${#dates.format(documento.datUploadArquivo, 'dd/MM/yyyy HH:mm')}"></td>
+								<td style="min-width: 60.734px; max-width: 60.734px;" >
+									<a	
+										th:href="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/documentos/{documentoId}/download(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao}, documentoId=${documento.codDocumento})}"
 										id="iconeBaixarDocumento"
 										class="material-symbols-outlined"
 										title="Baixar o documento selecionado">download
 									</a>
 								
-									<form style="display: inline;">
+									<form th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/documentos/{documentoId}/delete(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao}, documentoId=${documento.codDocumento})}" 
+									      method="post" style="display: inline;">
 										<span 
 											id="iconeExcluirDocumento" 
 											class="material-symbols-outlined" 
+											th:onclick="if(confirm('Tem certeza que deseja excluir este documento?')) { this.closest('form').submit(); }"
 											title="Excluir o documento selecionado">delete
 										</span>
 									</form>
@@ -887,6 +910,7 @@
 				</div>
 				
 				<a id="iconeVoltarDetalhes"
+				   th:href="@{/empresas/cadastro/{empresaId}#tabelaInspecoes(empresaId=${empresa.codEmpresa})}"
 				   class="material-symbols-outlined btn btn-secondary btn-back"
 				   title="Voltar para os detalhes da empresa">arrow_back
 				</a>
@@ -1270,6 +1294,7 @@
 	      }
 	   }
 	</script>
+	
 </body>
 
 </html>

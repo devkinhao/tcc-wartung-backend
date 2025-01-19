@@ -3,15 +3,19 @@ package com.compressor.inspecoes.model;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
@@ -42,6 +46,10 @@ public class Inspecao {
 	@ManyToOne
 	@JoinColumn(name = "COD_SERVICO")
 	private Servico servico;
+	
+	// Relacionamento OneToMany com InspecaoDocumento
+    @OneToMany(mappedBy = "inspecao", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<InspecaoDocumento> documentos;
 
 	public Inspecao() {
 	}
@@ -60,6 +68,15 @@ public class Inspecao {
 		this.empresa = empresa;
 		this.servico = servico;
 	}
+	
+	// Getters e Setters
+    public List<InspecaoDocumento> getDocumentos() {
+        return documentos;
+    }
+
+    public void setDocumentos(List<InspecaoDocumento> documentos) {
+        this.documentos = documentos;
+    }
 
 	public int getCodInspecao() {
 		return codInspecao;

@@ -12,7 +12,7 @@ import com.compressor.inspecoes.model.InspecaoDocumento;
 public interface InspecaoDocumentoRepository extends JpaRepository<InspecaoDocumento, Integer> {
 	
 	// Método para buscar todos os documentos de uma inspeção
-    List<InspecaoDocumento> findByInspecao(Inspecao inspecao);
+    List<InspecaoDocumento> findByInspecaoOrderByDatUploadArquivoDesc(Inspecao inspecao);
     
     boolean existsByInspecaoCodInspecao(int codInspecao);
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.compressor.inspecoes.model.Empresa;
 import com.compressor.inspecoes.model.Inspecao;
@@ -200,7 +201,7 @@ public class InspecaoController {
 	}
 
 	@PostMapping("/{inspecaoId}/delete")
-	public String deletarInspecao(@PathVariable int empresaId, @PathVariable int inspecaoId, Model model) {
+	public String deletarInspecao(@PathVariable int empresaId, @PathVariable int inspecaoId, Model model, RedirectAttributes redirectAttributes) {
 		try {
 			// Verificar se a inspeção existe
 			Inspecao inspecao = inspecaoService.getInspecaoById(inspecaoId);
@@ -224,11 +225,11 @@ public class InspecaoController {
 			model.addAttribute("inspecoes", inspecoes);
 
 			// Adicionar mensagem de erro
-			model.addAttribute("erro", "Erro ao excluir a inspeção: " + e.getMessage());
+			redirectAttributes.addFlashAttribute("erro", "Erro ao excluir a inspeção: " + e.getMessage());
 			logger.error("Erro ao excluir a inspeção com ID " + inspecaoId + " para a empresa com ID " + empresaId, e);
 
 			// Retornar à página de cadastro com mensagem de erro
-			return "empresas/detalhesEmpresaView";
+			 return "redirect:/empresas/cadastro/" + empresaId;
 		}
 
 		// Redirecionar para a página da empresa após a exclusão

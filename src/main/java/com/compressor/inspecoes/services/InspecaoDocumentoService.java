@@ -20,6 +20,11 @@ public class InspecaoDocumentoService {
 
 	@Autowired
 	private InspecaoDocumentoRepository inspecaoDocumentoRepository;
+	
+	public InspecaoDocumento getInspecaoDocumentoById(int id) {
+    	return inspecaoDocumentoRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Documento não encontrado: " + id));
+    }
 
 	// Método para obter documentos de uma inspeção
 	public List<InspecaoDocumento> obterDocumentosPorInspecao(Integer inspecaoId) {
@@ -28,7 +33,7 @@ public class InspecaoDocumentoService {
 				.orElseThrow(() -> new IllegalArgumentException("Inspecao não encontrada"));
 
 		// Buscar os documentos vinculados à inspeção
-		return inspecaoDocumentoRepository.findByInspecao(inspecao);
+		return inspecaoDocumentoRepository.findByInspecaoOrderByDatUploadArquivoDesc(inspecao);
 	}
 
 	public InspecaoDocumento saveDocumentoInspecao(InspecaoDocumento inspecaoDocumento) {

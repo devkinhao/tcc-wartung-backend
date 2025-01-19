@@ -49,6 +49,10 @@ public class InspecaoService {
 			inspecao.setDatInsercaoInspecao(Timestamp.valueOf(LocalDateTime.now()));
 		}
     	
+    	if(inspecao.getServico() == null) {
+    		throw new IllegalArgumentException("O serviço da inspeção deve ser informado!");
+    	}
+    	
     	validarDatas(inspecao);
         inspecaoRepository.save(inspecao);
     }

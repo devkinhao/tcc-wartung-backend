@@ -68,9 +68,9 @@ public class EmpresaController {
 			empresaService.saveEmpresa(empresa);
 			logger.info("Empresa criada com sucesso! Dados da empresa: {}", empresa);
 		} catch (IllegalArgumentException e) {
-			model.addAttribute("erro", e.getMessage());
+			model.addAttribute("erro", "Erro ao cadastrar a empresa: " + e.getMessage());
 			prepararModelEmpresa(model, 0, empresa);
-			String errorMessage = "Erro ao adicionar a empresa: " + e.getMessage();
+			String errorMessage = "Erro ao cadastrar a empresa: " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
 			return "empresas/adicionarEmpresaView";
 		}
@@ -124,7 +124,7 @@ public class EmpresaController {
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
-			model.addAttribute("erro", e.getMessage());
+			model.addAttribute("erro", "Erro ao atualizar a empresa: " + e.getMessage());
 			prepararModelEmpresa(model, id, empresa);
 			String errorMessage = "Erro ao atualizar a empresa com ID " + id + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
@@ -152,7 +152,7 @@ public class EmpresaController {
 			model.addAttribute("inspecoes", inspecoes);
 
 			// Adicionar mensagem de erro
-			model.addAttribute("error", "Erro ao excluir a empresa: " + e.getMessage());
+			model.addAttribute("erro", "Erro ao excluir a empresa: " + e.getMessage());
 			String errorMessage = "Erro ao excluir a empresa com ID " + id + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
 			return "empresas/detalhesEmpresaView"; // Voltar para a página de cadastro

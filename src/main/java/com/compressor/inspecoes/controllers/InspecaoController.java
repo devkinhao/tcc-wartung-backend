@@ -79,11 +79,11 @@ public class InspecaoController {
 			logger.info("Inspeção criada com sucesso! Dados da inspeção: {}", inspecao);
 		} catch (IllegalArgumentException e) {
 			prepararModelInspecao(model, 0, empresaId, inspecao);
-			model.addAttribute("erro", "Erro ao salvar a inspeção: " + e.getMessage());
+			model.addAttribute("erro", "Erro ao cadastrar a inspeção: " + e.getMessage());
 			String errorMessage = "Erro ao salvar a inspeção para a empresa com ID " + empresaId + ": "
 					+ e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
-			return "inspecoes/adicionarInspecaoView";
+			return "empresas/detalhesEmpresaView";
 		}
 
 		return "redirect:/empresas/cadastro/" + empresaId; // Redireciona para a lista de inspeções
@@ -126,7 +126,7 @@ public class InspecaoController {
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
-			model.addAttribute("erro", e.getMessage());
+			model.addAttribute("erro", "Erro ao atualizar a inspeção: " + e.getMessage());
 			prepararModelInspecao(model, inspecaoId, empresaId, inspecao);
 			String errorMessage = "Erro ao atualizar a inspeção com ID " + inspecaoId + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
@@ -179,7 +179,7 @@ public class InspecaoController {
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
-			model.addAttribute("erro", e.getMessage());
+			model.addAttribute("erro", "Erro ao renovar a inspeção: " + e.getMessage());
 			prepararModelInspecao(model, inspecaoId, empresaId, renovacaoInspecao);
 			String errorMessage = "Erro ao renovar a inspeção com ID " + inspecaoId + ": " + e.getMessage();
 			logger.error(errorMessage, e); // Registra o erro com stack trace
@@ -214,7 +214,7 @@ public class InspecaoController {
 			model.addAttribute("inspecoes", inspecoes);
 
 			// Adicionar mensagem de erro
-			model.addAttribute("error", "Erro ao excluir a inspeção: " + e.getMessage());
+			model.addAttribute("erro", "Erro ao excluir a inspeção: " + e.getMessage());
 			logger.error("Erro ao excluir a inspeção com ID " + inspecaoId + " para a empresa com ID " + empresaId, e);
 
 			// Retornar à página de cadastro com mensagem de erro

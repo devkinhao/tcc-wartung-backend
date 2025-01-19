@@ -108,9 +108,22 @@
 			font-size: 18px;
 		}
 		
+		/* Definições dos campos de texto do formulário */
+		.input-formulario-readonly {
+			width: 198px;
+			margin: 20px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: #bdbcb7;
+			color: #303030;
+			font-size: 18px;
+			outline: none;
+			cursor: default;
+		}
+		
 		/* Definições dos campos de texto do formulário que estão desabilitados */
-		.input-formulario[disabled],
-		.input-formulario[readonly] {
+		.input-formulario[disabled] {
 			border: 1px solid #9e9d99;
 			background-color: #bdbcb7;
 		}
@@ -253,8 +266,7 @@
 		
 		/* Definições do botão de renovar uma inspeção */
 		#botaoRenovarInspecao {
-			width: 75px;
-			border: none;
+			width: 65px;
 		}
 		
 		/* Definições do ícone de editar a inspeção */
@@ -273,10 +285,9 @@
 		#visualizacaoAdicionarInspecao,
 		#visualizacaoEditarInspecao,
 		#visualizacaoRenovarInspecao {
-			position: absolute;
-		    top: 0;
+			position: fixed;
+			top: 0;
 			left: 0;
-			min-width: 1330px;
 			display: flex;
 		    width: 100%;
 			height: 100%;
@@ -661,74 +672,70 @@
 			<div class="container-adicionar-inspecao">
 				<h3>Adicionar Inspeção</h3>
 				
-			<form action="#" th:action="@{/empresas/cadastro/{id}/inspecao/save(id=${empresa.codEmpresa})}" th:object="${inspecao}" method="post">
-				<div class="container-campos-nova-inspecao">
-					<div style="display: flex; align-items: center;">
-						<label for="desServicoAdicionarInspecao" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<select id="desServicoAdicionarInspecao" th:field="*{servico}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
-							<option value="selecionar-servico-option" selected disabled>Selecione o serviço</option>
-							<option th:each="servico : ${servicos}"
-									th:value="${servico.codServico}"
-									th:text="${servico.desServico}">
-							</option>
-						</select>
+				<form action="#" th:action="@{/empresas/cadastro/{id}/inspecao/save(id=${empresa.codEmpresa})}" th:object="${inspecao}" method="post">
+					<div class="container-campos-nova-inspecao">
+						<div style="display: flex; align-items: center;">
+							<label for="desServicoAdicionarInspecao" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<select id="desServicoAdicionarInspecao" th:field="*{servico}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
+								<option value="selecionar-servico-option" selected disabled>Selecione o serviço</option>
+								<option th:each="servico : ${servicos}"
+										th:value="${servico.codServico}"
+										th:text="${servico.desServico}">
+								</option>
+							</select>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="desObservacoesAdicionarInspecao" class="label-formulario">Descrição:</label>
+							<input type="text"
+									th:field="*{desObservacoes}"
+								   	id="desObservacoesAdicionarInspecao"
+								   	class="input-formulario"
+								   	title="Adicione uma descrição ao que foi inspecionado"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="datInspecaoAdicionarInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<input type="date"
+									th:field="*{datInspecao}"
+								  	id="datInspecaoAdicionarInspecao"
+								   	class="input-formulario"
+								   	required
+								   	title="Informe a data de realização da inspeção"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="datVencimentoInspecaoAdicionarInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<input type="date"
+									th:field="*{datVencimentoInspecao}"
+								   	id="datVencimentoInspecaoAdicionarInspecao"
+								   	class="input-formulario"
+								   	required
+								   	title="Informe a data de vencimento da inspeção"
+							/>
+						</div>
+						
+						<div style="display: flex; align-items: center;">
+							<label for="logAtivoInativoAdicionarInspecao" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+							<select id="logAtivoInativoAdicionarInspecao" th:field="*{logAtivoInativo}" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
+								<option value="true" selected>Sim</option>
+								<option value="false">Não</option>
+							</select>
+						</div>
 					</div>
 					
-					<div style="display: flex; align-items: center;">
-						<label for="desObservacoesAdicionarInspecao" class="label-formulario">Descrição:</label>
-						<input type="text"
-								th:field="*{desObservacoes}"
-							   	id="desObservacoesAdicionarInspecao"
-							   	class="input-formulario"
-							   	title="Adicione uma descrição ao que foi inspecionado"
-						/>
+					<div style="display: flex; justify-content: center;">
+						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
+						<button onclick="event.preventDefault(); fecharAdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="datInspecaoAdicionarInspecao" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<input type="date"
-								th:field="*{datInspecao}"
-							  	id="datInspecaoAdicionarInspecao"
-							   	class="input-formulario"
-							   	required
-							   	title="Informe a data de realização da inspeção"
-						/>
-					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="datVencimentoInspecaoAdicionarInspecao" class="label-formulario">Data de Vencimento: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<input type="date"
-								th:field="*{datVencimentoInspecao}"
-							   	id="datVencimentoInspecaoAdicionarInspecao"
-							   	class="input-formulario"
-							   	required
-							   	title="Informe a data de vencimento da inspeção"
-						/>
-					</div>
-					
-					<div style="display: flex; align-items: center;">
-						<label for="logAtivoInativoAdicionarInspecao" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
-						<select id="logAtivoInativoAdicionarInspecao" th:field="*{logAtivoInativo}" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
-							<option value="true">Sim</option>
-							<option value="false">Não</option>
-						</select>
-					</div>
-				</div>
-				
-				<div>
-					<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-					<button onclick="event.preventDefault(); fecharAdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
-				</div>
-			</form>
-			 
-			
+				</form>
 			</div>
 		</div>
 		
 		<!--Formulário para renovação de inspeção-->
-		
 		<div id="visualizacaoRenovarInspecao" th:if="${inspecao != null} and ${isRenovacao == true}">
-			
 			<form id="formRenovarInspecao" th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/renovar-update(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" th:object="${inspecao}">	
 				<input type="hidden" th:field="*{codInspecao}" />
 				<div class="container-renovar-inspecao">
@@ -741,7 +748,7 @@
 								<input type="text"
 									   th:field="*{servico.desServico}"
 									   id="desServicoRenovarInspecao"
-									   class="input-formulario"
+									   class="input-formulario-readonly"
 									   readonly
 								/>
 							</div>
@@ -751,7 +758,7 @@
 								<input type="text"
 									   th:field="*{desObservacoes}"
 									   id="desObservacoesRenovarInspecao"
-									   class="input-formulario"
+									   class="input-formulario-readonly"
 									   readonly
 								/>
 							</div>
@@ -762,7 +769,7 @@
 								       th:value="*{logAtivoInativo ? 'Sim' : 'Não'}"
 									   id="logAtivoInativoRenovarInspecao"
 									   class="input-formulario"
-									   readonly
+									   disabled
 								/>
 							</div>
 						</div>
@@ -774,7 +781,7 @@
 									   th:field="*{datInspecao}"
 									   id="datInspecaoRenovarInspecao"
 									   class="input-formulario"
-									   readonly
+									   disabled
 								/>
 							</div>
 							
@@ -783,7 +790,7 @@
 								<input type="date"
 								       th:field="*{datVencimentoInspecao}"
 									   id="datVencimentoInspecaoRenovarInspecao"
-									   class="input-formulario"
+									   class="input-formulario-readonly"
 									   readonly
 								/>
 							</div>
@@ -791,7 +798,6 @@
 					</div>
 					
 					<!-- Campos para a nova inspeção que será gerada-->
-					
 					<div class="container-campos-renovar-inspecao">
 						<div style="display: flex; align-items: center;">
 							<label for="datInspecaoNova" class="label-formulario">Data da Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
@@ -823,9 +829,7 @@
 		</div>
 		
 		<!--Formulário para edição de inspeção-->
-		
 		<div id="visualizacaoEditarInspecao" th:if="${inspecao != null} and ${isEdicao == true}">
-			
 			<form id="formInspecaoEdit" th:action="@{/empresas/cadastro/{empresaId}/inspecao/{inspecaoId}/update(empresaId=${empresa.codEmpresa}, inspecaoId=${inspecao.codInspecao})}" method="post" th:object="${inspecao}">
 				<input type="hidden" th:field="*{codInspecao}" />
 				<div class="container-editar-inspecao">
@@ -836,7 +840,7 @@
 							<input type="text"
 								   th:field="*{servico.desServico}"
 								   id="desServicoEditar"
-								   class="input-formulario"
+								   class="input-formulario-readonly"
 								   readonly
 							/>
 						</div>
@@ -887,14 +891,8 @@
 						<button onclick="event.preventDefault(); fecharEdicaoInspecao()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
 					</div>
 				</div>
-				
 			</form>
-				
 		</div>
-		
-		
-		
-		
 	</div>
 	
 	<div class="footer">
@@ -1038,7 +1036,6 @@
 			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
 		}
 	
-		
 		// Abre a visualização de adicionar uma inspeção
 		function abrirAdicaoInspecao() {
 			document.getElementById('visualizacaoAdicionarInspecao').style.display = "flex";
@@ -1048,7 +1045,6 @@
 		function fecharAdicaoInspecao() {
 			document.getElementById('visualizacaoAdicionarInspecao').style.display = "none";
 		}
-		
 		
 		// Abre a visualização de renovar uma inspeção
 		function abrirRenovacaoInspecao() {
@@ -1071,7 +1067,6 @@
 		}
 		
 		document.getElementById('desServicoAdicionarInspecao').value = 'selecionar-servico-option';
-		
 	</script>
 </body>
 

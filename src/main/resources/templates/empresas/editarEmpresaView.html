@@ -94,9 +94,22 @@
 			font-size: 18px;
 		}
 		
+		/* Definições dos campos de texto do formulário */
+		.input-formulario-readonly {
+			width: 198px;
+			margin: 20px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: #bdbcb7;
+			color: #303030;
+			font-size: 18px;
+			outline: none;
+			cursor: default;
+		}
+		
 		/* Definições dos campos de texto do formulário que estão desabilitados */
-		.input-formulario[disabled],
-		.input-formulario[readonly] {
+		.input-formulario[disabled] {
 			border: 1px solid #9e9d99;
 			background-color: #bdbcb7;
 		}
@@ -241,7 +254,7 @@
 					<input type="text"
 						   id="numCnpjCliente"
 						   th:field="*{numCnpjCliente}"
-						   class="input-formulario"
+						   class="input-formulario-readonly"
 						   readonly
 					/>
 				</div>

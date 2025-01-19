@@ -144,6 +144,7 @@
 		.container-botoes {
 			display: flex;
 			justify-content: space-between;
+			width: 1300px;
 			margin-top: 30px;
 		}
 		
@@ -434,7 +435,7 @@
 		/*Ícone de editar desabilitado nas inspeções já renovadas*/
 		.disabled-link {
 		    pointer-events: none; /* Impede o clique */
-		    color: #b0b0b0; /* Cor acinzentada para indicar estado desabilitado */
+		    color: #9e9d99; /* Cor acinzentada para indicar estado desabilitado */
 		    cursor: not-allowed; /* Cursor de "não permitido" */
 		    text-decoration: none; /* Remove sublinhado */
 		    opacity: 0.4; /* Torna o link visualmente mais claro */
@@ -583,24 +584,24 @@
 		    <div id="error-popup" class="popup" th:if="${erro}">
 		        <p th:text="${erro}"></p>
 		    </div>
-			
-			<!-- Botões -->
-			<div class="container-botoes">
-				<a th:href="@{/empresas/cadastro/{id}/inspecao/add(id=${empresa.codEmpresa})}" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</a>
-				
-				<div>
-					<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
-					
-					<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
-						<button type="submit"
-								class="botao-excluir"
-								onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
-								title="Excluir a empresa da lista">Excluir
-						</button>
-					</form>
-				</div>
-			</div>
 		</form>
+		
+		<!-- Botões -->
+		<div class="container-botoes">
+			<a th:href="@{/empresas/cadastro/{id}/inspecao/add(id=${empresa.codEmpresa})}" class="botao-adicionar-inspecao" title="Abrir a tela de adicionar inspeção">Adicionar Inspeção</a>
+			
+			<div style="display: flex;">
+				<a th:href="@{/empresas/cadastro/{id}/edit(id=${empresa.codEmpresa})}" class="botao-editar" title="Editar os dados da empresa">Editar</a>
+				
+				<form th:action="@{/empresas/cadastro/{id}/delete(id=${empresa.codEmpresa})}" method="post">
+					<button type="submit"
+							class="botao-excluir"
+							onclick="return confirm('Tem certeza que deseja excluir esta empresa?');"
+							title="Excluir a empresa da lista">Excluir
+					</button>
+				</form>
+			</div>
+					</div>
 
 		<h2>Inspeções</h2>
 			
@@ -1026,6 +1027,14 @@
 					botaoRenovar.style.display = "block"; // Exibe o botão de renovação
 				} else { // Se a inspeção é inativa
 					botaoRenovar.style.display = "none"; // Oculta o botão de renovação
+					
+					row.cells[0].style.backgroundColor = '#bdbcb7';
+					row.cells[1].style.backgroundColor = '#bdbcb7';
+					row.cells[2].style.backgroundColor = '#bdbcb7';
+					row.cells[3].style.backgroundColor = '#bdbcb7';
+					row.cells[4].style.backgroundColor = '#bdbcb7';
+					row.cells[5].style.backgroundColor = '#bdbcb7';
+					row.cells[6].style.backgroundColor = '#bdbcb7';
 				}
 	        });
 		}

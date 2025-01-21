@@ -35,7 +35,7 @@ public class Inspecao {
 	private LocalDate datVencimentoInspecao;
 	private String desObservacoes;
 	private Boolean logAtivoInativo;
-	private Boolean logRenovada;
+	private boolean logRenovada;
 	private Timestamp datInsercaoInspecao;
 	private Timestamp datAlteracaoInspecao;
 
@@ -46,9 +46,9 @@ public class Inspecao {
 	@ManyToOne
 	@JoinColumn(name = "COD_SERVICO")
 	private Servico servico;
-	
+
 	// Relacionamento OneToMany com InspecaoDocumento
-    @OneToMany(mappedBy = "inspecao", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "inspecao", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<InspecaoDocumento> documentos;
 
 	public Inspecao() {
@@ -56,7 +56,7 @@ public class Inspecao {
 
 	public Inspecao(int codInspecao, @NotNull(message = "Data da inspeção é obrigatória") LocalDate datInspecao,
 			@NotNull(message = "Data de vencimento da inspeção é obrigatória") LocalDate datVencimentoInspecao,
-			String desObservacoes, Boolean logAtivoInativo, Boolean logRenovada, Timestamp datInsercaoInspecao, 
+			String desObservacoes, Boolean logAtivoInativo, boolean logRenovada, Timestamp datInsercaoInspecao,
 			Timestamp datAlteracaoInspecao, Empresa empresa, Servico servico) {
 		this.codInspecao = codInspecao;
 		this.datInspecao = datInspecao;
@@ -68,15 +68,15 @@ public class Inspecao {
 		this.empresa = empresa;
 		this.servico = servico;
 	}
-	
-	// Getters e Setters
-    public List<InspecaoDocumento> getDocumentos() {
-        return documentos;
-    }
 
-    public void setDocumentos(List<InspecaoDocumento> documentos) {
-        this.documentos = documentos;
-    }
+	// Getters e Setters
+	public List<InspecaoDocumento> getDocumentos() {
+		return documentos;
+	}
+
+	public void setDocumentos(List<InspecaoDocumento> documentos) {
+		this.documentos = documentos;
+	}
 
 	public int getCodInspecao() {
 		return codInspecao;
@@ -117,20 +117,20 @@ public class Inspecao {
 	public void setLogAtivoInativo(Boolean logAtivoInativo) {
 		this.logAtivoInativo = logAtivoInativo;
 	}
-	
+
 	public Boolean isLogAtivoInativo() {
-	    return logAtivoInativo;
+		return logAtivoInativo;
 	}
 
-	public Boolean isLogRenovada() {
-		return logRenovada;
-	}
-	
-	public Boolean getLogRenovada() {
+	public boolean isLogRenovada() {
 		return logRenovada;
 	}
 
-	public void setLogRenovada(Boolean logRenovada) {
+	public boolean getLogRenovada() {
+		return logRenovada;
+	}
+
+	public void setLogRenovada(boolean logRenovada) {
 		this.logRenovada = logRenovada;
 	}
 
@@ -165,7 +165,7 @@ public class Inspecao {
 	public void setServico(Servico servico) {
 		this.servico = servico;
 	}
-	
+
 	public String formatarDatas(LocalDate data) {
 		if (data != null) {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -178,10 +178,9 @@ public class Inspecao {
 	public String toString() {
 		return "Inspecao [codInspecao=" + codInspecao + ", datInspecao=" + datInspecao + ", datVencimentoInspecao="
 				+ datVencimentoInspecao + ", desObservacoes=" + desObservacoes + ", logAtivoInativo=" + logAtivoInativo
-				+ ", datInsercaoInspecao=" + datInsercaoInspecao + ", datAlteracaoInspecao=" + datAlteracaoInspecao
-				+ ", empresa=" + empresa.getNomRazaoSocial() + ", servico=" + servico.getDesServico() + "]";
+				+ ", logRenovada=" + logRenovada + ", datInsercaoInspecao=" + datInsercaoInspecao
+				+ ", datAlteracaoInspecao=" + datAlteracaoInspecao + ", empresa=" + empresa.getCodEmpresa()
+				+ ", servico=" + servico.getCodServico() + ", documentos=" + getDocumentos() + "]";
 	}
-	
-	
 
 }

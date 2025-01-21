@@ -57,7 +57,6 @@ public class InspecaoController {
 		if (result.hasErrors()) {
 			prepararModelInspecao(model, 0, empresaId, inspecao);
 			model.addAttribute("isAdicao", true); // Manter a DIV aberta
-			System.out.println(result.getAllErrors());
 			return "empresas/detalhesEmpresaView";
 		}
 

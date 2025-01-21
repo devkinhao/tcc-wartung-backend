@@ -66,7 +66,6 @@ public class EmpresaController {
 		}
 
 		try {
-			System.out.println(empresa);
 			empresaService.saveEmpresa(empresa);
 			logger.info("Empresa criada com sucesso! Dados da empresa: {}", empresa);
 		} catch (IllegalArgumentException e) {

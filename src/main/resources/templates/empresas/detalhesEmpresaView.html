@@ -783,7 +783,7 @@
 						<div style="display: flex; align-items: center;">
 							<label for="desServicoAdicionarInspecao" class="label-formulario">Tipo de Inspeção: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 							<select id="desServicoAdicionarInspecao" th:field="*{servico}" class="combobox-formulario" required title="Selecione o tipo de inspeção que foi realizada">
-								<option value="" selected disabled>Selecione o serviço</option>
+								<option value="" selected>Selecione o serviço</option>
 								<option th:each="servico : ${servicos}"
 										th:value="${servico.codServico}"
 										th:text="${servico.desServico}">
@@ -826,7 +826,8 @@
 						<div style="display: flex; align-items: center;">
 							<label for="logAtivoInativoAdicionarInspecao" class="label-formulario">Ativa: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
 							<select id="logAtivoInativoAdicionarInspecao" th:field="*{logAtivoInativo}" class="combobox-formulario" required title="Selecione se a inspeção está em vigência ou não">
-								<option value="true" selected>Sim</option>
+								<option value="" selected>Inspeção ativa?</option>
+								<option value="true">Sim</option>
 								<option value="false">Não</option>
 							</select>
 						</div>
@@ -1294,6 +1295,22 @@
 	      }
 	   }
 	</script>
+	
+	<script>
+		    // Função para desabilitar as opções com value=""
+		    function desabilitarOpcoesVazias(selectId) {
+		        const select = document.getElementById(selectId);
+		        const nullOption = select.querySelector('option[value=""]');
+
+		        if (nullOption) {
+		            nullOption.disabled = true; // Adiciona o atributo disabled
+		        }
+		    }
+
+		    // Chama a função para os dois selects
+		    desabilitarOpcoesVazias("desServicoAdicionarInspecao");
+			desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
+		</script>
 	
 </body>
 

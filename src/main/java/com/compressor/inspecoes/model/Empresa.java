@@ -46,7 +46,7 @@ public class Empresa {
 	private String numTelefone;
 	private String numCelular;
 	private String desEmail;
-	private boolean logCliente;
+	private Boolean logCliente;
 	@Enumerated(EnumType.STRING)
 	private SeloAbvtexEnum tipSeloAbvtex;
 	private Timestamp datInsercaoEmpresa;
@@ -73,7 +73,7 @@ public class Empresa {
 			@NotBlank(message = "CNPJ é obrigatório") @Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}", message = "CNPJ inválido") String numCnpjCliente,
 			@NotBlank(message = "Logradouro é obrigatório") String desLogradouro, String desComplemento,
 			String nomBairro, String numResidencia, String numCep, String numTelefone, String numCelular,
-			String desEmail, boolean logCliente, SeloAbvtexEnum tipSeloAbvtex, Timestamp datInsercaoEmpresa,
+			String desEmail, Boolean logCliente, SeloAbvtexEnum tipSeloAbvtex, Timestamp datInsercaoEmpresa,
 			Timestamp datAlteracaoEmpresa, Cidade cidade) {
 		this.codEmpresa = codEmpresa;
 		this.nomFantasia = nomFantasia;
@@ -192,11 +192,11 @@ public class Empresa {
 		this.desEmail = desEmail;
 	}
 
-	public boolean getLogCliente() {
+	public Boolean getLogCliente() {
 		return logCliente;
 	}
 
-	public void setLogCliente(boolean logCliente) {
+	public void setLogCliente(Boolean logCliente) {
 		this.logCliente = logCliente;
 	}
 
@@ -266,7 +266,7 @@ public class Empresa {
 				+ nomRazaoSocial + ", numCnpjCliente=" + numCnpjCliente + ", desLogradouro=" + desLogradouro
 				+ ", desComplemento=" + desComplemento + ", nomBairro=" + nomBairro + ", numResidencia=" + numResidencia
 				+ ", numCep=" + numCep + ", numTelefone=" + numTelefone + ", numCelular=" + numCelular + ", desEmail="
-				+ desEmail + ", logCliente=" + logCliente + ", datUltimaInspecao=" + ", datProximaInspecao="
+				+ desEmail + ", logCliente=" + logCliente
 				+ ", tipSeloAbvtex=" + tipSeloAbvtex.getDisplayValue() + ", datInsercaoEmpresa=" + datInsercaoEmpresa
 				+ ", datAlteracaoEmpresa=" + datAlteracaoEmpresa + ", cidade=" + cidade.getNomCidade() + " - " + cidade.getSigUf() + "]";
 	}

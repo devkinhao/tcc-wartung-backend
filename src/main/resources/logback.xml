@@ -6,10 +6,13 @@
         </encoder>
     </appender>
 
-    <!-- File Appender para salvar os logs em um arquivo -->
-    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
-        <file>logs/app-log.txt</file> <!-- Caminho do arquivo -->
-        <append>true</append> <!-- Adicionar ao arquivo existente -->
+    <!-- Rolling File Appender para rotação de logs diária -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>C:/CompressorApplication/logs/app-log.txt</file> <!-- Caminho absoluto -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>C:/CompressorApplication/logs/app-log-%d{yyyy-MM-dd}.txt</fileNamePattern> <!-- Arquivos diários -->
+            <maxHistory>10</maxHistory> <!-- Manter logs dos últimos 10 dias -->
+        </rollingPolicy>
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
         </encoder>

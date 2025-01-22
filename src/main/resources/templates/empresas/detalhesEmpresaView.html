@@ -835,7 +835,11 @@
 					
 					<div style="display: flex; justify-content: center;">
 						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e adicionar a nova inspeção à empresa">Salvar</button>
-						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a adição de uma nova inspeção">Cancelar</button>
+						<a 
+							th:href="@{/empresas/cadastro/{empresaId}(empresaId=${empresa.codEmpresa})}"
+							class="botao-fechar" 
+							title="Cancelar a adição de uma nova inspeção">Cancelar
+						</a>
 					</div>
 				</form>
 			</div>
@@ -1009,7 +1013,11 @@
 					
 					<div>
 						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e renovar a inspeção">Salvar</button>
-						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a renovação da inspeção">Cancelar</button>
+						<a 
+							th:href="@{/empresas/cadastro/{empresaId}#tabelaInspecoes(empresaId=${empresa.codEmpresa})}"
+							class="botao-fechar" 
+							title="Cancelar a renovação da inspeção">Cancelar
+						</a>
 					</div>
 				</div>
 			</form>
@@ -1075,7 +1083,11 @@
 					
 					<div>
 						<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados e editar a inspeção">Salvar</button>
-						<button type="button" onclick="voltarPagina()" class="botao-fechar" title="Cancelar a edição da inspeção">Cancelar</button>
+						<a 
+							th:href="@{/empresas/cadastro/{empresaId}#tabelaInspecoes(empresaId=${empresa.codEmpresa})}"
+							class="botao-fechar" 
+							title="Cancelar a edição da inspeção">Cancelar
+						</a>
 					</div>
 				</div>
 			</form>
@@ -1283,19 +1295,6 @@
 	    });
 	</script>
 	
-	
-	<script th:inline="javascript">
-		/*Verifica se estourou erro na tela para saber quantas páginas tem que voltar */
-	   function voltarPagina() {
-	      var erro = /*[[${erro}]]*/ "";
-	      if (erro) {
-	         window.history.go(-2);  // Volta duas páginas no histórico
-	      } else {
-	         window.history.back();  // Volta uma página no histórico
-	      }
-	   }
-	</script>
-	
 	<script>
 		    // Função para desabilitar as opções com value=""
 		    function desabilitarOpcoesVazias(selectId) {
@@ -1310,7 +1309,7 @@
 		    // Chama a função para os dois selects
 		    desabilitarOpcoesVazias("desServicoAdicionarInspecao");
 			desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
-		</script>
+	</script>
 	
 </body>
 

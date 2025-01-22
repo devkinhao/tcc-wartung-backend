@@ -490,16 +490,20 @@
 			Array.from(tabelaEmpresas.rows).forEach((row) => {
 				const dataVencimento = new Date(formatarData(row.cells[6].innerText.trim())); // Pega o valor da coluna "Data de Vencimento"
 
+				if (dataVencimento < dataAtual) {
+	                row.style.backgroundColor = '#cf836f';
+	            }
+
 	            if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
-	                row.style.backgroundColor = '#c2795d';
+	                row.style.backgroundColor = '#d69f6f';
 	            }
 				
 				if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
-					row.style.backgroundColor = '#d49a6f';
+					row.style.backgroundColor = '#e0b771';
 				}
 				
 				if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
-					row.style.backgroundColor = '#c2a65b';
+					row.style.backgroundColor = '#e0d579';
 				}
 	        });
 		}

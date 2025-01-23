@@ -714,10 +714,10 @@
 					/>
 					
 					<div class="container-botoes-externos">
-						<img class="imagens-busca-externa" style="margin-left: 195px;" title="Consultar esta empresa no site CNP Já" src="https://cnpja.com/favicon.svg">
-						<img class="imagens-busca-externa" title="Consultar esta empresa no site Contabilizei" src="https://cdn-images-1.medium.com/v2/resize:fit:1200/1*kDja_MEIX8VVakqrHBQHnA.png">
-						<a class="material-symbols-outlined icones-busca-externa" title="Enviar um e-mail para esta empresa">mail</a>
-						<a class="material-symbols-outlined icones-busca-externa" title="Consultar esta empresa no Google Maps">map</a>
+						<img onclick="consultarCnpjCnpja()" class="imagens-busca-externa" style="margin-left: 195px;" title="Consultar esta empresa no site CNP Já" src="https://cnpja.com/favicon.svg">
+						<img onclick="consultarCnpjContabilizei()" class="imagens-busca-externa" title="Consultar esta empresa no site Contabilizei" src="https://cdn-images-1.medium.com/v2/resize:fit:1200/1*kDja_MEIX8VVakqrHBQHnA.png">
+						<a onclick="enviarEmail()" class="material-symbols-outlined icones-busca-externa" title="Enviar um e-mail para esta empresa">mail</a>
+						<a onclick="abrirGoogleMaps()" class="material-symbols-outlined icones-busca-externa" title="Consultar esta empresa no Google Maps">map</a>
 					</div>
 				</div>
 			</div>
@@ -1343,6 +1343,72 @@
 	      const nome = inputArquivo.files.length > 0 ? inputArquivo.files[0].name : 'Nenhum arquivo selecionado';
 	      nomeArquivoSelecionado.textContent = nome;
 	    });
+		
+		
+		//Scripts abaixo para os botões de consultar CNPJ, abrir email, google maps, etc...
+		
+		function consultarCnpjCnpja() {
+		    // Captura o valor do campo CNPJ
+		    const cnpjFormatado = document.getElementById("numCnpjCliente").value;
+
+		    // Remove caracteres especiais (pontos, barras e traços)
+		    const cnpjCorrigido = cnpjFormatado.replace(/\D/g, "");
+
+		    // Monta a URL do site CNP Já
+		    const url = `https://cnpja.com/office/${cnpjCorrigido}`;
+
+		    // Abre a URL em uma nova aba
+		    window.open(url, "_blank");
+		}
+		
+		function consultarCnpjContabilizei() {
+		    // URL da página de consulta no Contabilizei
+		    const url = "https://www.contabilizei.com.br/consulta-cnpj-cartao/";
+
+		    // Abre a URL em uma nova aba
+		    window.open(url, "_blank");
+		}
+		
+		function enviarEmail() {
+		    // Captura o valor do campo de e-mail
+		    const email = document.getElementById("desEmail").value;
+
+		    // Verifica se o campo está preenchido
+		    if (!email) {
+		        alert("O campo de e-mail está vazio. Por favor, insira um e-mail válido.");
+		        return;
+		    }
+
+		    // Monta o link mailto com o destinatário
+		    const mailtoLink = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(email)}`;
+
+		    // Abre o Gmail com o e-mail no campo "Para"
+		    window.open(mailtoLink, "_blank");
+		}
+		
+		function abrirGoogleMaps() {
+		    // Captura os valores dos campos
+		    const cidade = document.getElementById("cidade").value.trim();
+		    const logradouro = document.getElementById("desLogradouro").value.trim();
+		    const complemento = document.getElementById("desComplemento").value.trim();
+		    const bairro = document.getElementById("nomBairro").value.trim();
+		    const numero = document.getElementById("numResidencia").value.trim();
+		    const cep = document.getElementById("numCep").value.trim();
+
+		    // Concatena os campos aplicáveis ao endereço
+		    const endereco = `${logradouro} ${numero}, ${complemento}, ${bairro}, ${cidade}, ${cep}`
+		        .trim() // Remove espaços extras
+		        .replace(/\s+/g, " "); // Substitui múltiplos espaços por um único espaço
+
+		    // Codifica o endereço para ser usado na URL
+		    const enderecoCodificado = encodeURIComponent(endereco);
+
+		    // Monta a URL do Google Maps com a pesquisa
+		    const url = `https://www.google.com/maps/search/?api=1&query=${enderecoCodificado}`;
+
+		    // Abre o Google Maps em uma nova aba
+		    window.open(url, "_blank");
+		}	
 	</script>
 	
 	<script>
@@ -1360,6 +1426,8 @@
 		desabilitarOpcoesVazias("desServicoAdicionarInspecao");
 		desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
 	</script>
+	
+	
 	
 </body>
 

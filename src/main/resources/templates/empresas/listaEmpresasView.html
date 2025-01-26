@@ -435,6 +435,45 @@
 			});
 			
 			$('#tabelaEmpresas').show();
+			
+			// Carrega os filtros salvos no local storage e aplica na tabela
+			   const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
+
+			   if (filtrosSalvos) {
+			       // Atualiza os inputs com os valores dos filtros
+			       $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
+			       $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
+			       $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
+			       $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
+
+			       // Aplica os filtros na tabela
+			       if (filtrosSalvos.superBusca) {
+			           table.search(filtrosSalvos.superBusca);
+			       } else {
+			           table.search('');
+			       }
+
+			       if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option') {
+			           table.columns(2).search(filtrosSalvos.cidade);
+			       } else {
+			           table.columns(2).search('');
+			       }
+
+			       if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option') {
+			           table.columns(3).search(filtrosSalvos.logCliente);
+			       } else {
+			           table.columns(3).search('');
+			       }
+
+			       if (filtrosSalvos.mesSelecionado) {
+			           const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
+			           table.columns(6).search(regexMes, true, false);
+			       } else {
+			           table.columns(6).search('');
+			       }
+
+			       table.draw(); // Atualiza a tabela com os filtros aplicados
+			   }
 							
 			// Aplicar filtros ao clicar no botão "Buscar"
 			$('#buscarFiltro').on('click', function () {
@@ -442,15 +481,25 @@
 				var cidade = $('#filtroCidade').val();
 				var logCliente = $('#filtroLogCliente').val();
 				var mesSelecionado = $('#filtroMes').val(); // Obtém o mês selecionado
+				
+				// Salvar os filtros no localStorage
+				   const filtros = {
+				       superBusca,
+				       cidade,
+				       logCliente,
+				       mesSelecionado
+				   };
+				   localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
+				   
+				
+			    // Filtrar a tabela
 
 				if (superBusca) {
 					table.search(superBusca); // Filtrar pela super busca (todas as colunas)
 				} else {
 					table.search(''); // Limpar o filtro de super busca
 				}
-
-				// Filtrar a tabela
-				//table.columns(1).search(cnpj); // Filtrar pelo CNPJ
+	
 				if (cidade && cidade !== 'selecionar-cidade-option') {
 					table.columns(2).search(cidade); // Filtrar pela cidade
 				} else {
@@ -485,6 +534,10 @@
 				$('#filtroLogCliente').val('selecionar-log-cliente-option');
 				$('#filtroMes').val('');
 				table.search('').columns().search('').draw();
+				
+				// Remover filtros salvos no localStorage
+				localStorage.removeItem('filtrosEmpresas');
+				
 			});
 		});
 		

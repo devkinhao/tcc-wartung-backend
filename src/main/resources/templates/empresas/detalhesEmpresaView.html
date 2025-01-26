@@ -716,7 +716,7 @@
 					<div class="container-botoes-externos">
 						<img onclick="consultarCnpjCnpja()" class="imagens-busca-externa" style="margin-left: 195px;" title="Consultar esta empresa no site CNP Já" src="https://cnpja.com/favicon.svg">
 						<img onclick="consultarCnpjContabilizei()" class="imagens-busca-externa" title="Consultar esta empresa no site Contabilizei" src="https://cdn-images-1.medium.com/v2/resize:fit:1200/1*kDja_MEIX8VVakqrHBQHnA.png">
-						<a onclick="enviarEmail()" class="material-symbols-outlined icones-busca-externa" title="Enviar um e-mail para esta empresa">mail</a>
+						<a id="botaoEnviarEmail" onclick="enviarEmail()" class="material-symbols-outlined icones-busca-externa" title="Enviar um e-mail para esta empresa">mail</a>
 						<a onclick="abrirGoogleMaps()" class="material-symbols-outlined icones-busca-externa" title="Consultar esta empresa no Google Maps">map</a>
 					</div>
 				</div>
@@ -1432,8 +1432,33 @@
 		desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
 	</script>
 	
-	
-	
+	<script>
+		$(document).ready(function () {
+		    const emailField = document.getElementById("desEmail");
+		    const emailButton = document.getElementById("botaoEnviarEmail");
+
+		    // Função para verificar e atualizar o estado do botão
+		    function atualizarEstadoBotaoEmail() {
+		        const email = emailField.value;
+
+		        if (!email) {
+		            // Desabilita o clique e altera a opacidade do botão se o campo estiver vazio
+		            emailButton.style.pointerEvents = "none"; // Desabilita o clique
+		            emailButton.style.opacity = "0.4"; // Reduz a opacidade
+		        } else {
+		            // Habilita o clique e define a opacidade normal se o campo estiver preenchido
+		            emailButton.style.pointerEvents = "auto"; // Habilita o clique
+		            emailButton.style.opacity = "1"; // Opacidade normal
+		        }
+		    }
+
+		    // Verifica o estado ao carregar a página
+		    atualizarEstadoBotaoEmail();
+
+		    // Adiciona um evento para verificar quando o campo de e-mail mudar
+		    emailField.addEventListener("input", atualizarEstadoBotaoEmail);
+		});	
+	</script>
 </body>
 
 </html>

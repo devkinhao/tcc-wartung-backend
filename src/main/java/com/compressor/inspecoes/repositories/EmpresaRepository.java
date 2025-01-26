@@ -31,7 +31,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Integer> {
 		        cidade c ON e.cod_cidade = c.cod_cidade
 		    GROUP BY 
 		        e.cod_empresa, e.nom_razao_social, e.num_cnpj_cliente, c.nom_cidade, e.log_cliente, e.tip_selo_abvtex
-		    ORDER BY menorDataVencimento ASC
+		    ORDER BY menorDataVencimento ASC, e.log_cliente DESC
 		""", nativeQuery = true)
 		List<Object[]> findEmpresasComDados();
 }

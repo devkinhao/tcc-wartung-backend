@@ -1442,13 +1442,9 @@
 		        const email = emailField.value;
 
 		        if (!email) {
-		            // Desabilita o clique e altera a opacidade do botão se o campo estiver vazio
+		            // Desabilita o clique e altera a cor do botão se o campo estiver vazio
 		            emailButton.style.pointerEvents = "none"; // Desabilita o clique
-		            emailButton.style.opacity = "0.4"; // Reduz a opacidade
-		        } else {
-		            // Habilita o clique e define a opacidade normal se o campo estiver preenchido
-		            emailButton.style.pointerEvents = "auto"; // Habilita o clique
-		            emailButton.style.opacity = "1"; // Opacidade normal
+		            emailButton.style.color= "#9e9d99"; // Muda a cor para cinza
 		        }
 		    }
 

@@ -1,5 +1,5 @@
-/* Estilo do popup */
-.popup {
+/* Estilo do popup de erro */
+.popup-erro {
     position: fixed;
     bottom: 20px; /* Define a posição na parte inferior */
     right: 20px; /* Define a posição na lateral direita */
@@ -16,7 +16,32 @@
 }
 
 /* Quando o popup está ativo */
-.popup.show {
+.popup-erro.show {
     opacity: 1;
     transform: translateY(0); /* Retorna à posição original */
 }
+
+/* Estilo do popup de sucesso */
+.popup-sucesso {
+    position: fixed;
+    bottom: 20px; /* Define a posição na parte inferior */
+    left: 20px; /* Define a posição na lateral esquerda */
+    background-color: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border: 1px solid #c3e6cb;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(20px); /* Move para baixo antes de ser exibido */
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+/* Quando o popup está ativo */
+.popup-sucesso.show {
+    opacity: 1;
+    transform: translateY(0); /* Retorna à posição original */
+}
+
+

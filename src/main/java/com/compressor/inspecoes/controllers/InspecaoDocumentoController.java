@@ -51,7 +51,7 @@ public class InspecaoDocumentoController {
 	@PostMapping("/save")
 	public String salvarDocumentoInspecao(@PathVariable int empresaId, @PathVariable int inspecaoId,
 			@RequestParam("desDocumento") String descricaoDocumento, @RequestParam("file") MultipartFile file,
-			Model model) throws IOException {
+			Model model, RedirectAttributes redirectAttributes) throws IOException {
 		try {
 			// Validações básicas
 			if (file.isEmpty()) {
@@ -80,6 +80,8 @@ public class InspecaoDocumentoController {
 
 			// Log de sucesso
 			logger.info("Documento salvo com sucesso para a inspeção com ID {}", inspecaoId);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Documento " + documento.getNomDocumento() + " salvo com sucesso!");
 		} catch (RuntimeException e) {
 			// Log de erro e redirecionamento com erro
 			logger.error("Erro ao salvar o documento: {}", e.getMessage(), e);
@@ -107,7 +109,12 @@ public class InspecaoDocumentoController {
 	@PostMapping("/{documentoId}/delete")
 	public String excluirDocumento(@PathVariable int documentoId, @PathVariable int empresaId, @PathVariable int inspecaoId, RedirectAttributes redirectAttributes) {
 	    try {
+	    	InspecaoDocumento documento = inspecaoDocumentoService.getInspecaoDocumentoById(documentoId);
 	        inspecaoDocumentoService.deleteDocumentoInspecao(documentoId);
+	        // Log de sucesso
+	     	logger.info("Documento excluído com sucesso para a inspeção com ID {}", inspecaoId);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Documento " + documento.getNomDocumento() + " excluído com sucesso!");
 	    } catch (RuntimeException e) {
 	        redirectAttributes.addFlashAttribute("erro", "Erro ao excluir o documento.");
 	    }

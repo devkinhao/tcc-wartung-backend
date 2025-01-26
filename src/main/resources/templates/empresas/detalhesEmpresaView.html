@@ -721,12 +721,17 @@
 					</div>
 				</div>
 			</div>
+		</form>
 			
 			<!-- Alerta de erro -->
-		    <div id="error-popup" class="popup" th:if="${erro}">
+		    <div id="erro-popup" class="popup-erro" th:if="${erro}">
 		        <p th:text="${erro}"></p>
 		    </div>
-		</form>
+			
+			<!-- Alerta de sucesso -->
+		    <div id="sucesso-popup" class="popup-sucesso" th:if="${sucesso}">
+		        <p th:text="${sucesso}"></p>
+		    </div>
 		
 		<!-- Botões -->
 		<div class="container-botoes">

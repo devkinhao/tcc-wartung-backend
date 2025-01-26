@@ -59,7 +59,7 @@ public class EmpresaController {
 	}
 
 	@PostMapping("/save")
-	public String salvarEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
+	public String salvarEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model, RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			prepararModelEmpresa(model, 0, empresa);
 			return "empresas/adicionarEmpresaView";
@@ -67,6 +67,8 @@ public class EmpresaController {
 
 		try {
 			empresaService.saveEmpresa(empresa);
+			 // Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa cadastrada com sucesso!");
 			logger.info("Empresa criada com sucesso! Dados da empresa: {}", empresa);
 		} catch (IllegalArgumentException e) {
 			model.addAttribute("erro", "Erro ao cadastrar a empresa: " + e.getMessage());
@@ -101,7 +103,7 @@ public class EmpresaController {
 
 	@PostMapping("/cadastro/{id}/update")
 	public String atualizarEmpresa(@PathVariable int id, @Valid @ModelAttribute Empresa empresa, BindingResult result,
-			Model model) {
+			Model model, RedirectAttributes redirectAttributes) {
 		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
 			prepararModelEmpresa(model, id, empresa);
@@ -122,6 +124,8 @@ public class EmpresaController {
 			// Salva a empresa com validações internas no Service
 			empresaService.updateEmpresa(empresa);
 			logger.info("Empresa atualizada com sucesso! Novos dados da empresa: {}", empresa);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa atualizada com sucesso!");
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
@@ -141,8 +145,9 @@ public class EmpresaController {
 			Empresa empresa = empresaService.getEmpresaById(id);
 
 			empresaService.deleteEmpresa(id);
-
 			logger.info("Empresa excluída com sucesso! Dados da empresa: {}", empresa);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa " + empresa.getNomRazaoSocial() + ", CNPJ: " + empresa.getNumCnpjCliente() + ", excluída com sucesso!");
 		} catch (IllegalArgumentException e) {
 			// Recuperar a empresa e as inspeções associadas
 			Empresa empresa = empresaService.getEmpresaById(id);

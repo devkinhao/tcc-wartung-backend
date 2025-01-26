@@ -9,6 +9,8 @@
 	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
 	<!-- CSS do DataTables -->
 	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
 
 	<style>
 		/* Definições para todos os componentes da tela */
@@ -315,6 +317,11 @@
 			<button id="buscarFiltro" class="botao-buscar-filtro" title="Buscar por dados na tabela de acordo com os filtros selecionados">Buscar</button>
 			<button id="limparFiltro" class="botao-limpar-filtro" title="Limpar os filtros selecionados">Limpar Filtros</button>
 		</div>
+		
+		<!-- Alerta de sucesso -->
+	    <div id="sucesso-popup" class="popup-sucesso" th:if="${sucesso}">
+	        <p th:text="${sucesso}"></p>
+	    </div>
 
 		<div class="tabela-empresas">
 			<table id="tabelaEmpresas" style="display: none;">
@@ -376,6 +383,8 @@
 	<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.js"></script>
 	<!-- Script do IMask -->
 	<script src="https://unpkg.com/imask"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
 
 	<script>
 		$(document).ready(function () {

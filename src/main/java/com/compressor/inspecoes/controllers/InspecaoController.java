@@ -53,7 +53,7 @@ public class InspecaoController {
 
 	@PostMapping("/save")
 	public String salvarInspecao(@PathVariable int empresaId, @Valid @ModelAttribute Inspecao inspecao,
-			BindingResult result, Model model) {
+			BindingResult result, Model model, RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			prepararModelInspecao(model, 0, empresaId, inspecao);
 			model.addAttribute("isAdicao", true); // Manter a DIV aberta
@@ -76,6 +76,8 @@ public class InspecaoController {
 			}
 
 			logger.info("Inspeção criada com sucesso! Dados da inspeção: {}", inspecao);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Inspeção cadastrada com sucesso!");
 		} catch (IllegalArgumentException e) {
 			model.addAttribute("erro", "Erro ao cadastrar a inspeção: " + e.getMessage());
 			prepararModelInspecao(model, 0, empresaId, inspecao);
@@ -86,7 +88,7 @@ public class InspecaoController {
 			return "empresas/detalhesEmpresaView";
 		}
 
-		return "redirect:/empresas/cadastro/" + empresaId; // Redireciona para a lista de inspeções
+		return "redirect:/empresas/cadastro/" + empresaId + "#tabelaInspecoes"; // Redireciona para a lista de inspeções
 	}
 
 	@GetMapping("/{inspecaoId}/edit")
@@ -99,7 +101,8 @@ public class InspecaoController {
 
 	@PostMapping("/{inspecaoId}/update")
 	public String atualizarInspecao(@PathVariable int empresaId, @PathVariable int inspecaoId,
-			@Valid @ModelAttribute Inspecao inspecao, BindingResult result, Model model) {
+			@Valid @ModelAttribute Inspecao inspecao, BindingResult result, Model model,
+			RedirectAttributes redirectAttributes) {
 
 		// Verifica se há erros de validação no formulário (validações do @Valid)
 		if (result.hasErrors()) {
@@ -124,6 +127,8 @@ public class InspecaoController {
 			// Salva a inspeção com validações internas no Service
 			inspecaoService.updateInspecao(inspecao);
 			logger.info("Inspeção atualizada com sucesso! Novos dados da inspeção: {}", inspecao);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Inspeção atualizada com sucesso!");
 
 		} catch (IllegalArgumentException e) {
 			// Captura erros de validação do Service e retorna para a página de edição
@@ -135,7 +140,7 @@ public class InspecaoController {
 			return "empresas/detalhesEmpresaView";
 		}
 
-		return "redirect:/empresas/cadastro/" + empresaId;
+		return "redirect:/empresas/cadastro/" + empresaId + "#tabelaInspecoes";
 	}
 
 	@GetMapping("/{inspecaoId}/renovar")
@@ -150,7 +155,8 @@ public class InspecaoController {
 	public String renovarInspecao(@PathVariable int empresaId, @PathVariable int inspecaoId,
 			@ModelAttribute("inspecao") Inspecao renovacaoInspecao,
 			@RequestParam("datInspecaoNova") LocalDate datInspecaoNova,
-			@RequestParam("datVencimentoInspecaoNova") LocalDate datVencimentoInspecaoNova, Model model) {
+			@RequestParam("datVencimentoInspecaoNova") LocalDate datVencimentoInspecaoNova, 
+			Model model, RedirectAttributes redirectAttributes) {
 		try {
 			// Buscar a inspeção existente
 			Inspecao inspecaoExistente = inspecaoService.getInspecaoById(inspecaoId);
@@ -179,7 +185,9 @@ public class InspecaoController {
 			inspecaoService.updateInspecao(inspecaoExistente); // Atualizar a inspeção com logAtivoInativo = false
 
 			logger.info("Inspeção renovada com sucesso! Dados da nova inspeção gerada: {}", novaInspecao);
-
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Inspeção renovada com sucesso!");
+			
 		} catch (IllegalArgumentException e) {
 			// Restaurar o estado original em caso de erro
 	        Inspecao inspecaoOriginal = inspecaoService.getInspecaoById(inspecaoId);
@@ -194,7 +202,7 @@ public class InspecaoController {
 			return "empresas/detalhesEmpresaView";
 		}
 
-		return "redirect:/empresas/cadastro/" + empresaId;
+		return "redirect:/empresas/cadastro/" + empresaId + "#tabelaInspecoes";
 	}
 
 	@PostMapping("/{inspecaoId}/delete")
@@ -211,6 +219,8 @@ public class InspecaoController {
 
 			// Log de sucesso
 			logger.info("Inspeção excluída com sucesso! Dados da inspeção: {}", inspecao);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Inspeção excluída com sucesso!");
 
 		} catch (IllegalArgumentException e) {
 			// Recuperar a empresa e as inspeções associadas
@@ -230,7 +240,7 @@ public class InspecaoController {
 		}
 
 		// Redirecionar para a página da empresa após a exclusão
-		return "redirect:/empresas/cadastro/" + empresaId;
+		return "redirect:/empresas/cadastro/" + empresaId + "#tabelaInspecoes";
 	}
 
 	private void prepararModelInspecao(Model model, int inspecaoId, int empresaId, Inspecao inspecao) {

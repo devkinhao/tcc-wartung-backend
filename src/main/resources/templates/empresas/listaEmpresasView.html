@@ -388,6 +388,17 @@
 
 	<script>
 		$(document).ready(function () {
+			
+		$.fn.dataTable.ext.order['prioritize-non-empty'] = function (settings, colIndex) {
+				    return this.api()
+				        .column(colIndex, { order: 'index' })
+				        .data()
+				        .map(function (value) {
+				            return value ? 0 : 1; // 0 para valores preenchidos, 1 para vazios/nulos
+				        });
+				};
+			
+			
 			// Inicializa o DataTables com o ID 'tabelaEmpresas'
 			var table = $('#tabelaEmpresas').DataTable({
 				order: [],
@@ -425,6 +436,7 @@
 					{
 						targets: 6, // Índice da coluna "Vencimento Inspeção"
 						className: 'dt-center',
+						orderDataType: 'prioritize-non-empty'
 					},
 					{
 						targets: 7, // Índice da última coluna, que é a do botão de detalhes
@@ -534,6 +546,12 @@
 				$('#filtroLogCliente').val('selecionar-log-cliente-option');
 				$('#filtroMes').val('');
 				table.search('').columns().search('').draw();
+				
+				// Aplica a ordenação
+		        table.order([
+		           [6, 'asc'], // Ordena pela coluna 6 com a função personalizada
+		           [3, 'desc'] // Ordena coluna 3 como secundária
+		        ]).draw();
 				
 				// Remover filtros salvos no localStorage
 				localStorage.removeItem('filtrosEmpresas');

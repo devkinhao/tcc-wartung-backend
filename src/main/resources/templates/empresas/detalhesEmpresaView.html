@@ -718,7 +718,7 @@
 					
 					<div class="container-botoes-externos">
 						<img onclick="consultarCnpjCnpja()" class="imagens-busca-externa" style="margin-left: 195px;" title="Consultar esta empresa no site CNP Já" src="https://cnpja.com/favicon.svg">
-						<img onclick="consultarCnpjContabilizei()" class="imagens-busca-externa" title="Consultar esta empresa no site Contabilizei" src="https://cdn-images-1.medium.com/v2/resize:fit:1200/1*kDja_MEIX8VVakqrHBQHnA.png">
+						<img onclick="consultarCnpjBiz()" class="imagens-busca-externa" title="Consultar esta empresa no site CNPJ Biz" src="https://yt3.googleusercontent.com/v-m2YA0XkC6lwPtxl5naRy3iPVmzhNTWKy_8mkSPfZO6RRT1MivR8mOiUkySDSRFEKm8DBiR=s900-c-k-c0x00ffffff-no-rj">
 						<a id="botaoEnviarEmail" onclick="enviarEmail()" class="material-symbols-outlined icones-busca-externa" title="Enviar um e-mail para esta empresa">mail</a>
 						<a onclick="abrirGoogleMaps()" class="material-symbols-outlined icones-busca-externa" title="Consultar esta empresa no Google Maps">map</a>
 					</div>
@@ -1369,9 +1369,15 @@
 		    window.open(url, "_blank");
 		}
 		
-		function consultarCnpjContabilizei() {
-		    // URL da página de consulta no Contabilizei
-		    const url = "https://www.contabilizei.com.br/consulta-cnpj-cartao/";
+		function consultarCnpjBiz() {
+			// Captura o valor do campo CNPJ
+		    const cnpjFormatado = document.getElementById("numCnpjCliente").value;
+
+		    // Remove caracteres especiais (pontos, barras e traços)
+		    const cnpjCorrigido = cnpjFormatado.replace(/\D/g, "");
+			
+		    // URL da página de consulta no CNPJ Biz
+		    const url = `https://cnpj.biz/${cnpjCorrigido}`;
 
 		    // Abre a URL em uma nova aba
 		    window.open(url, "_blank");

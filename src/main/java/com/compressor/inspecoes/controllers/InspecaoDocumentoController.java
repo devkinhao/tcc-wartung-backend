@@ -79,7 +79,7 @@ public class InspecaoDocumentoController {
 			inspecaoDocumentoService.saveDocumentoInspecao(documento);
 
 			// Log de sucesso
-			logger.info("Documento salvo com sucesso para a inspeção com ID {}", inspecaoId);
+			logger.info("Documento " + documento.getNomDocumento() + " salvo com sucesso para a inspeção com ID {}", inspecaoId);
 			// Adicionar mensagem de sucesso no atributo de redirecionamento
 	        redirectAttributes.addFlashAttribute("sucesso", "Documento " + documento.getNomDocumento() + " salvo com sucesso!");
 		} catch (RuntimeException e) {
@@ -112,7 +112,7 @@ public class InspecaoDocumentoController {
 	    	InspecaoDocumento documento = inspecaoDocumentoService.getInspecaoDocumentoById(documentoId);
 	        inspecaoDocumentoService.deleteDocumentoInspecao(documentoId);
 	        // Log de sucesso
-	     	logger.info("Documento excluído com sucesso para a inspeção com ID {}", inspecaoId);
+	     	logger.info("Documento " + documento.getNomDocumento() + " excluído com sucesso para a inspeção com ID {}", inspecaoId);
 			// Adicionar mensagem de sucesso no atributo de redirecionamento
 	        redirectAttributes.addFlashAttribute("sucesso", "Documento " + documento.getNomDocumento() + " excluído com sucesso!");
 	    } catch (RuntimeException e) {

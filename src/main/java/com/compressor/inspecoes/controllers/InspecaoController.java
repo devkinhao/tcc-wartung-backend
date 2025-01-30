@@ -72,7 +72,7 @@ public class InspecaoController {
 			if (!empresa.getLogCliente() && inspecaoRepository.countByEmpresa(empresa) > 0) {
 				empresa.setLogCliente(true);
 				empresaRepository.save(empresa);
-				logger.info("Empresa definida como cliente após a adição da inspeção!");
+				logger.info("Empresa " + empresa.getCodEmpresa() + " definida como cliente após a adição da inspeção!");
 			}
 
 			logger.info("Inspeção criada com sucesso! Dados da inspeção: {}", inspecao);
@@ -184,6 +184,7 @@ public class InspecaoController {
 			
 			inspecaoService.updateInspecao(inspecaoExistente); // Atualizar a inspeção com logAtivoInativo = false
 
+			logger.info("Inspeção existente desativada (logAtivoInativo = false): {}", inspecaoExistente);
 			logger.info("Inspeção renovada com sucesso! Dados da nova inspeção gerada: {}", novaInspecao);
 			// Adicionar mensagem de sucesso no atributo de redirecionamento
 	        redirectAttributes.addFlashAttribute("sucesso", "Inspeção renovada com sucesso!");

@@ -237,7 +237,7 @@ public class InspecaoController {
 			logger.error("Erro ao excluir a inspeção com ID " + inspecaoId + " para a empresa com ID " + empresaId, e);
 
 			// Retornar à página de cadastro com mensagem de erro
-			 return "redirect:/empresas/cadastro/" + empresaId;
+			 return "redirect:/empresas/cadastro/" + empresaId + "#tabelaInspecoes";
 		}
 
 		// Redirecionar para a página da empresa após a exclusão

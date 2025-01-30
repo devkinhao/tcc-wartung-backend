@@ -560,34 +560,40 @@
 			});
 		});
 		
-		// Define as cores da tabela de empresas para os vencimentos próximos
-		window.onload = function () {
-			const tabelaEmpresas = document.getElementById("tabelaEmpresas").getElementsByTagName("tbody")[0]; // Pega todos os 'td' da tabela, que estão dentro do tbody
-			const dataAtual = new Date();
-	        const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
-			const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
-			const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
-			
-			Array.from(tabelaEmpresas.rows).forEach((row) => {
-				const dataVencimento = new Date(formatarData(row.cells[6].innerText.trim())); // Pega o valor da coluna "Data de Vencimento"
+		// Função para aplicar cores com base no vencimento
+		function aplicarCores() {
+		    const tabelaEmpresas = document.getElementById("tabelaEmpresas").getElementsByTagName("tbody")[0];
+		    const dataAtual = new Date();
+		    const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
+		    const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
+		    const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
 
-				if (dataVencimento < dataAtual) {
-	                row.style.backgroundColor = '#cf836f';
-	            }
+		    Array.from(tabelaEmpresas.rows).forEach((row) => {
+		        const dataVencimento = new Date(formatarData(row.cells[6].innerText.trim()));
 
-	            if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
-	                row.style.backgroundColor = '#d69f6f';
-	            }
-				
-				if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
-					row.style.backgroundColor = '#e0b771';
-				}
-				
-				if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
-					row.style.backgroundColor = '#e0d579';
-				}
-	        });
+		        if (dataVencimento < dataAtual) {
+		            row.style.backgroundColor = '#cf836f';
+		        } else if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
+		            row.style.backgroundColor = '#d69f6f';
+		        } else if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
+		            row.style.backgroundColor = '#e0b771';
+		        } else if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
+		            row.style.backgroundColor = '#e0d579';
+		        } else {
+		            row.style.backgroundColor = ''; // Remove a cor se não atender nenhum critério
+		        }
+		    });
 		}
+		
+		// Aplica as cores ao carregar a página
+		window.onload = function () {
+		    aplicarCores();
+
+		    // Garante que as cores são reaplicadas sempre que a tabela for atualizada
+		    $('#tabelaEmpresas').on('draw.dt', function () {
+		        aplicarCores();
+		    });
+		};
 		
 		// Formata a data de vencimento para "YYY-MM-DD"
 		function formatarData(data) {

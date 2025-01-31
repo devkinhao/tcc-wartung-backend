@@ -595,6 +595,26 @@
 		    });
 		};
 		
+		// Salvar a posição do scroll
+		function salvarPosicaoDoScroll() {
+		    const scrollY = window.scrollY;  // Captura a posição vertical do scroll
+		    localStorage.setItem('posicaoScroll', scrollY);  // Salva no localStorage
+		}
+
+		// Restaurar a posição do scroll
+		function restaurarPosicaoDoScroll() {
+		    const posicaoScroll = localStorage.getItem('posicaoScroll');  // Recupera a posição do scroll do localStorage
+		    if (posicaoScroll) {
+		        window.scrollTo(0, posicaoScroll);  // Restaura a posição do scroll
+		    }
+		}
+
+		// Salvar a posição do scroll quando o usuário rolar a página
+		window.addEventListener('scroll', salvarPosicaoDoScroll);
+
+		// Restaurar a posição do scroll ao carregar a página
+		window.addEventListener('load', restaurarPosicaoDoScroll);
+		
 		// Formata a data de vencimento para "YYY-MM-DD"
 		function formatarData(data) {
 			const [dia, mes, ano] = data.split("/"); // Divide a data recebida

@@ -557,6 +557,10 @@
 				// Remover filtros salvos no localStorage
 				localStorage.removeItem('filtrosEmpresas');
 				
+				// Remover o estado de paginação do localStorage para garantir que a tabela reinicie na página 1
+			    localStorage.removeItem('paginaAtual');
+			    localStorage.removeItem('registrosPorPagina');
+				
 			});
 		});
 		

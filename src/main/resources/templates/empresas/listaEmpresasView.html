@@ -388,19 +388,10 @@
 
 	<script>
 		$(document).ready(function () {
-			
-		$.fn.dataTable.ext.order['prioritize-non-empty'] = function (settings, colIndex) {
-				    return this.api()
-				        .column(colIndex, { order: 'index' })
-				        .data()
-				        .map(function (value) {
-				            return value ? 0 : 1; // 0 para valores preenchidos, 1 para vazios/nulos
-				        });
-				};
-			
-			
+				
 			// Inicializa o DataTables com o ID 'tabelaEmpresas'
 			var table = $('#tabelaEmpresas').DataTable({
+				stateSave: true,
 				order: [],
 				language: { // Define as configurações de linguagem
 					processing: "Processando...",
@@ -437,7 +428,6 @@
 					{
 						targets: 6, // Índice da coluna "Vencimento Inspeção"
 						className: 'dt-center',
-						orderDataType: 'prioritize-non-empty'
 					},
 					{
 						targets: 7, // Índice da última coluna, que é a do botão de detalhes
@@ -539,6 +529,9 @@
 				}
 				
 				table.draw(); // Atualiza a tabela
+				
+				// Forçar o estado a ser salvo (se não for atualizado automaticamente)
+				table.state.save(); // Isso garante que o estado da tabela seja salvo, incluindo a página e ordenação
 			});
 
 			$('#limparFiltro').on('click', function () {
@@ -548,18 +541,15 @@
 				$('#filtroMes').val('');
 				table.search('').columns().search('').draw();
 				
-				// Aplica a ordenação
-		        table.order([
-		           [6, 'asc'], // Ordena pela coluna 6 com a função personalizada
-		           [3, 'desc'] // Ordena coluna 3 como secundária
-		        ]).draw();
-				
 				// Remover filtros salvos no localStorage
 				localStorage.removeItem('filtrosEmpresas');
-				
 				// Remover o estado de paginação do localStorage para garantir que a tabela reinicie na página 1
 			    localStorage.removeItem('paginaAtual');
 			    localStorage.removeItem('registrosPorPagina');
+				// Limpar o estado salvo da tabela
+				table.state.clear();
+				// Recarrega a página
+				window.location.reload();
 				
 			});
 		});
@@ -620,38 +610,38 @@
 		window.addEventListener('load', restaurarPosicaoDoScroll);
 		
 		// Salvar o estado da paginação da tabela
-		function salvarEstadoPaginacao() {
-		    const table = $('#tabelaEmpresas').DataTable();
-		    const paginaAtual = table.page();  // Obtém a página atual
-		    const registrosPorPagina = table.page.len();  // Obtém o número de registros por página
+				function salvarEstadoPaginacao() {
+				    const table = $('#tabelaEmpresas').DataTable();
+				    const paginaAtual = table.page();  // Obtém a página atual
+				    const registrosPorPagina = table.page.len();  // Obtém o número de registros por página
 
-		    // Armazena no localStorage
-		    localStorage.setItem('paginaAtual', paginaAtual);
-		    localStorage.setItem('registrosPorPagina', registrosPorPagina);
-		}
+				    // Armazena no localStorage
+				    localStorage.setItem('paginaAtual', paginaAtual);
+				    localStorage.setItem('registrosPorPagina', registrosPorPagina);
+				}
 
-		// Restaurar o estado da paginação
-		function restaurarEstadoPaginacao() {
-		    const table = $('#tabelaEmpresas').DataTable();
-		    
-		    const paginaAtual = localStorage.getItem('paginaAtual');
-		    const registrosPorPagina = localStorage.getItem('registrosPorPagina');
-		    
-		    // Se existirem valores salvos no localStorage, restaura a paginação
-		    if (paginaAtual !== null && registrosPorPagina !== null) {
-		        table.page(parseInt(paginaAtual)).draw(false);  // Restaura a página
-		        table.page.len(parseInt(registrosPorPagina)).draw(false);  // Restaura o número de registros por página
-		    }
-		}
+				// Restaurar o estado da paginação
+				function restaurarEstadoPaginacao() {
+				    const table = $('#tabelaEmpresas').DataTable();
+				    
+				    const paginaAtual = localStorage.getItem('paginaAtual');
+				    const registrosPorPagina = localStorage.getItem('registrosPorPagina');
+				    
+				    // Se existirem valores salvos no localStorage, restaura a paginação
+				    if (paginaAtual !== null && registrosPorPagina !== null) {
+				        table.page(parseInt(paginaAtual)).draw(false);  // Restaura a página
+				        table.page.len(parseInt(registrosPorPagina)).draw(false);  // Restaura o número de registros por página
+				    }
+				}
 
-		// Salvar o estado da paginação quando o usuário mudar a página ou alterar o número de registros por página
-		$('#tabelaEmpresas').on('page.dt', salvarEstadoPaginacao);  // Quando a página for alterada
-		$('#tabelaEmpresas').on('length.dt', salvarEstadoPaginacao);  // Quando o número de registros por página for alterado
+				// Salvar o estado da paginação quando o usuário mudar a página ou alterar o número de registros por página
+				$('#tabelaEmpresas').on('page.dt', salvarEstadoPaginacao);  // Quando a página for alterada
+				$('#tabelaEmpresas').on('length.dt', salvarEstadoPaginacao);  // Quando o número de registros por página for alterado
 
-		// Restaurar o estado da paginação ao carregar a página
-		$(document).ready(function() {
-		    restaurarEstadoPaginacao();  // Restaura a página e a quantidade de registros por página
-		});
+				// Restaurar o estado da paginação ao carregar a página
+				$(document).ready(function() {
+				    restaurarEstadoPaginacao();  // Restaura a página e a quantidade de registros por página
+				});
 
 		// Formata a data de vencimento para "YYY-MM-DD"
 		function formatarData(data) {

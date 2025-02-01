@@ -239,6 +239,7 @@
 						   th:field="*{nomFantasia}"
 						   class="input-formulario"
 						   title="Informe o novo nome fantasia da empresa"
+						   maxlength="100"
 					/>
 			
 					<label for="nomRazaoSocialEditarEmpresa" class="label-formulario">Razão Social: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
@@ -247,6 +248,7 @@
 						   th:field="*{nomRazaoSocial}"
 						   class="input-formulario"
 						   title="Informe o novo nome de razão social da empresa"
+						   maxlength="100"
 						   required
 					/>
 				
@@ -278,6 +280,7 @@
 							   th:field="*{desLogradouro}"
 							   class="input-formulario"
 							   title="Informe a nova rua em que a empresa se localiza"
+							   maxlength="100"
 							   required />
 					
 						<label for="desComplementoEditarEmpresa" class="label-formulario">Complemento:</label>
@@ -286,6 +289,7 @@
 							   th:field="*{desComplemento}"
 							   class="input-formulario"
 							   title="Informe o novo complemento do endereço, se houver"
+							   maxlength="75"
 						/>
 					</div>
 					
@@ -296,6 +300,7 @@
 							   th:field="*{nomBairro}"
 							   class="input-formulario"
 							   title="Informe o novo bairro em que a empresa se localiza, se houver"
+							   maxlength="75"
 						/>
 						
 						<label for="numResidenciaEditarEmpresa" class="label-formulario">Número:</label>
@@ -304,6 +309,7 @@
 							   th:field="*{numResidencia}"
 							   class="input-formulario"
 							   title="Informe o novo número da empresa, se houver"
+							   maxlength="20"
 						/>
 						
 						<label for="numCepEditarEmpresa" class="label-formulario">CEP: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
@@ -313,6 +319,7 @@
 							   class="input-formulario"
 							   title="Informe o novo CEP da cidade em que a empresa se localiza"
 							   placeholder="00000-000"
+							   maxlength="10"
 							   required
 						/>
 					</div>
@@ -327,6 +334,7 @@
 						   class="input-formulario"
 						   title="Informe o novo número de telefone da empresa, se houver"
 						   placeholder="(00) 00000-0000"
+						   maxlength="20"
 					/>
 					
 					<label for="numCelularEditarEmpresa" class="label-formulario">Celular:</label>
@@ -336,6 +344,7 @@
 						   class="input-formulario"
 						   title="Informe o número de celular da empresa, se houver"
 						   placeholder="(00) 00000-0000"
+						   maxlength="20"
 					/>
 					
 					<label for="desEmailEditarEmpresa" class="label-formulario">Email:</label>
@@ -345,6 +354,7 @@
 						   class="input-formulario"
 						   title="Informe o novo endereço de e-mail da empresa, se houver"
 						   placeholder="exemplo@email.com"
+						   maxlength="75"
 					/>
 				</div>
 

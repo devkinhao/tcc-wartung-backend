@@ -387,208 +387,156 @@
 	<script src="/js/popup.js"></script>
 
 	<script>
-		$(document).ready(function () {
-				
-			// Inicializa o DataTables com o ID 'tabelaEmpresas'
-			var table = $('#tabelaEmpresas').DataTable({
-				stateSave: true,
-				order: [],
-				language: { // Define as configurações de linguagem
-					processing: "Processando...",
-					info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
-					infoEmpty: "Mostrando 0 empresas",
-					infoFiltered: "(Filtrado de _MAX_)",
-					zeroRecords: "Nenhuma empresa encontrada",
-					emptyTable: "Nenhum dado disponível nesta tabela",
-					paginate: {
-						previous: "Anterior",
-						next: "Próximo"
-					}
-				},
-				pageLength: 50, // Define um tamanho padrão para o número de registros que aparecem
-				lengthChange: false, // Remove a opção de selecionar o número de registros que aparecem
-				columnDefs: [ // Personaliza as colunas da tabela de acordo com o número da coluna
-					{
-						targets: 2, // Índice da coluna "Cidade"
-						className: 'dt-center', // Centraliza a coluna
-					},
-					{
-						targets: 3, // Índice da coluna "Cliente"
-						className: 'dt-center',
-					},
-					{
-						targets: 4, // Índice da coluna "Selo ABVTEX"
-						className: 'dt-center',
-						orderable: false // Não permite que a coluna seja reordenada
-					},
-					{
-						targets: 5, // Índice da coluna "Inspeção Ativa"
-						className: 'dt-center',
-					},
-					{
-						targets: 6, // Índice da coluna "Vencimento Inspeção"
-						className: 'dt-center',
-					},
-					{
-						targets: 7, // Índice da última coluna, que é a do botão de detalhes
-						className: 'dt-center',
-						orderable: false
-					}
-				]
-			});
-			
-			$('#tabelaEmpresas').show();
-			
-			// Carrega os filtros salvos no local storage e aplica na tabela
-			   const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
-
-			   if (filtrosSalvos) {
-			       // Atualiza os inputs com os valores dos filtros
-			       $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
-			       $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
-			       $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
-			       $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
-
-			       // Aplica os filtros na tabela
-			       if (filtrosSalvos.superBusca) {
-			           table.search(filtrosSalvos.superBusca);
-			       } else {
-			           table.search('');
-			       }
-
-			       if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option') {
-			           table.columns(2).search(filtrosSalvos.cidade);
-			       } else {
-			           table.columns(2).search('');
-			       }
-
-			       if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option') {
-			           table.columns(3).search(filtrosSalvos.logCliente);
-			       } else {
-			           table.columns(3).search('');
-			       }
-
-			       if (filtrosSalvos.mesSelecionado) {
-			           const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
-			           table.columns(6).search(regexMes, true, false);
-			       } else {
-			           table.columns(6).search('');
-			       }
-
-			       table.draw(); // Atualiza a tabela com os filtros aplicados
-			   }
-							
-			// Aplicar filtros ao clicar no botão "Buscar"
-			$('#buscarFiltro').on('click', function () {
-				var superBusca = $('#filtroSuperBusca').val();
-				var cidade = $('#filtroCidade').val();
-				var logCliente = $('#filtroLogCliente').val();
-				var mesSelecionado = $('#filtroMes').val(); // Obtém o mês selecionado
-				
-				// Salvar os filtros no localStorage
-				   const filtros = {
-				       superBusca,
-				       cidade,
-				       logCliente,
-				       mesSelecionado
-				   };
-				   localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
-				   
-				
-			    // Filtrar a tabela
-
-				if (superBusca) {
-					table.search(superBusca); // Filtrar pela super busca (todas as colunas)
-				} else {
-					table.search(''); // Limpar o filtro de super busca
-				}
-	
-				if (cidade && cidade !== 'selecionar-cidade-option') {
-					table.columns(2).search(cidade); // Filtrar pela cidade
-				} else {
-					table.columns(2).search(''); // Limpa o filtro de cidade
-				}
-
-				// Filtrar pelo log_cliente
-				if (logCliente && logCliente !== 'selecionar-log-cliente-option') {
-					table.columns(3).search(logCliente); // Filtrar pela coluna "log_cliente"
-				} else {
-					table.columns(3).search(''); // Limpa o filtro de log_cliente
-				}
-				
-				// Filtrar pelo mês selecionado
-				if (mesSelecionado) {
-				    // Cria uma expressão regular para filtrar pelo mês selecionado
-				    const regexMes = `.*\\/${mesSelecionado}\\/.*`; // Exemplo: para "01", busca "*/01/*"
-
-				    // Aplica o filtro na coluna de vencimento (índice 6)
-				    table.columns(6).search(regexMes, true, false); // true: regex, false: busca exata
-				} else {
-				    // Limpa o filtro de mês se não houver seleção
-				    table.columns(6).search('');
-				}
-				
-				table.draw(); // Atualiza a tabela
-				
-				// Forçar o estado a ser salvo (se não for atualizado automaticamente)
-				table.state.save(); // Isso garante que o estado da tabela seja salvo, incluindo a página e ordenação
-			});
-
-			$('#limparFiltro').on('click', function () {
-				$('#filtroSuperBusca').val('');
-				$('#filtroCidade').val('selecionar-cidade-option');
-				$('#filtroLogCliente').val('selecionar-log-cliente-option');
-				$('#filtroMes').val('');
-				table.search('').columns().search('').draw();
-				
-				// Remover filtros salvos no localStorage
-				localStorage.removeItem('filtrosEmpresas');
-				// Remover o estado de paginação do localStorage para garantir que a tabela reinicie na página 1
-			    localStorage.removeItem('paginaAtual');
-			    localStorage.removeItem('registrosPorPagina');
-				// Limpar o estado salvo da tabela
-				table.state.clear();
-				// Recarrega a página
-				window.location.reload();
-				
-			});
-		});
-		
-		// Função para aplicar cores com base no vencimento
 		function aplicarCores() {
-		    const tabelaEmpresas = document.getElementById("tabelaEmpresas").getElementsByTagName("tbody")[0];
-		    const dataAtual = new Date();
-		    const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
-		    const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
-		    const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
+		    const tabelaEmpresas = document.getElementById("tabelaEmpresas");
+		    if (!tabelaEmpresas) return;
 
-		    Array.from(tabelaEmpresas.rows).forEach((row) => {
-		        const dataVencimento = new Date(formatarData(row.cells[6].innerText.trim()));
+		    const tbody = tabelaEmpresas.getElementsByTagName("tbody")[0];
+		    if (!tbody || tbody.rows.length === 0) return;
+
+		    const dataAtual = new Date();
+		    const dataUmMesDepois = new Date(dataAtual);
+		    dataUmMesDepois.setMonth(dataAtual.getMonth() + 1);
+		    const dataDoisMesesDepois = new Date(dataAtual);
+		    dataDoisMesesDepois.setMonth(dataAtual.getMonth() + 2);
+		    const dataTresMesesDepois = new Date(dataAtual);
+		    dataTresMesesDepois.setMonth(dataAtual.getMonth() + 3);
+
+		    Array.from(tbody.rows).forEach((row) => {
+		        const dataTexto = row.cells[6].innerText.trim();
+		        const dataVencimento = new Date(formatarData(dataTexto));
 
 		        if (dataVencimento < dataAtual) {
 		            row.style.backgroundColor = '#cf836f';
-		        } else if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
+		        } else if (dataVencimento <= dataUmMesDepois) {
 		            row.style.backgroundColor = '#d69f6f';
-		        } else if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
+		        } else if (dataVencimento <= dataDoisMesesDepois) {
 		            row.style.backgroundColor = '#e0b771';
-		        } else if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
+		        } else if (dataVencimento <= dataTresMesesDepois) {
 		            row.style.backgroundColor = '#e0d579';
 		        } else {
-		            row.style.backgroundColor = ''; // Remove a cor se não atender nenhum critério
+		            row.style.backgroundColor = '';
 		        }
 		    });
 		}
-		
-		// Aplica as cores ao carregar a página
-		window.onload = function () {
-		    aplicarCores();
 
-		    // Garante que as cores são reaplicadas sempre que a tabela for atualizada
+		$(document).ready(function () {
+
+		    // Inicializa o DataTables
+		    var table = $('#tabelaEmpresas').DataTable({
+		        stateSave: true,
+		        order: [],
+		        language: {
+		            processing: "Processando...",
+		            info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
+		            infoEmpty: "Mostrando 0 empresas",
+		            infoFiltered: "(Filtrado de _MAX_)",
+		            zeroRecords: "Nenhuma empresa encontrada",
+		            emptyTable: "Nenhum dado disponível nesta tabela",
+		            paginate: {
+		                previous: "Anterior",
+		                next: "Próximo"
+		            }
+		        },
+		        pageLength: 50,
+		        lengthChange: false,
+		        columnDefs: [
+		            { targets: 2, className: 'dt-center' },
+		            { targets: 3, className: 'dt-center' },
+		            { targets: 4, className: 'dt-center', orderable: false },
+		            { targets: 5, className: 'dt-center' },
+		            { targets: 6, className: 'dt-center' },
+		            { targets: 7, className: 'dt-center', orderable: false }
+		        ]
+		    });
+
+		    $('#tabelaEmpresas').show();
+
+		    // Aplica os filtros salvos
+		    const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
+		    if (filtrosSalvos) {
+		        $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
+		        $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
+		        $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
+		        $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
+
+		        if (filtrosSalvos.superBusca) table.search(filtrosSalvos.superBusca);
+		        else table.search('');
+
+		        if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option')
+		            table.columns(2).search(filtrosSalvos.cidade);
+		        else table.columns(2).search('');
+
+		        if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option')
+		            table.columns(3).search(filtrosSalvos.logCliente);
+		        else table.columns(3).search('');
+
+		        if (filtrosSalvos.mesSelecionado) {
+		            const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
+		            table.columns(6).search(regexMes, true, false);
+		        } else {
+		            table.columns(6).search('');
+		        }
+
+		        table.draw();
+		    }
+
+		    // Botão Buscar
+		    $('#buscarFiltro').on('click', function () {
+		        const superBusca = $('#filtroSuperBusca').val();
+		        const cidade = $('#filtroCidade').val();
+		        const logCliente = $('#filtroLogCliente').val();
+		        const mesSelecionado = $('#filtroMes').val();
+
+		        const filtros = { superBusca, cidade, logCliente, mesSelecionado };
+		        localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
+
+		        table.search(superBusca || '');
+		        table.columns(2).search(cidade !== 'selecionar-cidade-option' ? cidade : '');
+		        table.columns(3).search(logCliente !== 'selecionar-log-cliente-option' ? logCliente : '');
+
+		        if (mesSelecionado) {
+		            const regexMes = `.*\\/${mesSelecionado}\\/.*`;
+		            table.columns(6).search(regexMes, true, false);
+		        } else {
+		            table.columns(6).search('');
+		        }
+
+		        table.draw();
+		        table.state.save();
+		    });
+
+		    // Botão Limpar
+		    $('#limparFiltro').on('click', function () {
+		        $('#filtroSuperBusca').val('');
+		        $('#filtroCidade').val('selecionar-cidade-option');
+		        $('#filtroLogCliente').val('selecionar-log-cliente-option');
+		        $('#filtroMes').val('');
+		        table.search('').columns().search('').draw();
+
+		        localStorage.removeItem('filtrosEmpresas');
+		        localStorage.removeItem('paginaAtual');
+		        localStorage.removeItem('registrosPorPagina');
+		        table.state.clear();
+		        window.location.reload();
+		    });
+
+		    // Aplica as cores sempre que a tabela for redesenhada
 		    $('#tabelaEmpresas').on('draw.dt', function () {
 		        aplicarCores();
 		    });
-		};
-		
+
+		    // Aplica as cores ao carregar pela primeira vez
+		    aplicarCores();
+		});
+
+		// Formata uma data no formato "dd/MM/yyyy" para "yyyy-MM-dd"
+		function formatarData(dataStr) {
+		    const partes = dataStr.split('/');
+		    if (partes.length !== 3) return dataStr;
+		    return `${partes[2]}-${partes[1]}-${partes[0]}`;
+		}
+
 		// Salvar a posição do scroll
 		function salvarPosicaoDoScroll() {
 		    const scrollY = window.scrollY;  // Captura a posição vertical do scroll
@@ -643,11 +591,6 @@
 				    restaurarEstadoPaginacao();  // Restaura a página e a quantidade de registros por página
 				});
 
-		// Formata a data de vencimento para "YYY-MM-DD"
-		function formatarData(data) {
-			const [dia, mes, ano] = data.split("/"); // Divide a data recebida
-			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
-		}
 	</script>
 </body>
 

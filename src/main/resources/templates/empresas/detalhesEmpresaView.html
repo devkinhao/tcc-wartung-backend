@@ -581,6 +581,18 @@
 		    opacity: 0.4; /* Torna o link visualmente mais claro */
 		}
 	</style>
+	
+	<script>
+		    // Função para desabilitar as opções com value=""
+		    function desabilitarOpcoesVazias(selectId) {
+		        const select = document.getElementById(selectId);
+		        const nullOption = select.querySelector('option[value=""]');
+
+		        if (nullOption) {
+		            nullOption.disabled = true; // Adiciona o atributo disabled
+		        }
+		    }
+	</script>
 </head>
 
 <body>
@@ -891,6 +903,10 @@
 						</a>
 					</div>
 				</form>
+				<script>
+					desabilitarOpcoesVazias("desServicoAdicionarInspecao");
+					desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
+				</script>
 			</div>
 		</div>
 		
@@ -1273,88 +1289,44 @@
 		
 		// Define as cores da tabela de inspeções para os vencimentos próximos
 		window.onload = function () {
-			const tabelaInspecoes = document.getElementById("tabelaInspecoes").getElementsByTagName("tbody")[0]; // Pega todos os 'td' da tabela, que estão dentro do tbody
-			const dataAtual = new Date();
-	        const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
-			const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
-			const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
-			
-			Array.from(tabelaInspecoes.rows).forEach((row) => {
-				
-				const botaoRenovar = row.querySelector('#botaoRenovarInspecao'); // Seleciona o botão de renovação dentro da linha
-				
-				if (row.cells[4].innerText.trim() == "Sim") { // Verifica se a inspeção é ativa
-					const dataVencimento = new Date(formatarData(row.cells[3].innerText.trim())); // Pega o valor da coluna "Data de Vencimento"
+		    const tabelaInspecoes = document.getElementById("tabelaInspecoes").getElementsByTagName("tbody")[0];
 
-					if (dataVencimento < dataAtual) {
-						row.cells[0].style.backgroundColor = '#cf836f';
-						row.cells[1].style.backgroundColor = '#cf836f';
-						row.cells[2].style.backgroundColor = '#cf836f';
-						row.cells[3].style.backgroundColor = '#cf836f';
-						row.cells[4].style.backgroundColor = '#cf836f';
-						row.cells[5].style.backgroundColor = '#cf836f';
-						row.cells[6].style.backgroundColor = '#cf836f';
-		            }
-					
-		            if (dataVencimento >= dataAtual && dataVencimento <= dataUmMesDepois) {
-		                row.cells[0].style.backgroundColor = '#d69f6f';
-						row.cells[1].style.backgroundColor = '#d69f6f';
-						row.cells[2].style.backgroundColor = '#d69f6f';
-						row.cells[3].style.backgroundColor = '#d69f6f';
-						row.cells[4].style.backgroundColor = '#d69f6f';
-						row.cells[5].style.backgroundColor = '#d69f6f';
-						row.cells[6].style.backgroundColor = '#d69f6f';
-		            }
-					
-					if (dataVencimento > dataUmMesDepois && dataVencimento <= dataDoisMesesDepois) {
-						row.cells[0].style.backgroundColor = '#e0b771';
-						row.cells[1].style.backgroundColor = '#e0b771';
-						row.cells[2].style.backgroundColor = '#e0b771';
-						row.cells[3].style.backgroundColor = '#e0b771';
-						row.cells[4].style.backgroundColor = '#e0b771';
-						row.cells[5].style.backgroundColor = '#e0b771';
-						row.cells[6].style.backgroundColor = '#e0b771';
-					}
-					
-					if (dataVencimento > dataDoisMesesDepois && dataVencimento <= dataTrêsMesesDepois) {
-						row.cells[0].style.backgroundColor = '#e0d579';
-						row.cells[1].style.backgroundColor = '#e0d579';
-						row.cells[2].style.backgroundColor = '#e0d579';
-						row.cells[3].style.backgroundColor = '#e0d579';
-						row.cells[4].style.backgroundColor = '#e0d579';
-						row.cells[5].style.backgroundColor = '#e0d579';
-						row.cells[6].style.backgroundColor = '#e0d579';
-					}
-					
-					botaoRenovar.style.display = "block"; // Exibe o botão de renovação
-				} else { // Se a inspeção é inativa
-					row.cells[0].style.backgroundColor = '#bdbcb7';
-					row.cells[1].style.backgroundColor = '#bdbcb7';
-					row.cells[2].style.backgroundColor = '#bdbcb7';
-					row.cells[3].style.backgroundColor = '#bdbcb7';
-					row.cells[4].style.backgroundColor = '#bdbcb7';
-					row.cells[5].style.backgroundColor = '#bdbcb7';
-					row.cells[6].style.backgroundColor = '#bdbcb7';
-					
-					botaoRenovar.style.display = "none"; // Oculta o botão de renovação
-				}
-	        });
+		    // Verifica se a tabela tem alguma linha
+		    if (tabelaInspecoes.rows.length === 0) return;
+
+		    const dataAtual = new Date();
+		    const dataUmMesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 1);
+		    const dataDoisMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 2);
+		    const dataTrêsMesesDepois = new Date(dataAtual).setMonth(dataAtual.getMonth() + 3);
+
+		    Array.from(tabelaInspecoes.rows).forEach((row) => {
+		        if (row.cells.length < 5) return;
+
+		        const botaoRenovar = row.querySelector('#botaoRenovarInspecao');
+
+		        if (row.cells[4].innerText.trim() == "Sim") {
+		            const dataVencimento = new Date(formatarData(row.cells[3].innerText.trim()));
+
+		            let cor = "";
+		            if (dataVencimento < dataAtual) cor = '#cf836f';
+		            else if (dataVencimento <= dataUmMesDepois) cor = '#d69f6f';
+		            else if (dataVencimento <= dataDoisMesesDepois) cor = '#e0b771';
+		            else if (dataVencimento <= dataTrêsMesesDepois) cor = '#e0d579';
+
+		            for (let i = 0; i <= 6; i++) row.cells[i].style.backgroundColor = cor;
+		            if (botaoRenovar) botaoRenovar.style.display = "block";
+		        } else {
+		            for (let i = 0; i <= 6; i++) row.cells[i].style.backgroundColor = '#bdbcb7';
+		            if (botaoRenovar) botaoRenovar.style.display = "none";
+		        }
+		    });
 		}
-		
+
 		// Formata a data de vencimento para "YYY-MM-DD"
 		function formatarData(data) {
 			const [dia, mes, ano] = data.split("/"); // Divide a data recebida
 			return `${ano}-${mes}-${dia}`;// Retorna a data formatada
 		}	
-		
-		const inputArquivo = document.getElementById('inputSelecionarArquivo');
-	    const nomeArquivoSelecionado = document.getElementById('desSelecionarArquivo');
-
-	    inputArquivo.addEventListener('change', () => {
-	      const nome = inputArquivo.files.length > 0 ? inputArquivo.files[0].name : 'Nenhum arquivo selecionado';
-	      nomeArquivoSelecionado.textContent = nome;
-	    });
-		
 		
 		//Scripts abaixo para os botões de consultar CNPJ, abrir email, google maps, etc...
 		
@@ -1428,21 +1400,17 @@
 		}	
 	</script>
 	
-	<script>
-	    // Função para desabilitar as opções com value=""
-	    function desabilitarOpcoesVazias(selectId) {
-	        const select = document.getElementById(selectId);
-	        const nullOption = select.querySelector('option[value=""]');
+	<script th:if="${inspecaoDocumento != null} and ${isDocumento == true}">
+			    const inputArquivo = document.getElementById('inputSelecionarArquivo');
+			    const nomeArquivoSelecionado = document.getElementById('desSelecionarArquivo');
 
-	        if (nullOption) {
-	            nullOption.disabled = true; // Adiciona o atributo disabled
-	        }
-	    }
-
-		// Chama a função para os dois selects
-		desabilitarOpcoesVazias("desServicoAdicionarInspecao");
-		desabilitarOpcoesVazias("logAtivoInativoAdicionarInspecao");
-	</script>
+			    if (inputArquivo && nomeArquivoSelecionado) {
+			        inputArquivo.addEventListener('change', () => {
+			            const nome = inputArquivo.files.length > 0 ? inputArquivo.files[0].name : 'Nenhum arquivo selecionado';
+			            nomeArquivoSelecionado.textContent = nome;
+			        });
+			    }
+			</script>
 	
 	<script>
 		$(document).ready(function () {

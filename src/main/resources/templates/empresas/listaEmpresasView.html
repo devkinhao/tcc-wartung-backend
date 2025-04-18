@@ -387,211 +387,239 @@
 	<script src="/js/popup.js"></script>
 
 	<script>
-		function aplicarCores() {
-		    const tabelaEmpresas = document.getElementById("tabelaEmpresas");
-		    if (!tabelaEmpresas) return;
+			
+			function aplicarCores() {
+			    const tabelaEmpresas = document.getElementById("tabelaEmpresas");
+			    if (!tabelaEmpresas) return;
 
-		    const tbody = tabelaEmpresas.getElementsByTagName("tbody")[0];
-		    if (!tbody || tbody.rows.length === 0) return;
+			    const tbody = tabelaEmpresas.getElementsByTagName("tbody")[0];
+			    if (!tbody || tbody.rows.length === 0) return;
 
-		    const dataAtual = new Date();
-		    const dataUmMesDepois = new Date(dataAtual);
-		    dataUmMesDepois.setMonth(dataAtual.getMonth() + 1);
-		    const dataDoisMesesDepois = new Date(dataAtual);
-		    dataDoisMesesDepois.setMonth(dataAtual.getMonth() + 2);
-		    const dataTresMesesDepois = new Date(dataAtual);
-		    dataTresMesesDepois.setMonth(dataAtual.getMonth() + 3);
+			    const dataAtual = new Date();
+			    const dataUmMesDepois = new Date(dataAtual);
+			    dataUmMesDepois.setMonth(dataAtual.getMonth() + 1);
+			    const dataDoisMesesDepois = new Date(dataAtual);
+			    dataDoisMesesDepois.setMonth(dataAtual.getMonth() + 2);
+			    const dataTresMesesDepois = new Date(dataAtual);
+			    dataTresMesesDepois.setMonth(dataAtual.getMonth() + 3);
 
-		    Array.from(tbody.rows).forEach((row) => {
-		        const dataTexto = row.cells[6].innerText.trim();
-		        const dataVencimento = new Date(formatarData(dataTexto));
+			    Array.from(tbody.rows).forEach((row) => {
+					const cell = row.cells[6];
+					    if (!cell) return; // pula linha com menos colunas
+					const dataTexto = cell.innerText.trim();
+			        const dataVencimento = new Date(formatarData(dataTexto));
 
-		        if (dataVencimento < dataAtual) {
-		            row.style.backgroundColor = '#cf836f';
-		        } else if (dataVencimento <= dataUmMesDepois) {
-		            row.style.backgroundColor = '#d69f6f';
-		        } else if (dataVencimento <= dataDoisMesesDepois) {
-		            row.style.backgroundColor = '#e0b771';
-		        } else if (dataVencimento <= dataTresMesesDepois) {
-		            row.style.backgroundColor = '#e0d579';
-		        } else {
-		            row.style.backgroundColor = '';
-		        }
-		    });
-		}
+			        if (dataVencimento < dataAtual) {
+			            row.style.backgroundColor = '#cf836f';
+			        } else if (dataVencimento <= dataUmMesDepois) {
+			            row.style.backgroundColor = '#d69f6f';
+			        } else if (dataVencimento <= dataDoisMesesDepois) {
+			            row.style.backgroundColor = '#e0b771';
+			        } else if (dataVencimento <= dataTresMesesDepois) {
+			            row.style.backgroundColor = '#e0d579';
+			        } else {
+			            row.style.backgroundColor = '';
+			        }
+			    });
+			}
 
-		$(document).ready(function () {
+			$(document).ready(function () {
 
-		    // Inicializa o DataTables
-		    var table = $('#tabelaEmpresas').DataTable({
-		        stateSave: true,
-		        order: [],
-		        language: {
-		            processing: "Processando...",
-		            info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
-		            infoEmpty: "Mostrando 0 empresas",
-		            infoFiltered: "(Filtrado de _MAX_)",
-		            zeroRecords: "Nenhuma empresa encontrada",
-		            emptyTable: "Nenhum dado disponível nesta tabela",
-		            paginate: {
-		                previous: "Anterior",
-		                next: "Próximo"
-		            }
-		        },
-		        pageLength: 50,
-		        lengthChange: false,
-		        columnDefs: [
-		            { targets: 2, className: 'dt-center' },
-		            { targets: 3, className: 'dt-center' },
-		            { targets: 4, className: 'dt-center', orderable: false },
-		            { targets: 5, className: 'dt-center' },
-		            { targets: 6, className: 'dt-center' },
-		            { targets: 7, className: 'dt-center', orderable: false }
-		        ]
-		    });
+			    // Inicializa o DataTables
+			    var table = $('#tabelaEmpresas').DataTable({
+			        stateSave: true,
+			        order: [],
+			        language: {
+			            processing: "Processando...",
+			            info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
+			            infoEmpty: "Mostrando 0 empresas",
+			            infoFiltered: "(Filtrado de _MAX_)",
+			            zeroRecords: "Nenhuma empresa encontrada",
+			            emptyTable: "Nenhum dado disponível nesta tabela",
+			            paginate: {
+			                previous: "Anterior",
+			                next: "Próximo"
+			            }
+			        },
+			        pageLength: 50,
+			        lengthChange: false,
+			        columnDefs: [
+			            { targets: 2, className: 'dt-center' },
+			            { targets: 3, className: 'dt-center' },
+			            { targets: 4, className: 'dt-center', orderable: false },
+			            { targets: 5, className: 'dt-center' },
+			            { targets: 6, className: 'dt-center' },
+			            { targets: 7, className: 'dt-center', orderable: false }
+			        ]
+			    });
 
-		    $('#tabelaEmpresas').show();
+			    $('#tabelaEmpresas').show();
 
-		    // Aplica os filtros salvos
-		    const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
-		    if (filtrosSalvos) {
-		        $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
-		        $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
-		        $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
-		        $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
+				// Filtro de super busca nas colunas 0, 1 e 4
+				$.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+				    const superBusca = $('#filtroSuperBusca').val().trim().toLowerCase();
+				    if (!superBusca) return true;
 
-		        if (filtrosSalvos.superBusca) table.search(filtrosSalvos.superBusca);
-		        else table.search('');
+				    const col0 = data[0].toLowerCase();
+				    const col1 = data[1].toLowerCase();
+				    const col4 = data[4].toLowerCase();
 
-		        if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option')
-		            table.columns(2).search(filtrosSalvos.cidade);
-		        else table.columns(2).search('');
-
-		        if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option')
-		            table.columns(3).search(filtrosSalvos.logCliente);
-		        else table.columns(3).search('');
-
-		        if (filtrosSalvos.mesSelecionado) {
-		            const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
-		            table.columns(6).search(regexMes, true, false);
-		        } else {
-		            table.columns(6).search('');
-		        }
-
-		        table.draw();
-		    }
-
-		    // Botão Buscar
-		    $('#buscarFiltro').on('click', function () {
-		        const superBusca = $('#filtroSuperBusca').val();
-		        const cidade = $('#filtroCidade').val();
-		        const logCliente = $('#filtroLogCliente').val();
-		        const mesSelecionado = $('#filtroMes').val();
-
-		        const filtros = { superBusca, cidade, logCliente, mesSelecionado };
-		        localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
-
-		        table.search(superBusca || '');
-		        table.columns(2).search(cidade !== 'selecionar-cidade-option' ? cidade : '');
-		        table.columns(3).search(logCliente !== 'selecionar-log-cliente-option' ? logCliente : '');
-
-		        if (mesSelecionado) {
-		            const regexMes = `.*\\/${mesSelecionado}\\/.*`;
-		            table.columns(6).search(regexMes, true, false);
-		        } else {
-		            table.columns(6).search('');
-		        }
-
-		        table.draw();
-		        table.state.save();
-		    });
-
-		    // Botão Limpar
-		    $('#limparFiltro').on('click', function () {
-		        $('#filtroSuperBusca').val('');
-		        $('#filtroCidade').val('selecionar-cidade-option');
-		        $('#filtroLogCliente').val('selecionar-log-cliente-option');
-		        $('#filtroMes').val('');
-		        table.search('').columns().search('').draw();
-
-		        localStorage.removeItem('filtrosEmpresas');
-		        localStorage.removeItem('paginaAtual');
-		        localStorage.removeItem('registrosPorPagina');
-		        table.state.clear();
-		        window.location.reload();
-		    });
-
-		    // Aplica as cores sempre que a tabela for redesenhada
-		    $('#tabelaEmpresas').on('draw.dt', function () {
-		        aplicarCores();
-		    });
-
-		    // Aplica as cores ao carregar pela primeira vez
-		    aplicarCores();
-		});
-
-		// Formata uma data no formato "dd/MM/yyyy" para "yyyy-MM-dd"
-		function formatarData(dataStr) {
-		    const partes = dataStr.split('/');
-		    if (partes.length !== 3) return dataStr;
-		    return `${partes[2]}-${partes[1]}-${partes[0]}`;
-		}
-
-		// Salvar a posição do scroll
-		function salvarPosicaoDoScroll() {
-		    const scrollY = window.scrollY;  // Captura a posição vertical do scroll
-		    localStorage.setItem('posicaoScroll', scrollY);  // Salva no localStorage
-		}
-
-		// Restaurar a posição do scroll
-		function restaurarPosicaoDoScroll() {
-		    const posicaoScroll = localStorage.getItem('posicaoScroll');  // Recupera a posição do scroll do localStorage
-		    if (posicaoScroll) {
-		        window.scrollTo(0, posicaoScroll);  // Restaura a posição do scroll
-		    }
-		}
-
-		// Salvar a posição do scroll quando o usuário rolar a página
-		window.addEventListener('scroll', salvarPosicaoDoScroll);
-
-		// Restaurar a posição do scroll ao carregar a página
-		window.addEventListener('load', restaurarPosicaoDoScroll);
-		
-		// Salvar o estado da paginação da tabela
-				function salvarEstadoPaginacao() {
-				    const table = $('#tabelaEmpresas').DataTable();
-				    const paginaAtual = table.page();  // Obtém a página atual
-				    const registrosPorPagina = table.page.len();  // Obtém o número de registros por página
-
-				    // Armazena no localStorage
-				    localStorage.setItem('paginaAtual', paginaAtual);
-				    localStorage.setItem('registrosPorPagina', registrosPorPagina);
-				}
-
-				// Restaurar o estado da paginação
-				function restaurarEstadoPaginacao() {
-				    const table = $('#tabelaEmpresas').DataTable();
-				    
-				    const paginaAtual = localStorage.getItem('paginaAtual');
-				    const registrosPorPagina = localStorage.getItem('registrosPorPagina');
-				    
-				    // Se existirem valores salvos no localStorage, restaura a paginação
-				    if (paginaAtual !== null && registrosPorPagina !== null) {
-				        table.page(parseInt(paginaAtual)).draw(false);  // Restaura a página
-				        table.page.len(parseInt(registrosPorPagina)).draw(false);  // Restaura o número de registros por página
-				    }
-				}
-
-				// Salvar o estado da paginação quando o usuário mudar a página ou alterar o número de registros por página
-				$('#tabelaEmpresas').on('page.dt', salvarEstadoPaginacao);  // Quando a página for alterada
-				$('#tabelaEmpresas').on('length.dt', salvarEstadoPaginacao);  // Quando o número de registros por página for alterado
-
-				// Restaurar o estado da paginação ao carregar a página
-				$(document).ready(function() {
-				    restaurarEstadoPaginacao();  // Restaura a página e a quantidade de registros por página
+				    return col0.includes(superBusca) || col1.includes(superBusca) || col4.includes(superBusca);
 				});
 
-	</script>
+				// Aplica os filtros salvos
+				const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
+				if (filtrosSalvos) {
+				    $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
+				    $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
+				    $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
+				    $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
+
+				    // Limpa filtros de colunas
+				    table.columns().search('');
+
+				    if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option')
+				        table.columns(2).search(filtrosSalvos.cidade);
+				    else table.columns(2).search('');
+
+				    if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option')
+				        table.columns(3).search(filtrosSalvos.logCliente);
+				    else table.columns(3).search('');
+
+				    if (filtrosSalvos.mesSelecionado) {
+				        const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
+				        table.columns(6).search(regexMes, true, false);
+				    } else {
+				        table.columns(6).search('');
+				    }
+
+				    table.draw();
+				}
+
+				$('#buscarFiltro').on('click', function () {
+				    const superBusca = $('#filtroSuperBusca').val().trim();
+				    const cidade = $('#filtroCidade').val();
+				    const logCliente = $('#filtroLogCliente').val();
+				    const mesSelecionado = $('#filtroMes').val();
+
+				    // Salva no localStorage
+				    const filtros = { superBusca, cidade, logCliente, mesSelecionado };
+				    localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
+
+				    // Limpa filtros de colunas
+				    table.columns().search('');
+
+				    // Filtros por coluna
+				    if (cidade && cidade !== 'selecionar-cidade-option') {
+				        table.columns(2).search(cidade);
+				    }
+
+				    if (logCliente && logCliente !== 'selecionar-log-cliente-option') {
+				        table.columns(3).search(logCliente);
+				    }
+
+				    if (mesSelecionado) {
+				        const regexMes = `.*\\/${mesSelecionado}\\/.*`;
+				        table.columns(6).search(regexMes, true, false);
+				    }
+
+				    // Aplica os filtros
+				    table.draw();
+					table.state.save();
+				});
+
+			    // Botão Limpar
+			    $('#limparFiltro').on('click', function () {
+			        $('#filtroSuperBusca').val('');
+			        $('#filtroCidade').val('selecionar-cidade-option');
+			        $('#filtroLogCliente').val('selecionar-log-cliente-option');
+			        $('#filtroMes').val('');
+			        table.search('').columns().search('').draw();
+
+			        localStorage.removeItem('filtrosEmpresas');
+			        localStorage.removeItem('paginaAtual');
+			        localStorage.removeItem('registrosPorPagina');
+			        table.state.clear();
+			        window.location.reload();
+			    });
+
+			    // Aplica as cores sempre que a tabela for redesenhada
+			    $('#tabelaEmpresas').on('draw.dt', function () {
+			        aplicarCores();
+			    });
+
+			    // Aplica as cores ao carregar pela primeira vez
+			    aplicarCores();
+			});
+
+			// Formata uma data no formato "dd/MM/yyyy" para "yyyy-MM-dd"
+			function formatarData(dataStr) {
+			    const partes = dataStr.split('/');
+			    if (partes.length !== 3) return dataStr;
+			    return `${partes[2]}-${partes[1]}-${partes[0]}`;
+			}
+
+			// Salvar a posição do scroll
+			function salvarPosicaoDoScroll() {
+			    const scrollY = window.scrollY;  // Captura a posição vertical do scroll
+			    localStorage.setItem('posicaoScroll', scrollY);  // Salva no localStorage
+			}
+
+			// Restaurar a posição do scroll
+			function restaurarPosicaoDoScroll() {
+			    const posicaoScroll = localStorage.getItem('posicaoScroll');
+			    if (posicaoScroll) {
+			        window.scrollTo(0, parseInt(posicaoScroll));
+			    }
+			}
+			
+			// Salvar a posição do scroll quando o usuário rolar a página
+			window.addEventListener('scroll', salvarPosicaoDoScroll);
+		
+			// Salvar o estado da paginação da tabela
+			function salvarEstadoPaginacao() {
+			    const table = $('#tabelaEmpresas').DataTable();
+			    const paginaAtual = table.page();  // Obtém a página atual
+			    const registrosPorPagina = table.page.len();  // Obtém o número de registros por página
+
+			    // Armazena no localStorage
+			    localStorage.setItem('paginaAtual', paginaAtual);
+			    localStorage.setItem('registrosPorPagina', registrosPorPagina);
+			}
+
+			// Restaurar o estado da paginação
+			function restaurarEstadoPaginacao() {
+			    const table = $('#tabelaEmpresas').DataTable();
+			    
+			    const paginaAtual = localStorage.getItem('paginaAtual');
+			    const registrosPorPagina = localStorage.getItem('registrosPorPagina');
+			    
+			    // Se existirem valores salvos no localStorage, restaura a paginação
+			    if (paginaAtual !== null && registrosPorPagina !== null) {
+			        table.page(parseInt(paginaAtual)).draw(false);  // Restaura a página
+			        table.page.len(parseInt(registrosPorPagina)).draw(false);  // Restaura o número de registros por página
+			    }
+			}
+
+			// Salvar o estado da paginação quando o usuário mudar a página ou alterar o número de registros por página
+			$('#tabelaEmpresas').on('page.dt', salvarEstadoPaginacao);  // Quando a página for alterada
+			$('#tabelaEmpresas').on('length.dt', salvarEstadoPaginacao);  // Quando o número de registros por página for alterado
+
+			// Restaurar o estado da paginação ao carregar a página
+			$(document).ready(function () {
+			    restaurarEstadoPaginacao(); // Restaura página e quantidade
+			    restaurarPosicaoDoScroll(); // Tenta restaurar o scroll imediatamente
+
+			    const table = $('#tabelaEmpresas').DataTable();
+			    
+			    // E ainda garante que se redesenhar a tabela depois, aplica de novo o scroll
+				table.on('draw', function () {
+				    setTimeout(() => {
+				        restaurarPosicaoDoScroll();
+				    }, 50); // Pequeno delay garante que os elementos estejam no lugar
+				});
+			});
+		</script>
 </body>
 
 </html>

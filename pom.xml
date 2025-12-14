@@ -9,11 +9,11 @@
 		<version>3.4.0</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.compressor</groupId>
-	<artifactId>Compressor</artifactId>
+	<groupId>com.inspecao</groupId>
+	<artifactId>Inspecao</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>Compressor</name>
-	<description>Projeto para controle de vencimento de inspeções de compressor</description>
+	<name>Inspecao</name>
+	<description>Projeto para controle de vencimento de inspeções</description>
 	<url />
 	<licenses>
 		<license />
@@ -89,6 +89,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
 		</dependency>
 	</dependencies>
 

@@ -1,0 +1,46 @@
+/* Definições do popup de erro */
+.popup-erro {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+	margin-left: 20px;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    background-color: #edbba0;
+    color: #962929;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(20px); /* Move para baixo antes de ser exibido */
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+/* Estilo do popup de sucesso */
+.popup-sucesso {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+	margin-right: 20px;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    background-color: #d1dec6;
+    color: #1d6b14;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(20px); /* Move para baixo antes de ser exibido */
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+/* Definições dos popups de erro e sucesso quando estão ativos */
+.popup-erro.show,
+.popup-sucesso.show {
+    opacity: 1;
+    transform: translateY(0); /* Retorna à posição original */
+}
+
+/* Definições da mensagem dos popups de erro e sucesso */
+.popup-erro p,
+.popup-sucesso p {
+	font-size: 18px;
+}

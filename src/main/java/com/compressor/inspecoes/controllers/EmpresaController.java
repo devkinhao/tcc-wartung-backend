@@ -1,9 +1,9 @@
 package com.compressor.inspecoes.controllers;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.compressor.inspecoes.model.Cidade;
 import com.compressor.inspecoes.model.Empresa;
+import com.compressor.inspecoes.model.Inspecao;
 import com.compressor.inspecoes.model.enums.SeloAbvtexEnum;
 import com.compressor.inspecoes.services.CidadeService;
 import com.compressor.inspecoes.services.EmpresaService;
+import com.compressor.inspecoes.services.InspecaoService;
 
 import jakarta.validation.Valid;
 
@@ -26,92 +28,152 @@ import jakarta.validation.Valid;
 @RequestMapping("/empresas")
 public class EmpresaController {
 
+	private static final Logger logger = LoggerFactory.getLogger(EmpresaController.class);
+
 	@Autowired
 	private EmpresaService empresaService;
+	@Autowired
 	private CidadeService cidadeService;
-
-	// Converte a data de inserção para Timestamp (data atual)
-	LocalDateTime now = LocalDateTime.now();
-	Timestamp formattedDate = Timestamp.valueOf(now);
+	@Autowired
+	private InspecaoService inspecaoService;
 
 	public EmpresaController(EmpresaService empresaService, CidadeService cidadeService) {
 		this.empresaService = empresaService;
 		this.cidadeService = cidadeService;
 	}
 
-	@GetMapping("/add")
-	public String showAddEmpresaForm(Model model) {
-		model.addAttribute("empresa", new Empresa());
-		model.addAttribute("cidades", cidadeService.findAll()); // Envia as cidades para o modelo
-		model.addAttribute("selos", SeloAbvtexEnum.values()); // Passa os valores do ENUM para o modelo
-		return "empresas/add";
-	}
+	// Métodos para operações CRUD nas empresas
 
 	@GetMapping
-	public String listEmpresas(Model model) {
-		model.addAttribute("empresas", empresaService.getAllEmpresas());
+	public String listarEmpresas(Model model) {
+		model.addAttribute("empresasComDados", empresaService.getEmpresasComDados());
 		model.addAttribute("cidades", cidadeService.findAll()); // Adicione as cidades ao modelo
 
-		return "empresas/list";
+		return "empresas/listaEmpresasView";
+	}
+
+	@GetMapping("/add")
+	public String mostrarFormularioAdicaoEmpresa(Model model) {
+		prepararModelEmpresa(model, 0, new Empresa()); // Passa 0 como ID e uma nova instância de Empresa
+		return "empresas/adicionarEmpresaView";
 	}
 
 	@PostMapping("/save")
-	public String saveEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model) {
-		// Verifica se há erros de validação no formulário
+	public String salvarEmpresa(@Valid @ModelAttribute Empresa empresa, BindingResult result, Model model, RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
-			model.addAttribute("cidades", cidadeService.findAll());
-			result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-			return "empresas/add";
+			prepararModelEmpresa(model, 0, empresa);
+			return "empresas/adicionarEmpresaView";
 		}
 
-		// Atribui a data de inserção à empresa
-		empresa.setDatInsercaoEmpresa(formattedDate);
-
-		// Salva a empresa
-		empresaService.saveEmpresa(empresa);
+		try {
+			empresaService.saveEmpresa(empresa);
+			 // Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa cadastrada com sucesso!");
+			logger.info("Empresa criada com sucesso! Dados da empresa: {}", empresa);
+		} catch (IllegalArgumentException e) {
+			model.addAttribute("erro", "Erro ao cadastrar a empresa: " + e.getMessage());
+			prepararModelEmpresa(model, 0, empresa);
+			String errorMessage = "Erro ao cadastrar a empresa: " + e.getMessage();
+			logger.error(errorMessage, e); // Registra o erro com stack trace
+			return "empresas/adicionarEmpresaView";
+		}
 
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
 
 	@GetMapping("/cadastro/{id}")
-	public String showEmpresaDetails(@PathVariable int id, Model model) {
+	public String mostrarDetalhesEmpresa(@PathVariable int id, Model model) {
 		Empresa empresa = empresaService.getEmpresaById(id);
+		if (empresa == null) {
+			throw new IllegalArgumentException("Empresa não encontrada.");
+		}
+		List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
+
 		model.addAttribute("empresa", empresa);
-		return "empresas/cadastro";
+		model.addAttribute("inspecoes", inspecoes);
+		
+		return "empresas/detalhesEmpresaView";
 	}
 
 	@GetMapping("/cadastro/{id}/edit")
-	public String editEmpresa(@PathVariable int id, Model model) {
-		Empresa empresa = empresaService.getEmpresaById(id);
-		model.addAttribute("empresa", empresa);
-
-		// Lista de cidades
-		List<Cidade> cidades = cidadeService.findAll();
-		model.addAttribute("cidades", cidades);
-
-		model.addAttribute("selosAbvtex", SeloAbvtexEnum.values());
-
-		return "empresas/edit";
+	public String mostrarFormularioEdicaoEmpresa(@PathVariable int id, Model model) {
+		prepararModelEmpresa(model, id, empresaService.getEmpresaById(id));
+		return "empresas/editarEmpresaView";
 	}
 
 	@PostMapping("/cadastro/{id}/update")
-	public String updateEmpresa(@PathVariable int id, @ModelAttribute Empresa empresa) {
-
-		Empresa empresaExistente = empresaService.getEmpresaById(id);
-
-		// Mantém a data de inserção da empresa, se ela já existir
-		if (empresaExistente != null) {
-			empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
+	public String atualizarEmpresa(@PathVariable int id, @Valid @ModelAttribute Empresa empresa, BindingResult result,
+			Model model, RedirectAttributes redirectAttributes) {
+		// Verifica se há erros de validação no formulário (validações do @Valid)
+		if (result.hasErrors()) {
+			prepararModelEmpresa(model, id, empresa);
+			return "empresas/editarEmpresaView";
 		}
-		empresa.setCodEmpresa(id);
-		empresa.setDatAlteracaoEmpresa(formattedDate);
-		empresaService.saveEmpresa(empresa);
+
+		try {
+			Empresa empresaExistente = empresaService.getEmpresaById(id);
+
+			// Mantém a data de inserção da empresa existente
+			if (empresaExistente != null) {
+				empresa.setDatInsercaoEmpresa(empresaExistente.getDatInsercaoEmpresa());
+			}
+
+			// Define o ID para a empresa
+			empresa.setCodEmpresa(id);
+
+			// Salva a empresa com validações internas no Service
+			empresaService.updateEmpresa(empresa);
+			logger.info("Empresa atualizada com sucesso! Novos dados da empresa: {}", empresa);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa atualizada com sucesso!");
+
+		} catch (IllegalArgumentException e) {
+			// Captura erros de validação do Service e retorna para a página de edição
+			model.addAttribute("erro", "Erro ao atualizar a empresa: " + e.getMessage());
+			prepararModelEmpresa(model, id, empresa);
+			String errorMessage = "Erro ao atualizar a empresa com ID " + id + ": " + e.getMessage();
+			logger.error(errorMessage, e); // Registra o erro com stack trace
+			return "empresas/editarEmpresaView";
+		}
+
 		return "redirect:/empresas/cadastro/" + empresa.getCodEmpresa();
 	}
 
 	@PostMapping("/cadastro/{id}/delete")
-	public String deleteEmpresa(@PathVariable int id) {
-		empresaService.deleteEmpresa(id);
-		return "redirect:/empresas";
+	public String deletarEmpresa(@PathVariable int id, Model model, RedirectAttributes redirectAttributes) {
+		try {
+			Empresa empresa = empresaService.getEmpresaById(id);
+
+			empresaService.deleteEmpresa(id);
+			logger.info("Empresa excluída com sucesso! Dados da empresa: {}", empresa);
+			// Adicionar mensagem de sucesso no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("sucesso", "Empresa " + empresa.getNomRazaoSocial() + ", CNPJ: " + empresa.getNumCnpjCliente() + ", excluída com sucesso!");
+		} catch (IllegalArgumentException e) {
+			// Recuperar a empresa e as inspeções associadas
+			Empresa empresa = empresaService.getEmpresaById(id);
+			List<Inspecao> inspecoes = inspecaoService.obterInspecoesPorEmpresa(id);
+
+			// Adicionar ao modelo para a exibição na página de cadastro
+			model.addAttribute("empresa", empresa);
+			model.addAttribute("inspecoes", inspecoes);
+
+			 // Adicionar mensagem de erro no atributo de redirecionamento
+	        redirectAttributes.addFlashAttribute("erro", "Erro ao excluir a empresa: " + e.getMessage());
+	        
+			String errorMessage = "Erro ao excluir a empresa com ID " + id + ": " + e.getMessage();
+			logger.error(errorMessage, e); // Registra o erro com stack trace
+			
+			// Redireciona de volta para a página de detalhes da empresa
+	        return "redirect:/empresas/cadastro/" + id; // Redireciona para a página de detalhes da empresa
+		}
+		return "redirect:/empresas"; // Redirecionar para a lista de empresas
 	}
+
+	private void prepararModelEmpresa(Model model, int id, Empresa empresa) {
+		model.addAttribute("cidades", cidadeService.findAll());
+		model.addAttribute("selos", SeloAbvtexEnum.values());
+		empresa.setCodEmpresa(id); // Garante que o ID da empresa seja mantido no formulário
+		model.addAttribute("empresa", empresa);
+	}
+
 }

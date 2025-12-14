@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Editar Empresa</title>
+	<!-- Link do favicon -->
+	<link rel="icon" href="https://i.postimg.cc/wjLsDBqb/Picture2.png" type="image/png">
+	<!-- Link da font -->
+	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
+
+	<style>
+		/* Definições para todos os componentes da tela */
+		* {
+			margin: 0;
+			padding: 0;
+			font-family: 'Barlow', serif;
+		}
+
+		/* Defições da página */
+		html,
+		body {
+			min-height: 100vh;
+			height: 100%;
+			min-width: 1330px;
+			width: 100%;
+			background: #e5e4de;
+		}
+
+		/* Centraliza o todo o conteúdo da página */
+		.container {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			min-height: calc(100vh - 100px);
+		}
+
+		/* Definições do título principal */
+		h1 {
+			margin: 50px 0;
+			color: #2a4c61;
+			font-size: 42px;
+			text-align: center;
+		}
+		
+		/* Definições do container de formulário */
+		.container-formulario {
+			width: 1300px;
+		}
+		
+		/* Definições dos containeres de registros da empresa */
+		.dados-empresa,
+		.endereco-empresa,
+		.contato-empresa,
+		.cliente-empresa {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			margin-bottom: 30px;
+			border-radius: 5px;
+			border: 1px solid #78744c;
+		}
+
+		/* Definição para deixar o container de endereço em duas linhas */
+		.endereco-empresa {
+			flex-direction: column;
+		}
+		
+		/* Definições das labels dos campos de texto do formulário */
+		.label-formulario {
+			display: block;
+			width: 180px;
+			margin: 20px 15px 20px 0;
+			color: #303030;
+			text-align: right;
+			font-size: 18px;
+		}
+
+		/* Definições do asterisco de campo obrigatório */
+		.campo-obrigatorio {
+			color: #78744c;
+		}
+
+		/* Definições dos campos de texto do formulário */
+		.input-formulario {
+			width: 198px;
+			margin: 20px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+		
+		/* Definições dos campos de texto do formulário */
+		.input-formulario-readonly {
+			width: 198px;
+			margin: 20px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: #bdbcb7;
+			color: #303030;
+			font-size: 18px;
+			outline: none;
+			cursor: default;
+		}
+		
+		/* Definições dos campos de texto do formulário que estão desabilitados */
+		.input-formulario[disabled] {
+			border: 1px solid #9e9d99;
+			background-color: #bdbcb7;
+		}
+
+		/* Definições das caixas de seleção do formulário */
+		.combobox-formulario {
+			width: 220px;
+			margin: 20px 0;
+			padding: 4px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+
+		/* Definição do container de botões */
+		.container-botoes {
+			display: flex;
+			justify-content: right;
+			margin-top: 30px;
+		}
+		
+		/* Definições dos botões de salvar e cancelar */
+		.botao-salvar,
+		.botao-cancelar {
+			width: 150px;
+			margin-bottom: 50px;
+			padding: 10px 0;
+			border-radius: 5px;
+			border: none;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+		}
+		
+		/* Definições do botão de cancelar */
+		.botao-cancelar {
+			margin-left: 20px;
+			background-color: #9e9d99;
+			text-align: center;
+			text-decoration: none;
+		}
+		
+		/* Definições do footer da página */
+		.footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			width: 100%;
+			height: 100px;
+			background-color: #2a4c61;
+			color: white;
+		}
+
+		/* Definições da logo do footer */
+		.footer img {
+			height: 80px;
+			width: auto;
+			margin: 0 15px 0 30px;
+		}
+
+		/* Definições da logo e nome da empresa no footer */
+		.logo-footer {
+			display: flex;
+			align-items: center;
+		}
+
+		/* Definições dos textos de informação do footer */
+		.informacoes-footer p {
+			margin: 0 30px 0 0;
+			text-align: right;
+		}
+		
+		
+		/* ----- Hovers ----- */
+		
+		/* Botões verdes ao passar o mouse */
+		.botao-salvar:hover {
+			cursor: pointer;
+			background-color: #9c9662;
+		}
+		
+		/* Botões cinzas ao passar o mouse */
+		.botao-cancelar:hover {
+			cursor: pointer;
+			background-color: #bdbcb7;
+		}
+		
+		/* Inputs ao passar o mouse */
+		.input-formulario:not([disabled]):hover {
+			cursor: text;
+			border: 1px solid #78744c;
+		}
+		
+		/* Campos de seleção ao passar o mouse */
+		.combobox-formulario:hover {
+			cursor: pointer;
+			border: 1px solid #78744c;
+		}
+		
+		
+		/* ----- Focus ----- */
+
+		/* Inputs e campos de seleção ao serem focados pelo mouse */
+		.input-formulario:focus,
+		.combobox-formulario:focus {
+			outline: none;
+			border: 1px solid #78744c;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>Editar Empresa</h1>
+
+		<form th:action="@{/empresas/cadastro/{id}/update(id=${empresa.codEmpresa})}" th:object="${empresa}" method="post">
+			<input type="hidden" th:field="*{codEmpresa}" />
+
+			<!-- Nome Fantasia, Razão Social e CNPJ -->
+			<div class="container-formulario">
+				<div class="dados-empresa">
+					<label for="nomFantasiaEditarEmpresa" class="label-formulario">Nome Fantasia:</label>
+					<input type="text"
+						   id="nomFantasiaEditarEmpresa"
+						   th:field="*{nomFantasia}"
+						   class="input-formulario"
+						   title="Informe o novo nome fantasia da empresa"
+						   maxlength="100"
+					/>
+			
+					<label for="nomRazaoSocialEditarEmpresa" class="label-formulario">Razão Social: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<input type="text"
+						   id="nomRazaoSocialEditarEmpresa"
+						   th:field="*{nomRazaoSocial}"
+						   class="input-formulario"
+						   title="Informe o novo nome de razão social da empresa"
+						   maxlength="100"
+						   required
+					/>
+				
+					<label for="numCnpjClienteEditarEmpresa" class="label-formulario">CNPJ:</label>
+					<input type="text"
+						   id="numCnpjClienteEditarEmpresa"
+						   th:field="*{numCnpjCliente}"
+						   class="input-formulario-readonly"
+						   readonly
+					/>
+				</div>
+				
+				<!-- Cidade, Logradouro, Complemento, Bairro, Número Residencial e CEP -->
+				<div class="endereco-empresa">
+					<div style="display: flex; align-items: center;">
+						<label for="cidadeEditarEmpresa" class="label-formulario">Cidade: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<select id="cidadeEditarEmpresa" th:field="*{cidade}" class="combobox-formulario" required title="Selecione a nova cidade em que a empresa se localiza">
+							<option th:value="*{cidade.codCidade}" th:text="*{cidade.nomCidade}" selected><!-- Valor atual cadastrado na empresa --></option>
+							<option th:each="cidade : ${cidades}"
+									th:value="${cidade.codCidade}"
+									th:text="${cidade.nomCidade}"
+									th:if="*{cidade.codCidade} != ${cidade.codCidade}">
+							</option>
+						</select>
+					
+						<label for="desLogradouroEditarEmpresa" class="label-formulario">Logradouro: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="text"
+							   id="desLogradouroEditarEmpresa"
+							   th:field="*{desLogradouro}"
+							   class="input-formulario"
+							   title="Informe a nova rua em que a empresa se localiza"
+							   maxlength="100"
+							   required />
+					
+						<label for="desComplementoEditarEmpresa" class="label-formulario">Complemento:</label>
+						<input type="text"
+							   id="desComplementoEditarEmpresa"
+							   th:field="*{desComplemento}"
+							   class="input-formulario"
+							   title="Informe o novo complemento do endereço, se houver"
+							   maxlength="75"
+						/>
+					</div>
+					
+					<div style="display: flex; align-items: center;">
+						<label for="nomBairroEditarEmpresa" class="label-formulario">Bairro:</label>
+						<input type="text"
+							   id="nomBairroEditarEmpresa"
+							   th:field="*{nomBairro}"
+							   class="input-formulario"
+							   title="Informe o novo bairro em que a empresa se localiza, se houver"
+							   maxlength="75"
+						/>
+						
+						<label for="numResidenciaEditarEmpresa" class="label-formulario">Número:</label>
+						<input type="text"
+							   id="numResidenciaEditarEmpresa"
+							   th:field="*{numResidencia}"
+							   class="input-formulario"
+							   title="Informe o novo número da empresa, se houver"
+							   maxlength="20"
+						/>
+						
+						<label for="numCepEditarEmpresa" class="label-formulario">CEP: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+						<input type="text"
+							   id="numCepEditarEmpresa"
+							   th:field="*{numCep}"
+							   class="input-formulario"
+							   title="Informe o novo CEP da cidade em que a empresa se localiza"
+							   placeholder="00000-000"
+							   maxlength="10"
+							   required
+						/>
+					</div>
+				</div>
+				
+				<!-- Telefone, Celular e E-mail -->
+				<div class="contato-empresa">
+					<label for="numTelefoneEditarEmpresa" class="label-formulario">Telefone:</label>
+					<input type="text"
+						   id="numTelefoneEditarEmpresa"
+						   th:field="*{numTelefone}"
+						   class="input-formulario"
+						   title="Informe o novo número de telefone da empresa, se houver"
+						   placeholder="(00) 00000-0000"
+						   maxlength="20"
+					/>
+					
+					<label for="numCelularEditarEmpresa" class="label-formulario">Celular:</label>
+					<input type="text"
+						   id="numCelularEditarEmpresa"
+						   th:field="*{numCelular}"
+						   class="input-formulario"
+						   title="Informe o número de celular da empresa, se houver"
+						   placeholder="(00) 00000-0000"
+						   maxlength="20"
+					/>
+					
+					<label for="desEmailEditarEmpresa" class="label-formulario">Email:</label>
+					<input type="email"
+						   id="desEmailEditarEmpresa"
+						   th:field="*{desEmail}"
+						   class="input-formulario"
+						   title="Informe o novo endereço de e-mail da empresa, se houver"
+						   placeholder="exemplo@email.com"
+						   maxlength="75"
+					/>
+				</div>
+
+				<!-- Cliente e Selo ABVTEX -->
+				<div class="cliente-empresa">
+					<label for="logClienteEditarEmpresa" class="label-formulario">Cliente: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<select id="logClienteEditarEmpresa" th:field="*{logCliente}" class="combobox-formulario" required title="Selecione se a empresa é cliente ou não">
+						<option value="true" th:selected="*{logCliente}">Sim</option>
+						<option value="false" th:selected="*{logCliente} == false">Não</option>
+					</select>
+					
+					<label for="tipSeloAbvtexEditarEmpresa" class="label-formulario">Selo ABVTEX: <span class="campo-obrigatorio" title="Campo obrigatório">*</span></label>
+					<select id="tipSeloAbvtexEditarEmpresa" th:field="*{tipSeloAbvtex}" class="combobox-formulario" title="Selecione o selo ABVTEX da empresa" style="margin-right: 415px;">
+						<option th:value="*{tipSeloAbvtex}" th:text="*{tipSeloAbvtex.displayValue}" selected></option>
+						<option th:each="selo : ${selos}" th:value="${selo}" th:text="${selo.displayValue}" th:unless="*{tipSeloAbvtex} == ${selo}"></option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Alerta de erro -->
+		    <div id="erro-popup" class="popup-erro" th:if="${erro}">
+		        <p th:text="${erro}"></p>
+		    </div>
+
+			<!-- Botões -->
+			<div class="container-botoes">
+				<button type="submit" class="botao-salvar btn btn-success btn-save" title="Salvar os dados informados e finalizar a edição da empresa">Salvar</button>
+				<a th:href="@{/empresas/cadastro/{id}(id=${empresa.codEmpresa})}" class="botao-cancelar btn btn-danger btn-large" title="Cancelar e voltar para a tela de detalhes da empresa">Cancelar</a>
+			</div>
+		</form>
+	</div>
+	
+	<div class="footer">
+		<div class="logo-footer">
+			<img src="https://i.postimg.cc/m2c92w04/Picture1.png" alt="Logo Engenharia Maas">
+			<div>
+				<p>ENGENHARIA</p>
+				<p style="font-size: 40px;">MAAS</p>
+			</div>
+		</div>
+
+		<div class="informacoes-footer">
+			<p>Carlos Alberto Maas</p>
+			<p>Engenheiro Mecânico</p>
+			<p>CREA-SC 029961-1</p>
+		</div>
+	</div>
+
+	<!-- Script do Bootstrap -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- Script do JQuery Ajax -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+	<!-- Script do IMask -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/imask/6.0.1/imask.min.js"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
+	
+	<script>
+		
+		document.addEventListener('DOMContentLoaded', () => {
+					// Máscaras para campos
+					const cnpjInput = document.getElementById('numCnpjClienteEditarEmpresa');
+					IMask(cnpjInput, {mask: '00.000.000/0000-00'});
+
+					const cepInput = document.getElementById('numCepEditarEmpresa');
+					IMask(cepInput, {mask: '00000-000'});
+
+					const telefoneInput = document.getElementById('numTelefoneEditarEmpresa');
+					IMask(telefoneInput, {mask: '(00) 00000-0000'});
+
+					const celularInput = document.getElementById('numCelularEditarEmpresa');
+					IMask(celularInput, {mask: '(00) 00000-0000'});
+				});
+		
+	</script>
+	
+</body>
+
+</html>

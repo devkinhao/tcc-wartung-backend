@@ -4,10 +4,10 @@ import java.util.Arrays;
 
 public enum SeloAbvtexEnum {
 
-	OURO("OURO"), 
-	PRATA("PRATA"), 
-	BRONZE("BRONZE"), 
-	NAO_POSSUI("NÃO POSSUI"); 
+	NAO_POSSUI("Não Possui"), 
+	BRONZE("Bronze"), 
+	PRATA("Prata"), 
+	OURO("Ouro"); 
 
 	private final String displayValue;
 

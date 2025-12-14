@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Lista de Empresas</title>
+	<!-- Link do favicon -->
+	<link rel="icon" href="https://i.postimg.cc/wjLsDBqb/Picture2.png" type="image/png">
+	<!-- Link da font -->
+	<link href="https://fonts.googleapis.com/css2?family=Barlow&display=swap" rel="stylesheet">
+	<!-- CSS do DataTables -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+	<!-- Link do popup -->
+	<link rel="stylesheet" href="/css/popup.css"> 
+
+	<style>
+		/* Definições para todos os componentes da tela */
+		* {
+			margin: 0;
+			padding: 0;
+			font-family: 'Barlow', serif;
+		}
+
+		/* Defições da página */
+		html,
+		body {
+			min-height: 100vh;
+			height: 100%;
+			min-width: 1330px;
+			width: 100%;
+			background: #e5e4de;
+		}
+
+		/* Centraliza o todo o conteúdo da página */
+		.container {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			min-height: calc(100vh - 100px);
+		}
+
+		/* Definições do título principal */
+		h1 {
+			margin: 50px 0;
+			color: #2a4c61;
+			font-size: 42px;
+			text-align: center;
+		}
+
+		/* Definições do botão de adicionar uma nova empresa à lista de empresas */
+		.botao-adicionar-empresa {
+			width: 250px;
+			margin-right: 1050px;
+			border-radius: 5px;
+			padding: 10px 0;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+			text-decoration: none;
+			text-align: center;
+		}
+
+		/* Definições do container de inputs de filtro */
+		.filtros {
+			display: flex;
+			margin: 0 73px 30px 0;
+		}
+
+		/* Definições do campo de texto para filtrar a tabela pela super busca*/
+		.input-filtro-super-busca {
+			width: 250px;
+			margin: 30px 0;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+
+		/* Definições da caixa de seleção para filtrar a tabela por cidade, log-cliente e mês */
+		.combobox-filtro-cidade,
+		.combobox-filtro-log-cliente,
+		.combobox-filtro-mes {
+			width: 185px;
+			margin: 30px 0 30px 20px;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: 1px solid #9e9d99;
+			background-color: white;
+			color: #303030;
+			font-size: 18px;
+		}
+
+		/* Definições da opção de seleção do filtro por cidade e log-cliente */
+		.cidade-option,
+		.log-cliente-option {
+			color: #303030;
+			background-color: white;
+		}
+
+		/* Definições do botão de buscar filtros */
+		.botao-buscar-filtro {
+			width: 150px;
+			margin: 30px 0 30px 20px;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: none;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+		}
+
+		/* Definições do botão de limpar filtros */
+		.botao-limpar-filtro {
+			width: 150px;
+			margin: 30px 0 30px 20px;
+			padding: 5px 10px;
+			border-radius: 5px;
+			border: none;
+			background-color: #9e9d99;
+			color: white;
+			font-size: 18px;
+		}
+
+		/* Esconde a busca da datatable */
+		div.dataTables_filter {
+			display: none;
+		}
+
+		/* Definições da tabela de empresas */
+		.tabela-empresas {
+			flex: 1;
+			min-width: 1300px;
+			width: 1300px;
+			max-width: 1300px;
+			padding-bottom: 50px;
+			color: #303030;
+			font-size: 18px;
+		}
+
+		/* Definições do header da tabela de empresas */
+		.tabela-empresas th {
+			white-space: nowrap;
+			border-top: 1px solid #9e9d99;
+			border-left: 1px solid #9e9d99;
+			background-color: #2a4c61;
+			color: white;
+		}
+
+		/* Definições da última coluna do header da tabela de empresas */
+		.tabela-empresas th:last-child {
+			border-right: 1px solid #9e9d99;
+		}
+
+		/* Definições das linhas ímpares da tabela de empresas */
+		.tabela-empresas tr:nth-child(odd) {
+			background-color: #f2f2f2;
+		}
+
+		/* Definições das linhas pares da tabela de empresas */
+		.tabela-empresas tr:nth-child(even) {
+			background-color: #e8e8e8;
+		}
+
+		/* Definições do body da tabela de empresas */
+		.tabela-empresas td {
+			border-left: 1px solid #9e9d99;
+		}
+
+		/* Definições da última coluna do body da tabela de empresas */
+		.tabela-empresas td:last-child {
+			border-right: 1px solid #9e9d99;
+		}
+
+		/* Definições do botão de visualizar detalhes da empresa */
+		.botao-detalhes {
+			width: 100px;
+			border-radius: 5px;
+			padding: 5px;
+			background-color: #78744c;
+			color: white;
+			font-size: 18px;
+			text-decoration: none;
+			text-align: center;
+		}
+
+		/* Definições do footer da página */
+		.footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			width: 100%;
+			height: 100px;
+			background-color: #2a4c61;
+			color: white;
+		}
+
+		/* Definições da logo do footer */
+		.footer img {
+			height: 80px;
+			width: auto;
+			margin: 0 15px 0 30px;
+		}
+
+		/* Definições da logo e nome da empresa no footer */
+		.logo-footer {
+			display: flex;
+			align-items: center;
+		}
+
+		/* Definições dos textos de informação do footer */
+		.informacoes-footer p {
+			margin: 0 30px 0 0;
+			text-align: right;
+		}
+
+
+		/* ----- Hovers ----- */
+
+		/* Botões verdes ao passar o mouse */
+		.botao-adicionar-empresa:hover,
+		.botao-buscar-filtro:hover,
+		.botao-detalhes:hover {
+			cursor: pointer;
+			background-color: #9c9662;
+		}
+
+		/* Botões cinzas ao passar o mouse */
+		.botao-limpar-filtro:hover {
+			cursor: pointer;
+			background-color: #bdbcb7;
+		}
+
+		/* Inputs ao passar o mouse */
+		.input-filtro-super-busca:hover {
+			cursor: text;
+			border: 1px solid #78744c;
+		}
+
+		/* Campos de seleção ao passar o mouse */
+		.combobox-filtro-cidade:hover,
+		.combobox-filtro-log-cliente:hover,
+		.combobox-filtro-mes:hover {
+			cursor: pointer;
+			border: 1px solid #78744c;
+		}
+
+		/* Botões de paginação da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+			border: 1px solid #2a4c61;
+			background: #e5e4de;
+			color: #303030 !important;
+		}
+
+		/* Botão de paginação ativo da datatable ao passar o mouse */
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+		.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+			border: 1px solid #2a4c61;
+			background: #2a4c61;
+			color: white !important;
+		}
+
+
+		/* ----- Focus ----- */
+
+		/* Inputs e campos de seleção ao serem focados pelo mouse */
+		.input-filtro-super-busca:focus,
+		.combobox-filtro-cidade:focus,
+		.combobox-filtro-log-cliente:focus,
+		.combobox-filtro-mes:focus {
+			outline: none;
+			border: 1px solid #78744c;
+		}			
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>Lista de Empresas</h1>
+		<a href="/empresas/add" class="botao-adicionar-empresa" title="Ir para a tela de adicionar uma nova empresa">Adicionar Nova Empresa</a>
+
+		<div class="filtros">
+			<input type="text"
+				   id="filtroSuperBusca"
+				   class="input-filtro-super-busca"
+				   placeholder="Insira um dado de busca"
+				   title="Informe algum dado da empresa que deseja buscar"
+			>
+
+			<select id="filtroCidade" class="combobox-filtro-cidade" title="Escolha uma cidade de SC para filtrar">
+				<option value="selecionar-cidade-option" selected disabled>Cidade</option>
+				<option class="cidade-option" th:each="cidade : ${cidades}" th:value="${cidade.getNomCidade()}" th:text="${cidade.getNomCidade()}"></option>
+			</select>
+
+			<select id="filtroLogCliente" class="combobox-filtro-log-cliente" title="Informe se a empresa é cliente ou não">
+				<option value="selecionar-log-cliente-option" selected disabled>Cliente</option>
+				<option class="log-cliente-option" value="Sim">Sim</option>
+				<option class="log-cliente-option" value="Não">Não</option>
+			</select>
+			
+			<select id="filtroMes" class="combobox-filtro-mes" title="Informe o mês de vencimento">
+					<option value="" selected disabled>Mês</option>
+				    <option value="01">Janeiro</option>
+				    <option value="02">Fevereiro</option>
+				    <option value="03">Março</option>
+				    <option value="04">Abril</option>
+				    <option value="05">Maio</option>
+				    <option value="06">Junho</option>
+				    <option value="07">Julho</option>
+				    <option value="08">Agosto</option>
+				    <option value="09">Setembro</option>
+				    <option value="10">Outubro</option>
+				    <option value="11">Novembro</option>
+				    <option value="12">Dezembro</option>
+			</select>
+
+			<button id="buscarFiltro" class="botao-buscar-filtro" title="Buscar por dados na tabela de acordo com os filtros selecionados">Buscar</button>
+			<button id="limparFiltro" class="botao-limpar-filtro" title="Limpar os filtros selecionados">Limpar Filtros</button>
+		</div>
+		
+		<!-- Alerta de sucesso -->
+	    <div id="sucesso-popup" class="popup-sucesso" th:if="${sucesso}">
+	        <p th:text="${sucesso}"></p>
+	    </div>
+
+		<div class="tabela-empresas">
+			<table id="tabelaEmpresas" style="display: none;">
+				<thead>
+					<tr>
+						<th style="min-width: 207.844px; max-width: 207.844px;" title="Nome da empresa">Razão Social</th>
+						<th style="min-width: 145.844px; max-width: 145.844px;" title="Cadastro Nacional da Pessoa Jurídica">CNPJ</th>
+						<th style="min-width: 100.516px; max-width: 100.516px;" title="Cidade em que a empresa se localiza">Cidade</th>
+						<th style="min-width: 58.047px; max-width: 58.047px;" title="Informa se a empresa já é cliente ou não">Cliente</th>
+						<th style="min-width: 109.688px; max-width: 109.688px;" title="Selo de aprovação da ABVTEX">Selo ABVTEX</th>
+						<th style="min-width: 136.719px; max-width: 136.719px;" title="Número de inspeções ativas desta empresa">Inspeções Ativas</th>
+						<th style="min-width: 176.844px; max-width: 176.744px;" title="Data de vencimento da próxima inspeção">Próximo Vencimento</th>
+						<th style="min-width: 83.500px; max-width: 83.500px;"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="empresa : ${empresasComDados}">
+						<td style="min-width: 207.844px; max-width: 207.844px;" th:text="${empresa.nomRazaoSocial}"></td>
+						<td style="min-width: 145.844px; max-width: 145.844px;" th:text="${empresa.numCnpjCliente}"></td>
+						<td style="min-width: 100.516px; max-width: 100.516px;" th:text="${empresa.nomCidade}"></td>
+						<td style="min-width: 58.047px; max-width: 58.047px;" th:text="${empresa.logCliente ? 'Sim' : 'Não'}"></td>
+						<td style="min-width: 109.688px; max-width: 109.688px;" th:text="${empresa.tipSeloAbvtex.displayValue}"></td>
+						<td style="min-width: 136.719px; max-width: 136.719px;" th:text="${empresa.totalInspecoesAtivas}"></td>
+						<td style="min-width: 176.844px; max-width: 176.744px;" th:text="${empresa.formatarDatas(empresa.menorDataVencimento)}"></td>
+						<td style="min-width: 83.500px; max-width: 83.500px;">
+							<a th:href="@{/empresas/cadastro/{id}(id=${empresa.getCodEmpresa()})}" class="botao-detalhes" title="Ver detalhes da empresa">Detalhes</a>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="footer">
+		<div class="logo-footer">
+			<img src="https://i.postimg.cc/m2c92w04/Picture1.png" alt="Logo Engenharia Maas">
+			<div>
+				<p>ENGENHARIA</p>
+				<p style="font-size: 40px;">MAAS</p>
+			</div>
+		</div>
+
+		<div class="informacoes-footer">
+			<p>Carlos Alberto Maas</p>
+			<p>Engenheiro Mecânico</p>
+			<p>CREA-SC 029961-1</p>
+		</div>
+	</div>
+
+	<!-- Script do Bootstrap -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- Script do JQuery (necessário para DataTables) -->
+	<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+	<!-- Script do DataTables -->
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<!-- Script do JQuery UI e Locale pt-BR -->
+	<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+	<!-- Script do Flatpickr -->
+	<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.js"></script>
+	<!-- Script do IMask -->
+	<script src="https://unpkg.com/imask"></script>
+	<!-- Script do popup -->
+	<script src="/js/popup.js"></script>
+
+	<script>
+			
+			function aplicarCores() {
+			    const tabelaEmpresas = document.getElementById("tabelaEmpresas");
+			    if (!tabelaEmpresas) return;
+
+			    const tbody = tabelaEmpresas.getElementsByTagName("tbody")[0];
+			    if (!tbody || tbody.rows.length === 0) return;
+
+			    const dataAtual = new Date();
+			    const dataUmMesDepois = new Date(dataAtual);
+			    dataUmMesDepois.setMonth(dataAtual.getMonth() + 1);
+			    const dataDoisMesesDepois = new Date(dataAtual);
+			    dataDoisMesesDepois.setMonth(dataAtual.getMonth() + 2);
+			    const dataTresMesesDepois = new Date(dataAtual);
+			    dataTresMesesDepois.setMonth(dataAtual.getMonth() + 3);
+
+			    Array.from(tbody.rows).forEach((row) => {
+					const cell = row.cells[6];
+					    if (!cell) return; // pula linha com menos colunas
+					const dataTexto = cell.innerText.trim();
+			        const dataVencimento = new Date(formatarData(dataTexto));
+
+			        if (dataVencimento < dataAtual) {
+			            row.style.backgroundColor = '#cf836f';
+			        } else if (dataVencimento <= dataUmMesDepois) {
+			            row.style.backgroundColor = '#d69f6f';
+			        } else if (dataVencimento <= dataDoisMesesDepois) {
+			            row.style.backgroundColor = '#e0b771';
+			        } else if (dataVencimento <= dataTresMesesDepois) {
+			            row.style.backgroundColor = '#e0d579';
+			        } else {
+			            row.style.backgroundColor = '';
+			        }
+			    });
+			}
+
+			$(document).ready(function () {
+
+			    // Inicializa o DataTables
+			    var table = $('#tabelaEmpresas').DataTable({
+			        stateSave: true,
+			        order: [],
+			        language: {
+			            processing: "Processando...",
+			            info: "Mostrando de _START_ até _END_, em um total de _TOTAL_ empresas",
+			            infoEmpty: "Mostrando 0 empresas",
+			            infoFiltered: "(Filtrado de _MAX_)",
+			            zeroRecords: "Nenhuma empresa encontrada",
+			            emptyTable: "Nenhum dado disponível nesta tabela",
+			            paginate: {
+			                previous: "Anterior",
+			                next: "Próximo"
+			            }
+			        },
+			        pageLength: 50,
+			        lengthChange: false,
+			        columnDefs: [
+			            { targets: 2, className: 'dt-center' },
+			            { targets: 3, className: 'dt-center' },
+			            { targets: 4, className: 'dt-center', orderable: false },
+			            { targets: 5, className: 'dt-center' },
+			            { targets: 6, className: 'dt-center' },
+			            { targets: 7, className: 'dt-center', orderable: false }
+			        ]
+			    });
+
+			    $('#tabelaEmpresas').show();
+
+				// Filtro de super busca nas colunas 0, 1 e 4
+				$.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+				    const superBusca = $('#filtroSuperBusca').val().trim().toLowerCase();
+				    if (!superBusca) return true;
+
+				    const col0 = data[0].toLowerCase();
+				    const col1 = data[1].toLowerCase();
+				    const col4 = data[4].toLowerCase();
+
+				    return col0.includes(superBusca) || col1.includes(superBusca) || col4.includes(superBusca);
+				});
+
+				// Aplica os filtros salvos
+				const filtrosSalvos = JSON.parse(localStorage.getItem('filtrosEmpresas'));
+				if (filtrosSalvos) {
+				    $('#filtroSuperBusca').val(filtrosSalvos.superBusca || '');
+				    $('#filtroCidade').val(filtrosSalvos.cidade || 'selecionar-cidade-option');
+				    $('#filtroLogCliente').val(filtrosSalvos.logCliente || 'selecionar-log-cliente-option');
+				    $('#filtroMes').val(filtrosSalvos.mesSelecionado || '');
+
+				    // Limpa filtros de colunas
+				    table.columns().search('');
+
+				    if (filtrosSalvos.cidade && filtrosSalvos.cidade !== 'selecionar-cidade-option')
+				        table.columns(2).search(filtrosSalvos.cidade);
+				    else table.columns(2).search('');
+
+				    if (filtrosSalvos.logCliente && filtrosSalvos.logCliente !== 'selecionar-log-cliente-option')
+				        table.columns(3).search(filtrosSalvos.logCliente);
+				    else table.columns(3).search('');
+
+				    if (filtrosSalvos.mesSelecionado) {
+				        const regexMes = `.*\\/${filtrosSalvos.mesSelecionado}\\/.*`;
+				        table.columns(6).search(regexMes, true, false);
+				    } else {
+				        table.columns(6).search('');
+				    }
+
+				    table.draw();
+				}
+
+				$('#buscarFiltro').on('click', function () {
+				    const superBusca = $('#filtroSuperBusca').val().trim();
+				    const cidade = $('#filtroCidade').val();
+				    const logCliente = $('#filtroLogCliente').val();
+				    const mesSelecionado = $('#filtroMes').val();
+
+				    // Salva no localStorage
+				    const filtros = { superBusca, cidade, logCliente, mesSelecionado };
+				    localStorage.setItem('filtrosEmpresas', JSON.stringify(filtros));
+
+				    // Limpa filtros de colunas
+				    table.columns().search('');
+
+				    // Filtros por coluna
+				    if (cidade && cidade !== 'selecionar-cidade-option') {
+				        table.columns(2).search(cidade);
+				    }
+
+				    if (logCliente && logCliente !== 'selecionar-log-cliente-option') {
+				        table.columns(3).search(logCliente);
+				    }
+
+				    if (mesSelecionado) {
+				        const regexMes = `.*\\/${mesSelecionado}\\/.*`;
+				        table.columns(6).search(regexMes, true, false);
+				    }
+
+				    // Aplica os filtros
+				    table.draw();
+					table.state.save();
+				});
+
+			    // Botão Limpar
+			    $('#limparFiltro').on('click', function () {
+			        $('#filtroSuperBusca').val('');
+			        $('#filtroCidade').val('selecionar-cidade-option');
+			        $('#filtroLogCliente').val('selecionar-log-cliente-option');
+			        $('#filtroMes').val('');
+			        table.search('').columns().search('').draw();
+
+			        localStorage.removeItem('filtrosEmpresas');
+			        localStorage.removeItem('paginaAtual');
+			        localStorage.removeItem('registrosPorPagina');
+			        table.state.clear();
+			        window.location.reload();
+			    });
+
+			    // Aplica as cores sempre que a tabela for redesenhada
+			    $('#tabelaEmpresas').on('draw.dt', function () {
+			        aplicarCores();
+			    });
+
+			    // Aplica as cores ao carregar pela primeira vez
+			    aplicarCores();
+			});
+
+			// Formata uma data no formato "dd/MM/yyyy" para "yyyy-MM-dd"
+			function formatarData(dataStr) {
+			    const partes = dataStr.split('/');
+			    if (partes.length !== 3) return dataStr;
+			    return `${partes[2]}-${partes[1]}-${partes[0]}`;
+			}
+
+			// Salvar a posição do scroll
+			function salvarPosicaoDoScroll() {
+			    const scrollY = window.scrollY;  // Captura a posição vertical do scroll
+			    localStorage.setItem('posicaoScroll', scrollY);  // Salva no localStorage
+			}
+
+			// Restaurar a posição do scroll
+			function restaurarPosicaoDoScroll() {
+			    const posicaoScroll = localStorage.getItem('posicaoScroll');
+			    if (posicaoScroll) {
+			        window.scrollTo(0, parseInt(posicaoScroll));
+			    }
+			}
+			
+			// Salvar a posição do scroll quando o usuário rolar a página
+			window.addEventListener('scroll', salvarPosicaoDoScroll);
+		
+			// Salvar o estado da paginação da tabela
+			function salvarEstadoPaginacao() {
+			    const table = $('#tabelaEmpresas').DataTable();
+			    const paginaAtual = table.page();  // Obtém a página atual
+			    const registrosPorPagina = table.page.len();  // Obtém o número de registros por página
+
+			    // Armazena no localStorage
+			    localStorage.setItem('paginaAtual', paginaAtual);
+			    localStorage.setItem('registrosPorPagina', registrosPorPagina);
+			}
+
+			// Restaurar o estado da paginação
+			function restaurarEstadoPaginacao() {
+			    const table = $('#tabelaEmpresas').DataTable();
+			    
+			    const paginaAtual = localStorage.getItem('paginaAtual');
+			    const registrosPorPagina = localStorage.getItem('registrosPorPagina');
+			    
+			    // Se existirem valores salvos no localStorage, restaura a paginação
+			    if (paginaAtual !== null && registrosPorPagina !== null) {
+			        table.page(parseInt(paginaAtual)).draw(false);  // Restaura a página
+			        table.page.len(parseInt(registrosPorPagina)).draw(false);  // Restaura o número de registros por página
+			    }
+			}
+
+			// Salvar o estado da paginação quando o usuário mudar a página ou alterar o número de registros por página
+			$('#tabelaEmpresas').on('page.dt', salvarEstadoPaginacao);  // Quando a página for alterada
+			$('#tabelaEmpresas').on('length.dt', salvarEstadoPaginacao);  // Quando o número de registros por página for alterado
+
+			// Restaurar o estado da paginação ao carregar a página
+			$(document).ready(function () {
+			    restaurarEstadoPaginacao(); // Restaura página e quantidade
+			    restaurarPosicaoDoScroll(); // Tenta restaurar o scroll imediatamente
+
+			    const table = $('#tabelaEmpresas').DataTable();
+			    
+			    // E ainda garante que se redesenhar a tabela depois, aplica de novo o scroll
+				table.on('draw', function () {
+				    setTimeout(() => {
+				        restaurarPosicaoDoScroll();
+				    }, 50); // Pequeno delay garante que os elementos estejam no lugar
+				});
+			});
+		</script>
+</body>
+
+</html>

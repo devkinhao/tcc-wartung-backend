@@ -1,10 +1,10 @@
-package com.engenhariamaas.inspecao;
+package com.engenhariamaas.inspection;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class InspecaoApplicationTests {
+class InspectionApplicationTests {
 
 	@Test
 	void contextLoads() {

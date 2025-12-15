@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspecao;
+package com.engenhariamaas.inspection;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -9,15 +9,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class InspecaoApplication {
+public class InspectionApplication {
 
 	public static void main(String[] args) {
 		
 		// Cria o diretório de logs, se não existir
-        createLogDirectory();
+        //createLogDirectory();
 		
      // Inicia a aplicação Spring Boot
-		SpringApplication.run(InspecaoApplication.class, args);
+		SpringApplication.run(InspectionApplication.class, args);
 	}
 	
 	 private static void createLogDirectory() {

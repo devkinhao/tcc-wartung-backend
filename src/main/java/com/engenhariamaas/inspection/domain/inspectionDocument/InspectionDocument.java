@@ -20,7 +20,7 @@ public class InspectionDocument {
     @Id
     @Column(name = "COD_DOCUMENTO")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "DES_DOCUMENTO")
     private String description;

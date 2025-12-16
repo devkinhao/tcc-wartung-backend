@@ -1,0 +1,15 @@
+package com.engenhariamaas.inspection.domain.customer.dto;
+
+import com.engenhariamaas.inspection.domain.customer.AbvtexSealType;
+
+import java.time.LocalDate;
+
+public record CustomerListResponseDTO(Long id,
+                                      String cnpj,
+                                      String city,
+                                      boolean isCustomer,
+                                      AbvtexSealType abvtexSeal,
+                                      long activeInspections,
+                                      LocalDate nextExpirationDate
+                                      ) {
+}

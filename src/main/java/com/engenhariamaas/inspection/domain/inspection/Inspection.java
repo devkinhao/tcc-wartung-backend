@@ -21,7 +21,7 @@ public class Inspection {
     @Id
     @Column(name = "COD_INSPECAO")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "DAT_INSPECAO")
     private LocalDate inspectionDate;

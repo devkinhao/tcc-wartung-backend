@@ -19,7 +19,7 @@ public class Customer {
     @Id
     @Column(name = "COD_CLIENTE")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "NOM_FANTASIA")
     private String tradeName;

@@ -14,7 +14,7 @@ public class ServiceType {
     @Id
     @Column(name = "COD_SERVICO")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "DES_SERVICO")
     private String name;

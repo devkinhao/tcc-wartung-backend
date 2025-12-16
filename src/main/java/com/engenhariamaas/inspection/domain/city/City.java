@@ -17,7 +17,7 @@ public class City {
     @Id
     @Column(name = "COD_CIDADE")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "NOM_CIDADE")
     private String name;

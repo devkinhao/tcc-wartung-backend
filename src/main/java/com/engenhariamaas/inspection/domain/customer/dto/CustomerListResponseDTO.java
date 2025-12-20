@@ -5,6 +5,7 @@ import com.engenhariamaas.inspection.domain.customer.AbvtexSealType;
 import java.time.LocalDate;
 
 public record CustomerListResponseDTO(Long id,
+                                      String legalName,
                                       String cnpj,
                                       String city,
                                       boolean isCustomer,

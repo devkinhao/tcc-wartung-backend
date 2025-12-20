@@ -3,14 +3,15 @@ package com.engenhariamaas.inspection.controllers;
 import com.engenhariamaas.inspection.domain.customer.CustomerService;
 import com.engenhariamaas.inspection.domain.customer.dto.CustomerDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.CustomerListResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.CustomerCreateDTO;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/customers")
@@ -25,7 +26,35 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CustomerListResponseDTO>> findAll() {
-        return ResponseEntity.ok(customerService.findAll());
+    public ResponseEntity<Page<CustomerListResponseDTO>> findAll(
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        return ResponseEntity.ok(customerService.findAll(pageable));
     }
+
+    @PostMapping
+    public ResponseEntity<CustomerDetailResponseDTO> create(
+            @Valid @RequestBody CustomerCreateDTO dto
+    ) {
+        CustomerDetailResponseDTO created = customerService.create(dto);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(created);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CustomerDetailResponseDTO> update(
+            @PathVariable Long id,
+            @Valid @RequestBody CustomerCreateDTO dto
+    ) {
+        return ResponseEntity.ok(customerService.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        customerService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }

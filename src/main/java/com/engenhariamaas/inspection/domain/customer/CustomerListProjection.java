@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public interface CustomerListProjection {
 
     Long getId();
+    String getLegalName();
     String getCnpj();
     String getCity();
     Boolean getIsCustomer();

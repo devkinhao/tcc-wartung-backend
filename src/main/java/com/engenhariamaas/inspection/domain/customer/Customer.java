@@ -4,16 +4,23 @@ import com.engenhariamaas.inspection.domain.address.Address;
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.Where;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.sql.Timestamp;
 import java.util.List;
 
 @Entity
 @Table(name = "CLIENTE")
+@Where(clause = "LOG_ATIVO = true")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
+@EntityListeners(AuditingEntityListener.class)
 public class Customer {
 
     @Id
@@ -40,15 +47,20 @@ public class Customer {
     private String email;
 
     @Column(name = "LOG_CLIENTE")
-    private Boolean isCustomer;
+    private Boolean isCustomer = true;
+
+    @Column(name = "LOG_ATIVO")
+    private Boolean isActive = true;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "TIP_SELO_ABVTEX")
     private AbvtexSealType abvtexSeal;
 
+    @CreationTimestamp
     @Column(name = "DAT_INSERCAO")
     private Timestamp createdAt;
 
+    @UpdateTimestamp
     @Column(name = "DAT_ALTERACAO")
     private Timestamp updatedAt;
 

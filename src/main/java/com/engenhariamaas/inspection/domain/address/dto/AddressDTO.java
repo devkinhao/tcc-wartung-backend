@@ -8,6 +8,6 @@ public record AddressDTO(@NotBlank String street,
                          String complement,
                          String neighborhood,
                          String number,
-                         @NotBlank @Pattern(regexp = "^\\d{2}\\.\\d{3}-\\d{3}$") String zipCode,
+                         @NotBlank @Pattern(regexp = "^\\d{5}-\\d{3}$") String zipCode,
                          @NotNull Long cityId) {
 }

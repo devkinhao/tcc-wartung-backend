@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.customer.dto;
+package com.engenhariamaas.inspection.domain.customer.dto.create;
 
 import com.engenhariamaas.inspection.domain.address.dto.AddressDTO;
 import com.engenhariamaas.inspection.domain.customer.AbvtexSealType;

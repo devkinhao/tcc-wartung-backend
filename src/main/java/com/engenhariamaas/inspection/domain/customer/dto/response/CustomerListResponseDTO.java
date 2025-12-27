@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.customer.dto;
+package com.engenhariamaas.inspection.domain.customer.dto.response;
 
 import com.engenhariamaas.inspection.domain.customer.AbvtexSealType;
 

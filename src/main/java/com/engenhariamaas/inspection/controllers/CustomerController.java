@@ -1,9 +1,12 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.customer.CustomerService;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerDetailResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerListResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerCreateDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -43,12 +46,28 @@ public class CustomerController {
                 .body(created);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CustomerDetailResponseDTO> update(
+    @PatchMapping("/{id}/general")
+    public ResponseEntity<CustomerDetailResponseDTO> updateGeneral(
             @PathVariable Long id,
-            @Valid @RequestBody CustomerCreateDTO dto
+            @Valid @RequestBody CustomerUpdateGeneralDTO dto
     ) {
-        return ResponseEntity.ok(customerService.update(id, dto));
+        return ResponseEntity.ok(customerService.updateGeneral(id, dto));
+    }
+
+    @PatchMapping("/{id}/contacts")
+    public ResponseEntity<CustomerDetailResponseDTO> updateContacts(
+            @PathVariable Long id,
+            @Valid @RequestBody CustomerUpdateContactsDTO dto
+    ) {
+        return ResponseEntity.ok(customerService.updateContacts(id, dto));
+    }
+
+    @PatchMapping("/{id}/address")
+    public ResponseEntity<CustomerDetailResponseDTO> updateAddress(
+            @PathVariable Long id,
+            @Valid @RequestBody CustomerUpdateAddressDTO dto
+    ) {
+        return ResponseEntity.ok(customerService.updateAddress(id, dto));
     }
 
     @DeleteMapping("/{id}")

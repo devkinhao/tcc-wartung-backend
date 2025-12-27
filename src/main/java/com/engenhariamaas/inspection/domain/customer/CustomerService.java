@@ -3,9 +3,12 @@ package com.engenhariamaas.inspection.domain.customer;
 import com.engenhariamaas.inspection.domain.address.Address;
 import com.engenhariamaas.inspection.domain.city.City;
 import com.engenhariamaas.inspection.domain.city.CityRepository;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerDetailResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerListResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.CustomerCreateDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralDTO;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -45,34 +48,60 @@ public class CustomerService {
 
     @Transactional
     public CustomerDetailResponseDTO create(CustomerCreateDTO dto) {
-        Customer customer = new Customer();
-        mapDtoToEntity(dto, customer);
+        Customer customer = createEntityFromDto(dto);
+        customerRepository.save(customer);
 
-        Customer saved = customerRepository.save(customer);
-        return new CustomerDetailResponseDTO(saved);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
-    public CustomerDetailResponseDTO update(Long id, CustomerCreateDTO dto) {
+    public CustomerDetailResponseDTO updateGeneral(Long id, CustomerUpdateGeneralDTO dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
-        mapDtoToEntity(dto, customer);
+        applyGeneralUpdate(dto, customer);
 
-        Customer updated = customerRepository.save(customer);
-        return new CustomerDetailResponseDTO(updated);
+        return new CustomerDetailResponseDTO(customer);
+    }
+
+    @Transactional
+    public CustomerDetailResponseDTO updateContacts(Long id, CustomerUpdateContactsDTO dto) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+
+        applyContactsUpdate(dto, customer);
+
+        return new CustomerDetailResponseDTO(customer);
+    }
+
+    @Transactional
+    public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressDTO dto) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+
+        applyAddressUpdate(dto, customer);
+
+        City city = cityRepository.findById(dto.cityId())
+                .orElseThrow(() -> new EntityNotFoundException("Cidade não encontrada"));
+
+        customer.getAddress().setCity(city);
+
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
     public void delete(Long id) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
 
         customer.setIsActive(false);
     }
 
-    // Converter DTO para entidade
-    private void mapDtoToEntity(CustomerCreateDTO dto, Customer customer) {
+    /* DTO to Entity converters */
+
+    private Customer createEntityFromDto(CustomerCreateDTO dto) {
+        Customer customer = new Customer();
+
         customer.setTradeName(dto.tradeName());
         customer.setLegalName(dto.legalName());
         customer.setCnpj(dto.cnpj());
@@ -84,10 +113,7 @@ public class CustomerService {
         City city = cityRepository.findById(dto.address().cityId())
                 .orElseThrow(() -> new EntityNotFoundException("Cidade não encontrada"));
 
-        Address address = customer.getAddress() != null
-                ? customer.getAddress()
-                : new Address();
-
+        Address address = new Address();
         address.setStreet(dto.address().street());
         address.setComplement(dto.address().complement());
         address.setNeighborhood(dto.address().neighborhood());
@@ -96,7 +122,35 @@ public class CustomerService {
         address.setCity(city);
 
         customer.setAddress(address);
+
+        return customer;
     }
 
+    private void applyGeneralUpdate(CustomerUpdateGeneralDTO dto, Customer customer) {
+        customer.setTradeName(dto.tradeName());
+        customer.setLegalName(dto.legalName());
+        customer.setIsCustomer(dto.isCustomer());
+        customer.setAbvtexSeal(dto.abvtexSeal());
+    }
+
+    private void applyContactsUpdate(CustomerUpdateContactsDTO dto, Customer customer) {
+        customer.setPhone(dto.phone());
+        customer.setMobilePhone(dto.mobilePhone());
+        customer.setEmail(dto.email());
+    }
+
+    private void applyAddressUpdate(CustomerUpdateAddressDTO dto, Customer customer) {
+        Address address = customer.getAddress();
+        if (address == null) {
+            address = new Address();
+            customer.setAddress(address);
+        }
+
+        address.setStreet(dto.street());
+        address.setComplement(dto.complement());
+        address.setNeighborhood(dto.neighborhood());
+        address.setNumber(dto.number());
+        address.setZipCode(dto.zipCode());
+    }
 }
 

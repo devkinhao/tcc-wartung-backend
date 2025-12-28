@@ -52,15 +52,6 @@ public class ApiExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleForbidden(HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
-        problem.setTitle("Acesso negado");
-        problem.setDetail("Você não tem permissão para acessar este recurso");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        return problem;
-    }
-
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request) {
         // log.error("Erro inesperado", ex);

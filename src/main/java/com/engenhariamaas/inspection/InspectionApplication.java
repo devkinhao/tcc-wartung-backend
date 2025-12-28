@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -12,26 +14,22 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @SpringBootApplication
 public class InspectionApplication {
 
+	private static final Logger log = LoggerFactory.getLogger(InspectionApplication.class);
+
 	public static void main(String[] args) {
 
-		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-		System.out.println(encoder.encode("123"));
-		
-		// Cria o diretório de logs, se não existir
         //createLogDirectory();
-		
-     // Inicia a aplicação Spring Boot
+
 		SpringApplication.run(InspectionApplication.class, args);
 	}
 	
 	 private static void createLogDirectory() {
-	        Path logPath = Paths.get("C:/CompressorApplication/logs");
+	        Path logPath = Paths.get("C:/InspectionApplication/logs");
 	        try {
 	            Files.createDirectories(logPath);
-	            System.out.println("Diretório de logs criado ou já existe: " + logPath.toAbsolutePath());
+				log.info("Log directory created or already exists: {}", logPath.toAbsolutePath());
 	        } catch (IOException e) {
-	            System.err.println("Erro ao criar o diretório de logs: " + e.getMessage());
-	        }
-	    }	
-
+				log.error("Error creating log directory", e);
+			}
+	    }
 }

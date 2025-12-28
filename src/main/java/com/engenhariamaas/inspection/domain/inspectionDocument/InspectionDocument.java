@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "INSPECAO_DOCUMENTO")
@@ -35,7 +35,7 @@ public class InspectionDocument {
     private byte[] content;
 
     @Column(name = "DAT_UPLOAD_ARQUIVO")
-    private Timestamp uploadDate;
+    private LocalDateTime uploadDate;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "COD_INSPECAO")

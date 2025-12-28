@@ -4,10 +4,18 @@ import com.engenhariamaas.inspection.domain.customer.Customer;
 import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.inspection.domain.serviceType.ServiceType;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -16,6 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
+@EntityListeners(AuditingEntityListener.class)
 public class Inspection {
 
     @Id
@@ -38,11 +47,13 @@ public class Inspection {
     @Column(name = "LOG_RENOVADA")
     private Boolean isRenewed;
 
+    @CreationTimestamp
     @Column(name = "DAT_INSERCAO")
-    private Timestamp createdAt;
+    private LocalDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "DAT_ALTERACAO")
-    private Timestamp updatedAt;
+    private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "COD_CLIENTE")
@@ -51,6 +62,14 @@ public class Inspection {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "COD_SERVICO")
     private ServiceType serviceType;
+
+    @CreatedBy
+    @Column(name = "COD_USUARIO_INSERIU", updatable = false)
+    private Long createdBy;
+
+    @LastModifiedBy
+    @Column(name = "COD_USUARIO_ALTEROU")
+    private Long updatedBy;
 
     @OneToMany(mappedBy = "inspection", cascade = CascadeType.PERSIST)
     private List<InspectionDocument> documents;

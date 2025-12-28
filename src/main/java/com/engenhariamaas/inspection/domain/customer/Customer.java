@@ -7,9 +7,11 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.Where;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -58,11 +60,19 @@ public class Customer {
 
     @CreationTimestamp
     @Column(name = "DAT_INSERCAO")
-    private Timestamp createdAt;
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
     @Column(name = "DAT_ALTERACAO")
-    private Timestamp updatedAt;
+    private LocalDateTime updatedAt;
+
+    @CreatedBy
+    @Column(name = "COD_USUARIO_INSERIU", updatable = false)
+    private Long createdBy;
+
+    @LastModifiedBy
+    @Column(name = "COD_USUARIO_ALTEROU")
+    private Long updatedBy;
 
     @Embedded
     private Address address;

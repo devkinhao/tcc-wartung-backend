@@ -9,6 +9,8 @@ import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListRe
 import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralDTO;
+import com.engenhariamaas.inspection.domain.user.User;
+import com.engenhariamaas.inspection.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -25,11 +27,18 @@ public class CustomerService {
     @Autowired
     private CityRepository cityRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
     public CustomerDetailResponseDTO findById(Long id) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
-        return new CustomerDetailResponseDTO(customer);
+        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
+
+        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
     }
 
     public Page<CustomerListResponseDTO> findAll(Pageable pageable) {
@@ -51,48 +60,64 @@ public class CustomerService {
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
-        return new CustomerDetailResponseDTO(customer);
+        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
+
+        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
     }
 
     @Transactional
     public CustomerDetailResponseDTO updateGeneral(Long id, CustomerUpdateGeneralDTO dto) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         applyGeneralUpdate(dto, customer);
 
-        return new CustomerDetailResponseDTO(customer);
+        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
+
+        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
     }
 
     @Transactional
     public CustomerDetailResponseDTO updateContacts(Long id, CustomerUpdateContactsDTO dto) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         applyContactsUpdate(dto, customer);
 
-        return new CustomerDetailResponseDTO(customer);
+        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
+
+        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
     }
 
     @Transactional
     public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressDTO dto) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         applyAddressUpdate(dto, customer);
 
         City city = cityRepository.findById(dto.cityId())
-                .orElseThrow(() -> new EntityNotFoundException("Cidade não encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("City not found"));
 
         customer.getAddress().setCity(city);
 
-        return new CustomerDetailResponseDTO(customer);
+        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
+
+        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
     }
 
     @Transactional
     public void delete(Long id) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         customer.setIsActive(false);
     }
@@ -111,7 +136,7 @@ public class CustomerService {
         customer.setAbvtexSeal(dto.abvtexSeal());
 
         City city = cityRepository.findById(dto.address().cityId())
-                .orElseThrow(() -> new EntityNotFoundException("Cidade não encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("City not found"));
 
         Address address = new Address();
         address.setStreet(dto.address().street());

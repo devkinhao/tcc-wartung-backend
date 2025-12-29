@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.customer.dto.response;
 
-import com.engenhariamaas.inspection.domain.customer.AbvtexSealType;
+import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 
 import java.time.LocalDate;
 

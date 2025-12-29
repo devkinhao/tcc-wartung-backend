@@ -1,7 +1,7 @@
 package com.engenhariamaas.inspection.controllers.auth;
 
-import com.engenhariamaas.inspection.controllers.auth.dto.LoginRequest;
-import com.engenhariamaas.inspection.controllers.auth.dto.LoginResponse;
+import com.engenhariamaas.inspection.controllers.auth.dto.LoginRequestDTO;
+import com.engenhariamaas.inspection.controllers.auth.dto.LoginResponseDTO;
 import com.engenhariamaas.inspection.infra.security.JwtTokenUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +30,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request) {
 
         try {
             Authentication authentication =
@@ -45,7 +45,7 @@ public class AuthenticationController {
                     (UserDetails) authentication.getPrincipal()
             );
 
-            return ResponseEntity.ok(new LoginResponse(token));
+            return ResponseEntity.ok(new LoginResponseDTO(token));
 
         } catch (BadCredentialsException ex) {
             // usuário ou senha inválidos

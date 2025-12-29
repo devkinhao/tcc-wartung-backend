@@ -1,0 +1,14 @@
+package com.engenhariamaas.inspection.domain.customer.dto.update;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
+public record CustomerUpdateAddressRequestDTO(@NotBlank String street,
+                                              String complement,
+                                              String neighborhood,
+                                              String number,
+                                              @NotBlank @Pattern(regexp = "^\\d{5}-\\d{3}$") String zipCode,
+                                              @NotNull Long cityId) {
+}
+

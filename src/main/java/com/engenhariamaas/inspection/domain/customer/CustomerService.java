@@ -3,12 +3,13 @@ package com.engenhariamaas.inspection.domain.customer;
 import com.engenhariamaas.inspection.domain.address.Address;
 import com.engenhariamaas.inspection.domain.city.City;
 import com.engenhariamaas.inspection.domain.city.CityRepository;
-import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -56,7 +57,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDetailResponseDTO create(CustomerCreateDTO dto) {
+    public CustomerDetailResponseDTO create(CustomerCreateRequestDTO dto) {
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
@@ -68,7 +69,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDetailResponseDTO updateGeneral(Long id, CustomerUpdateGeneralDTO dto) {
+    public CustomerDetailResponseDTO updateGeneral(Long id, CustomerUpdateGeneralRequestDTO dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
@@ -82,7 +83,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDetailResponseDTO updateContacts(Long id, CustomerUpdateContactsDTO dto) {
+    public CustomerDetailResponseDTO updateContacts(Long id, CustomerUpdateContactsRequestDTO dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
@@ -96,7 +97,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressDTO dto) {
+    public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressRequestDTO dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
@@ -124,7 +125,7 @@ public class CustomerService {
 
     /* DTO to Entity converters */
 
-    private Customer createEntityFromDto(CustomerCreateDTO dto) {
+    private Customer createEntityFromDto(CustomerCreateRequestDTO dto) {
         Customer customer = new Customer();
 
         customer.setTradeName(dto.tradeName());
@@ -151,20 +152,20 @@ public class CustomerService {
         return customer;
     }
 
-    private void applyGeneralUpdate(CustomerUpdateGeneralDTO dto, Customer customer) {
+    private void applyGeneralUpdate(CustomerUpdateGeneralRequestDTO dto, Customer customer) {
         customer.setTradeName(dto.tradeName());
         customer.setLegalName(dto.legalName());
         customer.setIsCustomer(dto.isCustomer());
         customer.setAbvtexSeal(dto.abvtexSeal());
     }
 
-    private void applyContactsUpdate(CustomerUpdateContactsDTO dto, Customer customer) {
+    private void applyContactsUpdate(CustomerUpdateContactsRequestDTO dto, Customer customer) {
         customer.setPhone(dto.phone());
         customer.setMobilePhone(dto.mobilePhone());
         customer.setEmail(dto.email());
     }
 
-    private void applyAddressUpdate(CustomerUpdateAddressDTO dto, Customer customer) {
+    private void applyAddressUpdate(CustomerUpdateAddressRequestDTO dto, Customer customer) {
         Address address = customer.getAddress();
         if (address == null) {
             address = new Address();

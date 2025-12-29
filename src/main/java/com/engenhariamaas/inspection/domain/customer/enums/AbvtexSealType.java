@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.customer;
+package com.engenhariamaas.inspection.domain.customer.enums;
 
 
 public enum AbvtexSealType {

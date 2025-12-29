@@ -1,6 +1,7 @@
 package com.engenhariamaas.inspection.domain.customer;
 
 import com.engenhariamaas.inspection.domain.address.Address;
+import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import jakarta.persistence.*;
 import lombok.*;

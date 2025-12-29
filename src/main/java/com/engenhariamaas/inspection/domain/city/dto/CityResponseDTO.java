@@ -6,8 +6,7 @@ public record CityResponseDTO(Long id,
                               String nome) {
 
     public CityResponseDTO(City city) {
-        this(city.getId(),
-                city.getName());
+        this(city.getId(), city.getName());
     }
 }
 

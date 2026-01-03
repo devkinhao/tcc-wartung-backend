@@ -1,17 +1,17 @@
 package com.engenhariamaas.inspection.domain.user;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import org.hibernate.annotations.Where;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "USUARIO")
+@Where(clause = "LOG_ATIVO = true")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
@@ -38,7 +38,7 @@ public class User {
     private String email;
 
     @Column(name = "LOG_ATIVO")
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     @Column(name = "NUM_REGISTRO_CREA")
     private String creaNumber;

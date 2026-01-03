@@ -1,0 +1,80 @@
+package com.engenhariamaas.inspection.domain.user;
+
+import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
+import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
+import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PermissionRepository permissionRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserResponseDTO findById(Long id) {
+        return userRepository.findById(id)
+                .map(UserResponseDTO::new)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    }
+
+    public List<UserResponseDTO> findAll() {
+        return userRepository.findAll()
+                .stream()
+                .map(UserResponseDTO::new)
+                .toList();
+    }
+
+    @Transactional
+    public UserResponseDTO create(UserCreateRequestDTO dto) {
+
+        if (userRepository.findByUsername(dto.username()).isPresent()) {
+            throw new BusinessException("Username already exists");
+        }
+
+        Permission userPermission = permissionRepository.findByName("ROLE_USER")
+                .orElseThrow(() -> new IllegalStateException("Permission ROLE_USER not found"));
+
+        User user = new User();
+        user.setUsername(dto.username());
+        user.setPassword(passwordEncoder.encode(dto.password()));
+        user.setFullName(dto.fullName());
+        user.setCpf(dto.cpf());
+        user.setEmail(dto.email());
+        user.setCreaNumber(dto.creaNumber());
+
+        user.getPermissions().add(userPermission);
+
+        return new UserResponseDTO(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponseDTO update(Long id, UserUpdateRequestDTO dto) {
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(dto.password()));
+        user.setFullName(dto.fullName());
+        user.setCpf(dto.cpf());
+        user.setEmail(dto.email());
+        user.setCreaNumber(dto.creaNumber());
+
+        return new UserResponseDTO(user);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        user.setIsActive(false);
+    }
+}
+

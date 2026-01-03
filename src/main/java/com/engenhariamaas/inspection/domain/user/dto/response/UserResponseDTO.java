@@ -1,0 +1,35 @@
+package com.engenhariamaas.inspection.domain.user.dto.response;
+
+import com.engenhariamaas.inspection.domain.user.Permission;
+import com.engenhariamaas.inspection.domain.user.User;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public record UserResponseDTO(
+        Long id,
+        String username,
+        String fullName,
+        String cpf,
+        String email,
+        String creaNumber,
+        Set<String> permissions,
+        Boolean isActive
+) {
+    public UserResponseDTO(User user) {
+        this(
+                user.getId(),
+                user.getUsername(),
+                user.getFullName(),
+                user.getCpf(),
+                user.getEmail(),
+                user.getCreaNumber(),
+                user.getPermissions()
+                        .stream()
+                        .map(Permission::getName)
+                        .collect(Collectors.toSet()),
+                user.getIsActive()
+        );
+    }
+}
+

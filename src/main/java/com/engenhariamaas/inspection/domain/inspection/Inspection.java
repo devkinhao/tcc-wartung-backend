@@ -4,23 +4,24 @@ import com.engenhariamaas.inspection.domain.customer.Customer;
 import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.inspection.domain.serviceType.ServiceType;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.Where;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "INSPECAO")
+@Where(clause = "LOG_ATIVO = true")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
@@ -42,10 +43,10 @@ public class Inspection {
     private String notes;
 
     @Column(name = "LOG_ATIVO")
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     @Column(name = "LOG_RENOVADA")
-    private Boolean isRenewed;
+    private Boolean isRenewed = false;
 
     @CreationTimestamp
     @Column(name = "DAT_INSERCAO")
@@ -72,6 +73,6 @@ public class Inspection {
     private Long updatedBy;
 
     @OneToMany(mappedBy = "inspection", cascade = CascadeType.PERSIST)
-    private List<InspectionDocument> documents;
+    private List<InspectionDocument> documents = new ArrayList<>();
 
 }

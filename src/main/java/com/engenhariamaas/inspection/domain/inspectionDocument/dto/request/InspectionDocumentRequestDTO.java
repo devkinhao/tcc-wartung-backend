@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.inspectionDocument.dto;
+package com.engenhariamaas.inspection.domain.inspectionDocument.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

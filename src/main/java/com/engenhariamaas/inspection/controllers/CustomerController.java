@@ -1,12 +1,12 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.customer.CustomerService;
-import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerCreateRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -29,44 +29,28 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<CustomerListResponseDTO>> findAll(
-            @PageableDefault(size = 20) Pageable pageable
-    ) {
+    public ResponseEntity<Page<CustomerListResponseDTO>> findAll(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(customerService.findAll(pageable));
     }
 
     @PostMapping
-    public ResponseEntity<CustomerDetailResponseDTO> create(
-            @Valid @RequestBody CustomerCreateRequestDTO dto
-    ) {
+    public ResponseEntity<CustomerDetailResponseDTO> create(@Valid @RequestBody CustomerCreateRequestDTO dto) {
         CustomerDetailResponseDTO created = customerService.create(dto);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PatchMapping("/{id}/general")
-    public ResponseEntity<CustomerDetailResponseDTO> updateGeneral(
-            @PathVariable Long id,
-            @Valid @RequestBody CustomerUpdateGeneralRequestDTO dto
-    ) {
+    public ResponseEntity<CustomerDetailResponseDTO> updateGeneral(@PathVariable Long id, @Valid @RequestBody CustomerUpdateGeneralRequestDTO dto) {
         return ResponseEntity.ok(customerService.updateGeneral(id, dto));
     }
 
     @PatchMapping("/{id}/contacts")
-    public ResponseEntity<CustomerDetailResponseDTO> updateContacts(
-            @PathVariable Long id,
-            @Valid @RequestBody CustomerUpdateContactsRequestDTO dto
-    ) {
+    public ResponseEntity<CustomerDetailResponseDTO> updateContacts(@PathVariable Long id, @Valid @RequestBody CustomerUpdateContactsRequestDTO dto) {
         return ResponseEntity.ok(customerService.updateContacts(id, dto));
     }
 
     @PatchMapping("/{id}/address")
-    public ResponseEntity<CustomerDetailResponseDTO> updateAddress(
-            @PathVariable Long id,
-            @Valid @RequestBody CustomerUpdateAddressRequestDTO dto
-    ) {
+    public ResponseEntity<CustomerDetailResponseDTO> updateAddress(@PathVariable Long id, @Valid @RequestBody CustomerUpdateAddressRequestDTO dto) {
         return ResponseEntity.ok(customerService.updateAddress(id, dto));
     }
 

@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.customer.dto.update;
+package com.engenhariamaas.inspection.domain.customer.dto.request;
 
 import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import jakarta.validation.constraints.NotBlank;

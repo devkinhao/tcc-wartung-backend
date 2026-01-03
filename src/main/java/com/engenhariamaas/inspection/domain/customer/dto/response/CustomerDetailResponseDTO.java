@@ -1,9 +1,10 @@
 package com.engenhariamaas.inspection.domain.customer.dto.response;
 
 import com.engenhariamaas.inspection.domain.address.dto.AddressResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.customer.Customer;
-import com.engenhariamaas.inspection.domain.inspection.dto.InspectionDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.inspection.domain.inspection.Inspection;
+import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionSummaryResponseDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,7 +25,7 @@ public record CustomerDetailResponseDTO(Long id,
                                         Long updatedById,
                                         String updatedByUsername,
                                         LocalDateTime updatedAt,
-                                        List<InspectionDetailResponseDTO> inspections
+                                        List<InspectionSummaryResponseDTO> inspections
                                         ) {
 
     public CustomerDetailResponseDTO(Customer customer, String createdByUsername, String updatedByUsername) {
@@ -44,6 +45,6 @@ public record CustomerDetailResponseDTO(Long id,
                 customer.getUpdatedBy(),
                 updatedByUsername,
                 customer.getUpdatedAt(),
-                customer.getInspections().stream().map(InspectionDetailResponseDTO::new).toList());
+                customer.getInspections().stream().filter(Inspection::getIsActive).map(InspectionSummaryResponseDTO::new).toList());
     }
 }

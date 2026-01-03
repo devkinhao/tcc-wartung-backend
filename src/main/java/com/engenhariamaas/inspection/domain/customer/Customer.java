@@ -13,6 +13,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -79,6 +80,6 @@ public class Customer {
     private Address address;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.PERSIST)
-    private List<Inspection> inspections;
+    private List<Inspection> inspections = new ArrayList<>();
 
 }

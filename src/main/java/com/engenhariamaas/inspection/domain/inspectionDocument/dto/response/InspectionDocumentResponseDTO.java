@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.inspectionDocument.dto;
+package com.engenhariamaas.inspection.domain.inspectionDocument.dto.response;
 
 import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocument;
 

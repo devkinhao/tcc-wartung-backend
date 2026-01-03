@@ -1,10 +1,8 @@
 package com.engenhariamaas.inspection.controllers;
 
-import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocumentService;
-import com.engenhariamaas.inspection.domain.inspectionDocument.dto.InspectionDocumentRequestDTO;
-import com.engenhariamaas.inspection.domain.inspectionDocument.dto.InspectionDocumentResponseDTO;
-import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.inspection.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
+import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -40,8 +38,7 @@ public class InspectionDocumentController {
                                                                 @RequestParam String description,
                                                                 @RequestParam MultipartFile file) throws IOException {
 
-        InspectionDocumentResponseDTO dto = documentService.create(
-                inspectionId, new InspectionDocumentRequestDTO(description, file));
+        InspectionDocumentResponseDTO dto = documentService.create(inspectionId, new InspectionDocumentRequestDTO(description, file));
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 

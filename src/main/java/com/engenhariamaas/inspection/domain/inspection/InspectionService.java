@@ -1,0 +1,128 @@
+package com.engenhariamaas.inspection.domain.inspection;
+
+import com.engenhariamaas.inspection.domain.customer.Customer;
+import com.engenhariamaas.inspection.domain.customer.CustomerRepository;
+import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
+import com.engenhariamaas.inspection.domain.inspection.dto.request.InspectionCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.inspection.dto.request.InspectionUpdateRequestDTO;
+import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionListResponseDTO;
+import com.engenhariamaas.inspection.domain.serviceType.ServiceType;
+import com.engenhariamaas.inspection.domain.serviceType.ServiceTypeRepository;
+import com.engenhariamaas.inspection.domain.user.User;
+import com.engenhariamaas.inspection.domain.user.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class InspectionService {
+
+    @Autowired
+    private InspectionRepository inspectionRepository;
+
+    @Autowired
+    private CustomerRepository customerRepository;
+
+    @Autowired
+    private ServiceTypeRepository serviceTypeRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    public InspectionDetailResponseDTO findById(Long id) {
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+
+        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
+
+        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
+    }
+
+    public Page<InspectionListResponseDTO> findAll(Pageable pageable) {
+        return inspectionRepository
+                .findAllByOrderByExpirationDateAsc(pageable)
+                .map(InspectionListResponseDTO::new);
+    }
+
+    @Transactional
+    public InspectionDetailResponseDTO create(Long customerId, InspectionCreateRequestDTO dto) {
+
+        if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
+            throw new BusinessException(
+                    "Expiration date must be after inspection date"
+            );
+        }
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+
+        ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
+                .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
+
+        Inspection inspection = createEntityFromDto(dto);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(serviceType);
+
+        inspectionRepository.save(inspection);
+
+        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
+
+        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
+    }
+
+    @Transactional
+    public InspectionDetailResponseDTO update(Long id, InspectionUpdateRequestDTO dto) {
+
+        if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
+            throw new BusinessException(
+                    "Expiration date must be after inspection date"
+            );
+        }
+
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+
+        inspection.setInspectionDate(dto.inspectionDate());
+        inspection.setExpirationDate(dto.expirationDate());
+        inspection.setNotes(dto.notes());
+
+        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
+        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
+
+        inspectionRepository.saveAndFlush(inspection);
+        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
+                updatedBy != null ? updatedBy.getUsername() : null);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+
+        inspection.setIsActive(false);
+    }
+
+    /* DTO to Entity converter */
+
+    private Inspection createEntityFromDto(InspectionCreateRequestDTO dto) {
+
+        Inspection inspection = new Inspection();
+        inspection.setInspectionDate(dto.inspectionDate());
+        inspection.setExpirationDate(dto.expirationDate());
+        inspection.setNotes(dto.notes());
+
+        return inspection;
+    }
+
+}
+
+
+

@@ -3,12 +3,12 @@ package com.engenhariamaas.inspection.domain.customer;
 import com.engenhariamaas.inspection.domain.address.Address;
 import com.engenhariamaas.inspection.domain.city.City;
 import com.engenhariamaas.inspection.domain.city.CityRepository;
-import com.engenhariamaas.inspection.domain.customer.dto.create.CustomerCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerCreateRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateAddressRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateContactsRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.update.CustomerUpdateGeneralRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.domain.user.UserRepository;
@@ -78,6 +78,7 @@ public class CustomerService {
         User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
         User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
 
+        customerRepository.saveAndFlush(customer);
         return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
@@ -92,6 +93,7 @@ public class CustomerService {
         User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
         User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
 
+        customerRepository.saveAndFlush(customer);
         return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
@@ -111,6 +113,7 @@ public class CustomerService {
         User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
         User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
 
+        customerRepository.saveAndFlush(customer);
         return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
                 updatedBy != null ? updatedBy.getUsername() : null);
     }

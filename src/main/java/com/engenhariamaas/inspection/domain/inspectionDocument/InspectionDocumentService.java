@@ -2,8 +2,8 @@ package com.engenhariamaas.inspection.domain.inspectionDocument;
 
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import com.engenhariamaas.inspection.domain.inspection.InspectionRepository;
-import com.engenhariamaas.inspection.domain.inspectionDocument.dto.InspectionDocumentRequestDTO;
-import com.engenhariamaas.inspection.domain.inspectionDocument.dto.InspectionDocumentResponseDTO;
+import com.engenhariamaas.inspection.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
+import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,17 +42,17 @@ public class InspectionDocumentService {
         return new InspectionDocumentResponseDTO(document);
     }
 
-    public byte[] getContentById(Long id) {
-        InspectionDocument doc = documentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
-        return doc.getContent();
-    }
-
     @Transactional
     public void delete(Long id) {
         InspectionDocument document = documentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Document not found"));
         documentRepository.delete(document);
+    }
+
+    public byte[] getContentById(Long id) {
+        InspectionDocument doc = documentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
+        return doc.getContent();
     }
 
     /* DTO to Entity converter */

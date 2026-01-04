@@ -12,7 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -72,6 +74,23 @@ public class UserService {
 
         return new UserResponseDTO(user);
     }
+
+    @Transactional
+    public void updatePermissions(Long userId, Set<String> permissionNames) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        Set<Permission> permissions =
+                new HashSet<>(permissionRepository.findByNameIn(permissionNames));
+
+        if (permissions.size() != permissionNames.size()) {
+            throw new BusinessException("One or more permissions are invalid");
+        }
+
+        user.setPermissions(permissions);
+    }
+
 
     @Transactional
     public void delete(Long id) {

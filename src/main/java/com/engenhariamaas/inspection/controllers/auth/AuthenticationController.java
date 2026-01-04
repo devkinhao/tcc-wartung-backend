@@ -43,21 +43,13 @@ public class AuthenticationController {
 
             UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-            User user = userDetails.getUser();
-
             String token = jwtTokenUtil.generateToken(userDetails);
 
             Set<String> permissions = userDetails.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toSet());
 
-            return ResponseEntity.ok(
-                    new LoginResponseDTO(
-                            token,
-                            user.getUsername(),
-                            permissions
-                    )
-            );
+            return ResponseEntity.ok(new LoginResponseDTO(token, permissions));
 
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

@@ -2,6 +2,7 @@ package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.user.UserService;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.user.dto.request.UserPermissionUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
 import jakarta.validation.Valid;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@PreAuthorize("hasRole(T(com.engenhariamaas.inspection.infra.security.Roles).ROLE_ADMIN)")
+@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     @Autowired
@@ -40,6 +41,12 @@ public class UserController {
     @PatchMapping("/{id}")
     public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequestDTO dto) {
         return ResponseEntity.ok(userService.update(id, dto));
+    }
+
+    @PutMapping("/{id}/permissions")
+    public ResponseEntity<Void> updatePermissions(@PathVariable Long id, @RequestBody @Valid UserPermissionUpdateRequestDTO request) {
+        userService.updatePermissions(id, request.permissions());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

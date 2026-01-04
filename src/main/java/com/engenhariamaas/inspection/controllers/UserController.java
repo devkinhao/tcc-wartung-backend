@@ -56,6 +56,7 @@ public class UserController {
         return ResponseEntity.ok(userService.update(id, dto));
     }
 
+    @PreAuthorize("hasAuthority('ROLE_CHANGE_OWN_PASSWORD')")
     @PutMapping("/me/password")
     public ResponseEntity<Void> updateMyPassword(Authentication authentication, @RequestBody @Valid UserPasswordUpdateRequestDTO dto) {
         String username = authentication.getName();

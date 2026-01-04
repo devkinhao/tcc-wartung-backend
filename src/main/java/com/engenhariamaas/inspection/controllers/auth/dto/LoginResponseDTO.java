@@ -1,4 +1,6 @@
 package com.engenhariamaas.inspection.controllers.auth.dto;
 
-public record LoginResponseDTO(String token) {
+import java.util.Set;
+
+public record LoginResponseDTO(String token, String username, Set<String> permissions) {
 }

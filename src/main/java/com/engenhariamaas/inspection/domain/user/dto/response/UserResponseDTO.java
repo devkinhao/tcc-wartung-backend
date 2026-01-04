@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.user.dto.response;
 
-import com.engenhariamaas.inspection.domain.user.Permission;
+import com.engenhariamaas.inspection.domain.user.permission.Permission;
 import com.engenhariamaas.inspection.domain.user.User;
 
 import java.util.Set;

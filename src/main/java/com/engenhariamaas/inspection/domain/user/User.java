@@ -1,5 +1,6 @@
 package com.engenhariamaas.inspection.domain.user;
 
+import com.engenhariamaas.inspection.domain.user.permission.Permission;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Where;

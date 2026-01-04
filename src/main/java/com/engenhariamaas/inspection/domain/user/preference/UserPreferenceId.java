@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.user;
+package com.engenhariamaas.inspection.domain.user.preference;
 
 import lombok.EqualsAndHashCode;
 

@@ -4,6 +4,8 @@ import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
+import com.engenhariamaas.inspection.domain.user.permission.Permission;
+import com.engenhariamaas.inspection.domain.user.permission.PermissionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,7 +29,7 @@ public class UserService {
     }
 
     public List<UserResponseDTO> findAll() {
-        return userRepository.findAll()
+        return userRepository.findAllByOrderByUsernameAsc()
                 .stream()
                 .map(UserResponseDTO::new)
                 .toList();

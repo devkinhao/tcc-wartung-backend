@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasRole(T(com.engenhariamaas.inspection.infra.security.Roles).ROLE_ADMIN)")
 public class UserController {
 
     @Autowired

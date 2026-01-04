@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.user;
+package com.engenhariamaas.inspection.domain.user.permission;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

@@ -1,5 +1,6 @@
-package com.engenhariamaas.inspection.domain.user;
+package com.engenhariamaas.inspection.domain.user.preference;
 
+import com.engenhariamaas.inspection.domain.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 

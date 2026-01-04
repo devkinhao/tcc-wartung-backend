@@ -10,7 +10,12 @@ import jakarta.validation.constraints.Pattern;
 
 public record CustomerCreateRequestDTO(String tradeName,
                                        @NotBlank String legalName,
-                                       @NotBlank @Pattern(regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}") String cnpj,
+                                       @NotBlank
+                                       @Pattern(
+                                               regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}",
+                                               message = "CNPJ must be in the format XX.XXX.XXX/XXXX-XX"
+                                       )
+                                       String cnpj,
                                        String phone,
                                        String mobilePhone,
                                        @Email String email,

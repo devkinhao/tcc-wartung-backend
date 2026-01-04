@@ -54,9 +54,7 @@ public class InspectionService {
     public InspectionDetailResponseDTO create(Long customerId, InspectionCreateRequestDTO dto) {
 
         if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException(
-                    "Expiration date must be after inspection date"
-            );
+            throw new BusinessException("Expiration date must be after inspection date");
         }
 
         Customer customer = customerRepository.findById(customerId)
@@ -82,9 +80,7 @@ public class InspectionService {
     public InspectionDetailResponseDTO update(Long id, InspectionUpdateRequestDTO dto) {
 
         if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException(
-                    "Expiration date must be after inspection date"
-            );
+            throw new BusinessException("Expiration date must be after inspection date");
         }
 
         Inspection inspection = inspectionRepository.findById(id)

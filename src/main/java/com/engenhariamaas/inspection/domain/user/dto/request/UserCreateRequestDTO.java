@@ -2,10 +2,20 @@ package com.engenhariamaas.inspection.domain.user.dto.request;
 
 import jakarta.validation.constraints.*;
 
-public record UserCreateRequestDTO(@NotBlank @Size(min = 4, max = 50) String username,
+public record UserCreateRequestDTO(@NotBlank
+                                   @Size(min = 4, max = 50)
+                                   @Pattern(
+                                           regexp = "^[a-z0-9]+$",
+                                           message = "Username must contain only lowercase letters and numbers"
+                                   )
+                                   String username,
                                    @NotBlank String password,
                                    String fullName,
-                                   @Pattern(regexp = "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}")String cpf,
+                                   @Pattern(
+                                           regexp = "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}",
+                                           message = "CPF must be in the format XXX.XXX.XXX-XX"
+                                   )
+                                   String cpf,
                                    @Email String email,
                                    String creaNumber
                                    ) {

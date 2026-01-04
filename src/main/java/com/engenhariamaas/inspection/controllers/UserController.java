@@ -1,9 +1,7 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.user.UserService;
-import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDTO;
-import com.engenhariamaas.inspection.domain.user.dto.request.UserPermissionUpdateRequestDTO;
-import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
+import com.engenhariamaas.inspection.domain.user.dto.request.*;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
 import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceService;
 import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPreferenceOptionsResponseDTO;
@@ -56,6 +54,20 @@ public class UserController {
     @PatchMapping("/{id}")
     public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequestDTO dto) {
         return ResponseEntity.ok(userService.update(id, dto));
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<Void> updateMyPassword(Authentication authentication, @RequestBody @Valid UserPasswordUpdateRequestDTO dto) {
+        String username = authentication.getName();
+        userService.updatePassword(username, dto);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/reset-password")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> resetPassword(@PathVariable Long id, @RequestBody @Valid UserResetPasswordRequestDTO dto) {
+        userService.resetPassword(id, dto.newPassword());
+        return ResponseEntity.noContent().build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

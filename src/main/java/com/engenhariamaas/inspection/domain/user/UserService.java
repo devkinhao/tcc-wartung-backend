@@ -2,6 +2,7 @@ package com.engenhariamaas.inspection.domain.user;
 
 import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDTO;
+import com.engenhariamaas.inspection.domain.user.dto.request.UserPasswordUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
 import com.engenhariamaas.inspection.domain.user.permission.Permission;
@@ -98,13 +99,34 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        user.setPassword(passwordEncoder.encode(dto.password()));
         user.setFullName(dto.fullName());
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
 
         return new UserResponseDTO(user);
+    }
+
+    @Transactional
+    public void updatePassword(String username, UserPasswordUpdateRequestDTO dto) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (!passwordEncoder.matches(dto.currentPassword(), user.getPassword())) {
+            throw new BusinessException("Current password is invalid");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.newPassword()));
+    }
+
+    @Transactional
+    public void resetPassword(Long userId, String newPassword) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(newPassword));
     }
 
     @Transactional

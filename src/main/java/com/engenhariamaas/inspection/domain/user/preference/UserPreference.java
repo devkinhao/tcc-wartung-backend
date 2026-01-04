@@ -7,6 +7,7 @@ import lombok.*;
 @Entity
 @Table(name = "USUARIO_PREFERENCIA")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @IdClass(UserPreferenceId.class)

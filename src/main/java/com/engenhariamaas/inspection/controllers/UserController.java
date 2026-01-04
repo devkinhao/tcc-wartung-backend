@@ -5,6 +5,8 @@ import com.engenhariamaas.inspection.domain.user.dto.request.UserCreateRequestDT
 import com.engenhariamaas.inspection.domain.user.dto.request.UserPermissionUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
+import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceService;
+import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceOptionsResponseDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,43 +18,56 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private UserPreferenceService userPreferenceService;
+
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDTO> findById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<UserResponseDTO>> findAll() {
         return ResponseEntity.ok(userService.findAll());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<UserResponseDTO> create(@Valid @RequestBody UserCreateRequestDTO dto) {
         UserResponseDTO created = userService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequestDTO dto) {
         return ResponseEntity.ok(userService.update(id, dto));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/permissions")
     public ResponseEntity<Void> updatePermissions(@PathVariable Long id, @RequestBody @Valid UserPermissionUpdateRequestDTO request) {
         userService.updatePermissions(id, request.permissions());
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/preferences/options")
+    public UserPreferenceOptionsResponseDTO getPreferenceOptions() {
+        return userPreferenceService.getAvailableOptions();
     }
 }
 

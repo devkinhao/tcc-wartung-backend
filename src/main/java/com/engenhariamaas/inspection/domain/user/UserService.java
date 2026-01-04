@@ -6,6 +6,9 @@ import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDT
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
 import com.engenhariamaas.inspection.domain.user.permission.Permission;
 import com.engenhariamaas.inspection.domain.user.permission.PermissionRepository;
+import com.engenhariamaas.inspection.domain.user.preference.PreferenceNames;
+import com.engenhariamaas.inspection.domain.user.preference.UserPreference;
+import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,13 +17,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
 
+    private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
+            PreferenceNames.LANGUAGE, "pt_BR",
+            PreferenceNames.THEME, "light"
+    );
+
     private final UserRepository userRepository;
+    private final UserPreferenceRepository userPreferenceRepository;
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -57,7 +67,20 @@ public class UserService {
 
         user.getPermissions().add(userPermission);
 
-        return new UserResponseDTO(userRepository.save(user));
+        userRepository.save(user);
+
+        DEFAULT_PREFERENCES.forEach((name, value) -> {
+            userPreferenceRepository.save(
+                    new UserPreference(
+                            user.getId(),
+                            name,
+                            value,
+                            null
+                    )
+            );
+        });
+
+        return new UserResponseDTO(user);
     }
 
     @Transactional
@@ -90,7 +113,6 @@ public class UserService {
 
         user.setPermissions(permissions);
     }
-
 
     @Transactional
     public void delete(Long id) {

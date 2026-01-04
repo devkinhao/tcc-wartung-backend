@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.customer.dto.request;
 
-import com.engenhariamaas.inspection.domain.address.dto.AddressRequestDTO;
+import com.engenhariamaas.inspection.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

@@ -1,8 +1,8 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceService;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceRequestDTO;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceResponseDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.request.UserPreferenceRequestDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPreferenceResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

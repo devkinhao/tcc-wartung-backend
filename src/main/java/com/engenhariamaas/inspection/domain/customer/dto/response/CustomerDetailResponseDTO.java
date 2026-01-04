@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.customer.dto.response;
 
-import com.engenhariamaas.inspection.domain.address.dto.AddressResponseDTO;
+import com.engenhariamaas.inspection.domain.address.dto.response.AddressResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.Customer;
 import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.inspection.Inspection;

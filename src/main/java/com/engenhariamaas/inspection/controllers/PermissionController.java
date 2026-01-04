@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.controllers;
 
-import com.engenhariamaas.inspection.domain.user.permission.dto.PermissionResponseDTO;
+import com.engenhariamaas.inspection.domain.user.permission.dto.response.PermissionResponseDTO;
 import com.engenhariamaas.inspection.domain.user.permission.PermissionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

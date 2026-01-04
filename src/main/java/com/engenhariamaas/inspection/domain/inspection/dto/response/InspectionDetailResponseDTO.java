@@ -2,7 +2,7 @@ package com.engenhariamaas.inspection.domain.inspection.dto.response;
 
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
-import com.engenhariamaas.inspection.domain.serviceType.dto.ServiceTypeResponseDTO;
+import com.engenhariamaas.inspection.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

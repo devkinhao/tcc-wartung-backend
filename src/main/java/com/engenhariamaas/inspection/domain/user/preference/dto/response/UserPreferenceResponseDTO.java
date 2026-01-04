@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.user.preference.dto;
+package com.engenhariamaas.inspection.domain.user.preference.dto.response;
 
 import com.engenhariamaas.inspection.domain.user.preference.UserPreference;
 

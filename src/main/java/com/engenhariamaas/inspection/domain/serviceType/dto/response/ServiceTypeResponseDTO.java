@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.serviceType.dto;
+package com.engenhariamaas.inspection.domain.serviceType.dto.response;
 
 import com.engenhariamaas.inspection.domain.serviceType.ServiceType;
 

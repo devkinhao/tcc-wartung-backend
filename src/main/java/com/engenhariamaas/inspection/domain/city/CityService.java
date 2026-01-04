@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.city;
 
-import com.engenhariamaas.inspection.domain.city.dto.CityResponseDTO;
+import com.engenhariamaas.inspection.domain.city.dto.response.CityResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

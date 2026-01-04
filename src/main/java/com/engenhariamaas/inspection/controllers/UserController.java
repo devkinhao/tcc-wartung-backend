@@ -6,7 +6,7 @@ import com.engenhariamaas.inspection.domain.user.dto.request.UserPermissionUpdat
 import com.engenhariamaas.inspection.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.inspection.domain.user.dto.response.UserResponseDTO;
 import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceService;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceOptionsResponseDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPreferenceOptionsResponseDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

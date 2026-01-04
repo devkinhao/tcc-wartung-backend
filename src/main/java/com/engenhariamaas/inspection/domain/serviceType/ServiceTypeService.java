@@ -1,6 +1,6 @@
 package com.engenhariamaas.inspection.domain.serviceType;
 
-import com.engenhariamaas.inspection.domain.serviceType.dto.ServiceTypeResponseDTO;
+import com.engenhariamaas.inspection.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

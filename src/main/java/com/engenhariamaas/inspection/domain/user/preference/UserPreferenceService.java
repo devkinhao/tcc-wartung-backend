@@ -2,9 +2,9 @@ package com.engenhariamaas.inspection.domain.user.preference;
 
 import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.domain.user.UserRepository;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceOptionsResponseDTO;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceRequestDTO;
-import com.engenhariamaas.inspection.domain.user.preference.dto.UserPreferenceResponseDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPreferenceOptionsResponseDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.request.UserPreferenceRequestDTO;
+import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPreferenceResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,4 +1,4 @@
-package com.engenhariamaas.inspection.domain.city.dto;
+package com.engenhariamaas.inspection.domain.city.dto.response;
 
 import com.engenhariamaas.inspection.domain.city.City;
 

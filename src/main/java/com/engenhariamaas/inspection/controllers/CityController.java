@@ -1,7 +1,7 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.city.CityService;
-import com.engenhariamaas.inspection.domain.city.dto.CityResponseDTO;
+import com.engenhariamaas.inspection.domain.city.dto.response.CityResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

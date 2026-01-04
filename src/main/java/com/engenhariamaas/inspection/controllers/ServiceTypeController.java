@@ -1,7 +1,7 @@
 package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.serviceType.ServiceTypeService;
-import com.engenhariamaas.inspection.domain.serviceType.dto.ServiceTypeResponseDTO;
+import com.engenhariamaas.inspection.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

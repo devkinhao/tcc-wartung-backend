@@ -13,8 +13,7 @@ public record UserResponseDTO(
         String cpf,
         String email,
         String creaNumber,
-        Set<String> permissions,
-        Boolean isActive
+        Set<String> permissions
 ) {
     public UserResponseDTO(User user) {
         this(
@@ -27,8 +26,7 @@ public record UserResponseDTO(
                 user.getPermissions()
                         .stream()
                         .map(Permission::getName)
-                        .collect(Collectors.toSet()),
-                user.getIsActive()
+                        .collect(Collectors.toSet())
         );
     }
 }

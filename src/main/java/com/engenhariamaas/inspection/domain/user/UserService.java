@@ -34,6 +34,15 @@ public class UserService {
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional(readOnly = true)
+    public UserResponseDTO findByUsername(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        return new UserResponseDTO(user);
+    }
+
     public UserResponseDTO findById(Long id) {
         return userRepository.findById(id)
                 .map(UserResponseDTO::new)

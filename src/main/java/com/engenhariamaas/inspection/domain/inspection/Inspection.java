@@ -33,13 +33,13 @@ public class Inspection {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "DAT_INSPECAO")
+    @Column(name = "DAT_INSPECAO", nullable = false)
     private LocalDate inspectionDate;
 
-    @Column(name = "DAT_VENCIMENTO")
+    @Column(name = "DAT_VENCIMENTO", nullable = false)
     private LocalDate expirationDate;
 
-    @Column(name = "DES_OBSERVACOES")
+    @Column(name = "DES_OBSERVACOES", length = 100)
     private String notes;
 
     @Column(name = "LOG_ATIVO")

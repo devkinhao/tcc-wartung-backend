@@ -32,22 +32,25 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "NOM_FANTASIA")
-    private String tradeName;
+    @Column(name = "NOM_FANTASIA", length = 100)
+    private String fantasyName;
 
-    @Column(name = "NOM_RAZAO_SOCIAL")
+    @Column(name = "NOM_RAZAO_SOCIAL", length = 100, nullable = false)
     private String legalName;
 
-    @Column(name = "NUM_CNPJ_CLIENTE")
+    @Column(name = "NUM_CNPJ_CLIENTE", length = 18, nullable = false)
     private String cnpj;
 
-    @Column(name = "NUM_TELEFONE")
+    @Embedded
+    private Address address;
+
+    @Column(name = "NUM_TELEFONE", length = 20)
     private String phone;
 
-    @Column(name = "NUM_CELULAR")
+    @Column(name = "NUM_CELULAR", length = 20)
     private String mobilePhone;
 
-    @Column(name = "DES_EMAIL")
+    @Column(name = "DES_EMAIL", length = 75)
     private String email;
 
     @Column(name = "LOG_CLIENTE")
@@ -61,7 +64,7 @@ public class Customer {
     private AbvtexSealType abvtexSeal;
 
     @CreationTimestamp
-    @Column(name = "DAT_INSERCAO")
+    @Column(name = "DAT_INSERCAO", updatable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
@@ -75,9 +78,6 @@ public class Customer {
     @LastModifiedBy
     @Column(name = "COD_USUARIO_ALTEROU")
     private Long updatedBy;
-
-    @Embedded
-    private Address address;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.PERSIST)
     private List<Inspection> inspections = new ArrayList<>();

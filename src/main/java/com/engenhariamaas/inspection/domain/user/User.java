@@ -23,25 +23,25 @@ public class User {
     @Column(name = "COD_USUARIO")
     private Long id;
 
-    @Column(name = "NOM_USUARIO", nullable = false, unique = true)
+    @Column(name = "NOM_USUARIO", length = 50, nullable = false, unique = true)
     private String username;
 
-    @Column(name = "DES_SENHA", nullable = false)
+    @Column(name = "DES_SENHA", length = 100, nullable = false)
     private String password;
 
-    @Column(name = "NOM_COMPLETO")
+    @Column(name = "NOM_COMPLETO", length = 100)
     private String fullName;
 
-    @Column(name = "NUM_CPF")
+    @Column(name = "NUM_CPF", length = 14)
     private String cpf;
 
-    @Column(name = "DES_EMAIL")
+    @Column(name = "DES_EMAIL", length = 50)
     private String email;
 
     @Column(name = "LOG_ATIVO")
     private Boolean isActive = true;
 
-    @Column(name = "NUM_REGISTRO_CREA")
+    @Column(name = "NUM_REGISTRO_CREA", length = 10)
     private String creaNumber;
 
     @ManyToMany(fetch = FetchType.EAGER)

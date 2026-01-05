@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
-public record CustomerCreateRequestDTO(String tradeName,
+public record CustomerCreateRequestDTO(String fantasyName,
                                        @NotBlank String legalName,
                                        @NotBlank
                                        @Pattern(

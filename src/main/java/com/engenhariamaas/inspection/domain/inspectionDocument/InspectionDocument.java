@@ -20,23 +20,23 @@ public class InspectionDocument {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "DES_DOCUMENTO")
+    @Column(name = "DES_DOCUMENTO", length = 50, nullable = false)
     private String description;
 
-    @Column(name = "NOM_DOCUMENTO")
+    @Column(name = "NOM_DOCUMENTO", length = 100, nullable = false)
     private String name;
 
-    @Column(name = "TAM_DOCUMENTO")
+    @Column(name = "TAM_DOCUMENTO", nullable = false)
     private int size;
 
-    @Column(name = "CON_DOCUMENTO", columnDefinition = "bytea")
+    @Column(name = "CON_DOCUMENTO", columnDefinition = "bytea", nullable = false)
     private byte[] content;
 
-    @Column(name = "DAT_UPLOAD_ARQUIVO")
+    @Column(name = "DAT_UPLOAD_ARQUIVO", nullable = false)
     private LocalDateTime uploadDate;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "COD_INSPECAO")
+    @JoinColumn(name = "COD_INSPECAO", nullable = false)
     private Inspection inspection;
 
 }

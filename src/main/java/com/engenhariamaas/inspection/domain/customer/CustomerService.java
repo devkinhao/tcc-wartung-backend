@@ -131,7 +131,7 @@ public class CustomerService {
     private Customer createEntityFromDto(CustomerCreateRequestDTO dto) {
         Customer customer = new Customer();
 
-        customer.setTradeName(dto.tradeName());
+        customer.setFantasyName(dto.fantasyName());
         customer.setLegalName(dto.legalName());
         customer.setCnpj(dto.cnpj());
         customer.setPhone(dto.phone());
@@ -156,7 +156,7 @@ public class CustomerService {
     }
 
     private void applyGeneralUpdate(CustomerUpdateGeneralRequestDTO dto, Customer customer) {
-        customer.setTradeName(dto.tradeName());
+        customer.setFantasyName(dto.fantasyName());
         customer.setLegalName(dto.legalName());
         customer.setIsCustomer(dto.isCustomer());
         customer.setAbvtexSeal(dto.abvtexSeal());

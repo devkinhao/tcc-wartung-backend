@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record CustomerDetailResponseDTO(Long id,
-                                        String tradeName,
+                                        String fantasyName,
                                         String legalName,
                                         String cnpj,
                                         String phone,
@@ -30,7 +30,7 @@ public record CustomerDetailResponseDTO(Long id,
 
     public CustomerDetailResponseDTO(Customer customer, String createdByUsername, String updatedByUsername) {
         this(customer.getId(),
-                customer.getTradeName(),
+                customer.getFantasyName(),
                 customer.getLegalName(),
                 customer.getCnpj(),
                 customer.getPhone(),

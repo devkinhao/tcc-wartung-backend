@@ -5,7 +5,7 @@ import com.engenhariamaas.inspection.domain.inspection.InspectionRepository;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,13 +14,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class InspectionDocumentService {
 
-    @Autowired
-    private InspectionDocumentRepository documentRepository;
-
-    @Autowired
-    private InspectionRepository inspectionRepository;
+    private final InspectionDocumentRepository documentRepository;
+    private final InspectionRepository inspectionRepository;
 
     public InspectionDocumentResponseDTO findById(Long id) {
         InspectionDocument doc = documentRepository.findById(id)

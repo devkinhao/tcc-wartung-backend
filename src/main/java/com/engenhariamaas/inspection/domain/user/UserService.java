@@ -25,15 +25,15 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class UserService {
 
-    private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
-            PreferenceNames.LANGUAGE, "pt_BR",
-            PreferenceNames.THEME, "light"
-    );
-
     private final UserRepository userRepository;
     private final UserPreferenceRepository userPreferenceRepository;
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
+
+    private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
+            PreferenceNames.LANGUAGE, "pt_BR",
+            PreferenceNames.THEME, "light"
+    );
 
     @Transactional(readOnly = true)
     public UserResponseDTO findByUsername(String username) {

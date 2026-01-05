@@ -4,34 +4,28 @@ import com.engenhariamaas.inspection.domain.customer.Customer;
 import com.engenhariamaas.inspection.domain.customer.CustomerRepository;
 import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
 import com.engenhariamaas.inspection.domain.inspection.dto.request.InspectionCreateRequestDTO;
-import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.inspection.dto.request.InspectionUpdateRequestDTO;
+import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionListResponseDTO;
 import com.engenhariamaas.inspection.domain.serviceType.ServiceType;
 import com.engenhariamaas.inspection.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class InspectionService {
 
-    @Autowired
-    private InspectionRepository inspectionRepository;
-
-    @Autowired
-    private CustomerRepository customerRepository;
-
-    @Autowired
-    private ServiceTypeRepository serviceTypeRepository;
-
-    @Autowired
-    private UserRepository userRepository;
+    private final InspectionRepository inspectionRepository;
+    private final CustomerRepository customerRepository;
+    private final ServiceTypeRepository serviceTypeRepository;
+    private final UserRepository userRepository;
 
     public InspectionDetailResponseDTO findById(Long id) {
         Inspection inspection = inspectionRepository.findById(id)

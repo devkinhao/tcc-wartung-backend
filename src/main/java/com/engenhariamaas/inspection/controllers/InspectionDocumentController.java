@@ -3,7 +3,7 @@ package com.engenhariamaas.inspection.controllers;
 import com.engenhariamaas.inspection.domain.inspectionDocument.InspectionDocumentService;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -16,10 +16,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/inspections/{inspectionId}/documents")
+@RequiredArgsConstructor
 public class InspectionDocumentController {
 
-    @Autowired
-    private InspectionDocumentService documentService;
+    private final InspectionDocumentService documentService;
 
     @GetMapping("/{id}")
     public ResponseEntity<InspectionDocumentResponseDTO> findById(@PathVariable Long id) {

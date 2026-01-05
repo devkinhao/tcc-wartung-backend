@@ -2,7 +2,6 @@ package com.engenhariamaas.inspection.controllers.auth;
 
 import com.engenhariamaas.inspection.controllers.auth.dto.LoginRequestDTO;
 import com.engenhariamaas.inspection.controllers.auth.dto.LoginResponseDTO;
-import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.infra.security.JwtTokenUtil;
 import com.engenhariamaas.inspection.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
@@ -12,14 +11,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/auth")

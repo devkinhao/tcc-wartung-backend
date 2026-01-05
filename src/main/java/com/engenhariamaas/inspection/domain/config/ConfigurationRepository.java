@@ -1,6 +1,5 @@
 package com.engenhariamaas.inspection.domain.config;
 
-import com.engenhariamaas.inspection.domain.user.permission.Permission;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

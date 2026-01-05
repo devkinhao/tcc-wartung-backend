@@ -6,7 +6,7 @@ import com.engenhariamaas.inspection.domain.inspection.dto.request.InspectionUpd
 import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.inspection.domain.inspection.dto.response.InspectionListResponseDTO;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/inspections")
+@RequiredArgsConstructor
 public class InspectionController {
 
-    @Autowired
-    private InspectionService inspectionService;
+    private final InspectionService inspectionService;
 
     @GetMapping("/{id}")
     public ResponseEntity<InspectionDetailResponseDTO> findById(@PathVariable Long id) {

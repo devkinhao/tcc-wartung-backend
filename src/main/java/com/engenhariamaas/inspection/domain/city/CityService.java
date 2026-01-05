@@ -1,16 +1,16 @@
 package com.engenhariamaas.inspection.domain.city;
 
 import com.engenhariamaas.inspection.domain.city.dto.response.CityResponseDTO;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class CityService {
 
-    @Autowired
-    private CityRepository cityRepository;
+    private final CityRepository cityRepository;
 
     public List<CityResponseDTO> findAll() {
         return cityRepository.findAllByOrderByNameAsc()

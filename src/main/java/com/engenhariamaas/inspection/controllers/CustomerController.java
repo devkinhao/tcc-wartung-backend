@@ -2,13 +2,13 @@ package com.engenhariamaas.inspection.controllers;
 
 import com.engenhariamaas.inspection.domain.customer.CustomerService;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerCreateRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/customers")
+@RequiredArgsConstructor
 public class CustomerController {
 
-    @Autowired
-    private CustomerService customerService;
+    private final CustomerService customerService;
 
     @GetMapping("/{id}")
     public ResponseEntity<CustomerDetailResponseDTO> findById(@PathVariable Long id) {

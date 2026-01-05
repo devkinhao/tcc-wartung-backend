@@ -4,32 +4,28 @@ import com.engenhariamaas.inspection.domain.address.Address;
 import com.engenhariamaas.inspection.domain.city.City;
 import com.engenhariamaas.inspection.domain.city.CityRepository;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerCreateRequestDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
-import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
 import com.engenhariamaas.inspection.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerDetailResponseDTO;
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerListResponseDTO;
 import com.engenhariamaas.inspection.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.inspection.domain.user.User;
 import com.engenhariamaas.inspection.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
-
-    @Autowired
-    private CityRepository cityRepository;
-
-    @Autowired
-    private UserRepository userRepository;
+    private final CustomerRepository customerRepository;
+    private final CityRepository cityRepository;
+    private final UserRepository userRepository;
 
     public CustomerDetailResponseDTO findById(Long id) {
         Customer customer = customerRepository.findById(id)

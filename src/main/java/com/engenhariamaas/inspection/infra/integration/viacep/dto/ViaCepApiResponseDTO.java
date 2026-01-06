@@ -1,8 +1,8 @@
-package com.engenhariamaas.inspection.infra.integration.cep;
+package com.engenhariamaas.inspection.infra.integration.viacep.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public record ViaCepResponseDTO(
+public record ViaCepApiResponseDTO(
 
         String cep,
 

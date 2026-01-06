@@ -1,5 +1,6 @@
-package com.engenhariamaas.inspection.infra.integration.cep;
+package com.engenhariamaas.inspection.infra.integration.viacep;
 
+import com.engenhariamaas.inspection.infra.integration.viacep.dto.ViaCepApiResponseDTO;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -12,8 +13,8 @@ public class ViaCepClient {
         this.restClient = builder.baseUrl("https://viacep.com.br/ws").build();
     }
 
-    public ViaCepResponseDTO findByCep(String cep) {
-        return restClient.get().uri("/{cep}/json", cep).retrieve().body(ViaCepResponseDTO.class);
+    public ViaCepApiResponseDTO findByCep(String cep) {
+        return restClient.get().uri("/{cep}/json", cep).retrieve().body(ViaCepApiResponseDTO.class);
     }
 }
 

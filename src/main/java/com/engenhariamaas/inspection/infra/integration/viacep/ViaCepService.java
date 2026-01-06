@@ -1,22 +1,23 @@
-package com.engenhariamaas.inspection.infra.integration.cep;
+package com.engenhariamaas.inspection.infra.integration.viacep;
 
-import com.engenhariamaas.inspection.controllers.integration.cep.dto.CepResponseDTO;
+import com.engenhariamaas.inspection.controllers.integration.viacep.dto.ViaCepResponseDTO;
 import com.engenhariamaas.inspection.domain.city.City;
 import com.engenhariamaas.inspection.domain.city.CityRepository;
+import com.engenhariamaas.inspection.infra.integration.viacep.dto.ViaCepApiResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class ViaCepIntegrationService {
+public class ViaCepService {
 
     private final ViaCepClient viaCepClient;
     private final CityRepository cityRepository;
 
-    public CepResponseDTO findAddressByCep(String cep) {
+    public ViaCepResponseDTO findAddressByCep(String cep) {
 
-        ViaCepResponseDTO viaCep = viaCepClient.findByCep(cep);
+        ViaCepApiResponseDTO viaCep = viaCepClient.findByCep(cep);
 
         if (viaCep == null || viaCep.erro()) {
             throw new EntityNotFoundException("CEP not found");
@@ -31,7 +32,7 @@ public class ViaCepIntegrationService {
                         )
                 );
 
-        return new CepResponseDTO(viaCep.street(), viaCep.complement(), viaCep.neighborhood(), viaCep.cep(), city.getId());
+        return new ViaCepResponseDTO(viaCep.street(), viaCep.complement(), viaCep.neighborhood(), viaCep.cep(), city.getId());
     }
 }
 

@@ -4,6 +4,7 @@ import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import com.engenhariamaas.inspection.domain.inspection.InspectionRepository;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
+import com.engenhariamaas.inspection.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -47,10 +48,17 @@ public class InspectionDocumentService {
         documentRepository.delete(document);
     }
 
+    @Transactional(readOnly = true)
     public byte[] getContentById(Long id) {
-        InspectionDocument doc = documentRepository.findById(id)
+
+        InspectionDocument document = documentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Document not found"));
-        return doc.getContent();
+
+        try {
+            return CompressionUtil.decompress(document.getContent());
+        } catch (IOException e) {
+            throw new IllegalStateException("Error decompressing document", e);
+        }
     }
 
     /* DTO to Entity converter */
@@ -63,7 +71,7 @@ public class InspectionDocumentService {
         document.setInspection(inspection);
         document.setDescription(dto.description());
         document.setName(dto.file().getOriginalFilename());
-        document.setContent(dto.file().getBytes());
+        document.setContent(CompressionUtil.compress(dto.file().getBytes()));
         document.setSize((int) dto.file().getSize());
         document.setUploadDate(LocalDateTime.now());
 

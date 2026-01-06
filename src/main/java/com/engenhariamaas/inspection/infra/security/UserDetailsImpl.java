@@ -14,7 +14,7 @@ import java.util.Collection;
 public class UserDetailsImpl implements UserDetails {
 
     private final User user;
-    
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return user.getPermissions()

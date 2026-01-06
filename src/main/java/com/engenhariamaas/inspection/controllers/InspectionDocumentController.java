@@ -44,12 +44,18 @@ public class InspectionDocumentController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> download(@PathVariable Long id) {
+
         InspectionDocumentResponseDTO docDto = documentService.findById(id);
+        byte[] content = documentService.getContentById(id);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + docDto.name() + "\"")
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + docDto.name() + "\""
+                )
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(documentService.getContentById(id));
+                .contentLength(content.length)
+                .body(content);
     }
 
     @DeleteMapping("/{id}")

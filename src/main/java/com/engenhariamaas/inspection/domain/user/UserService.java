@@ -12,10 +12,14 @@ import com.engenhariamaas.inspection.domain.user.preference.UserPreference;
 import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +46,20 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         return new UserResponseDTO(user);
+    }
+
+    public ResponseEntity<byte[]> getMyAvatar(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (user.getAvatar() == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(user.getAvatarContentType()))
+                .body(user.getAvatar());
     }
 
     public UserResponseDTO findById(Long id) {
@@ -127,6 +145,40 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         user.setPassword(passwordEncoder.encode(newPassword));
+    }
+
+    @Transactional
+    public void updateMyProfile(String username, UserUpdateRequestDTO dto) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setFullName(dto.fullName());
+        user.setCpf(dto.cpf());
+        user.setEmail(dto.email());
+        user.setCreaNumber(dto.creaNumber());
+    }
+
+    @Transactional
+    public void updateMyAvatar(String username, MultipartFile file) {
+
+        if (file.isEmpty()) {
+            throw new BusinessException("Avatar file is required");
+        }
+
+        if (!file.getContentType().startsWith("image/")) {
+            throw new BusinessException("Invalid image type");
+        }
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        try {
+            user.setAvatar(file.getBytes());
+            user.setAvatarContentType(file.getContentType());
+        } catch (IOException e) {
+            throw new BusinessException("Error processing avatar");
+        }
     }
 
     @Transactional

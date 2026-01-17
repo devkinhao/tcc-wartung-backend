@@ -13,7 +13,8 @@ public record UserResponseDTO(
         String cpf,
         String email,
         String creaNumber,
-        Set<String> permissions
+        Set<String> permissions,
+        String avatarUrl
 ) {
     public UserResponseDTO(User user) {
         this(
@@ -26,7 +27,8 @@ public record UserResponseDTO(
                 user.getPermissions()
                         .stream()
                         .map(Permission::getName)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toSet()),
+                user.getAvatar() != null ? "/users/me/avatar" : null
         );
     }
 }

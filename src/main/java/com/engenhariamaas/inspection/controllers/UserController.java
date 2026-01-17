@@ -8,10 +8,12 @@ import com.engenhariamaas.inspection.domain.user.preference.dto.response.UserPre
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -27,6 +29,12 @@ public class UserController {
     public UserResponseDTO me(Authentication authentication) {
         String username = authentication.getName();
         return userService.findByUsername(username);
+    }
+
+    @GetMapping("/me/avatar")
+    public ResponseEntity<byte[]> getMyAvatar(Authentication authentication) {
+        String username = authentication.getName();
+        return userService.getMyAvatar(username);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -59,6 +67,20 @@ public class UserController {
     public ResponseEntity<Void> updateMyPassword(Authentication authentication, @RequestBody @Valid UserPasswordUpdateRequestDTO dto) {
         String username = authentication.getName();
         userService.updatePassword(username, dto);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<Void> updateMe(Authentication authentication, @RequestBody @Valid UserUpdateRequestDTO dto) {
+        String username = authentication.getName();
+        userService.updateMyProfile(username, dto);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> updateMyAvatar(Authentication authentication, @RequestParam("file") MultipartFile file) {
+        String username = authentication.getName();
+        userService.updateMyAvatar(username, file);
         return ResponseEntity.noContent().build();
     }
 

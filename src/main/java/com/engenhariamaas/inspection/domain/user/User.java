@@ -44,6 +44,12 @@ public class User {
     @Column(name = "NUM_REGISTRO_CREA", length = 10)
     private String creaNumber;
 
+    @Column(name = "IMG_AVATAR", columnDefinition = "bytea")
+    private byte[] avatar;
+
+    @Column(name = "TIP_CONTEUDO_AVATAR", length = 100)
+    private String avatarContentType;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO",

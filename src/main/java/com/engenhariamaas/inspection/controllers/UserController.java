@@ -70,7 +70,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/me")
+    @PatchMapping("/me")
     public ResponseEntity<Void> updateMe(Authentication authentication, @RequestBody @Valid UserUpdateRequestDTO dto) {
         String username = authentication.getName();
         userService.updateMyProfile(username, dto);

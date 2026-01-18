@@ -10,7 +10,7 @@ public record UserCreateRequestDTO(@NotBlank
                                    )
                                    String username,
                                    @NotBlank String password,
-                                   String fullName,
+                                   @NotBlank String fullName,
                                    @Pattern(
                                            regexp = "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}",
                                            message = "CPF must be in the format XXX.XXX.XXX-XX"

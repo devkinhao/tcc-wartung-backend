@@ -2,7 +2,7 @@ package com.engenhariamaas.inspection.domain.user.dto.request;
 
 import jakarta.validation.constraints.*;
 
-public record UserUpdateRequestDTO(String fullName,
+public record UserUpdateRequestDTO(@NotBlank String fullName,
                                    @Pattern(
                                            regexp = "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}",
                                            message = "CPF must be in the format XXX.XXX.XXX-XX"

@@ -13,6 +13,7 @@ public record UserResponseDTO(
         String cpf,
         String email,
         String creaNumber,
+        Boolean isActive,
         Set<String> permissions,
         String avatarUrl
 ) {
@@ -24,6 +25,7 @@ public record UserResponseDTO(
                 user.getCpf(),
                 user.getEmail(),
                 user.getCreaNumber(),
+                user.getIsActive(),
                 user.getPermissions()
                         .stream()
                         .map(Permission::getName)

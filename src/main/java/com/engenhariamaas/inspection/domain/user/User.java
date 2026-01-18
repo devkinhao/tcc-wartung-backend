@@ -10,7 +10,6 @@ import java.util.Set;
 
 @Entity
 @Table(name = "USUARIO")
-@Where(clause = "LOG_ATIVO = true")
 @Getter
 @Setter
 @NoArgsConstructor

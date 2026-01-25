@@ -61,7 +61,6 @@ public class UserService {
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(user.getAvatarContentType()))
-                .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS))
                 .body(user.getAvatar());
     }
 

@@ -31,10 +31,9 @@ public class UserController {
         return userService.findByUsername(username);
     }
 
-    @GetMapping("/me/avatar")
-    public ResponseEntity<byte[]> getMyAvatar(Authentication authentication) {
-        String username = authentication.getName();
-        return userService.getMyAvatar(username);
+    @GetMapping("/{id}/avatar")
+    public ResponseEntity<byte[]> getAvatar(@PathVariable Long id) {
+        return userService.getAvatarByUserId(id);
     }
 
     @PreAuthorize("hasRole('ADMIN')")

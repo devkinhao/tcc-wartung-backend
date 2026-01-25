@@ -12,6 +12,7 @@ import com.engenhariamaas.inspection.domain.user.preference.UserPreference;
 import com.engenhariamaas.inspection.domain.user.preference.UserPreferenceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -48,9 +50,9 @@ public class UserService {
         return new UserResponseDTO(user);
     }
 
-    public ResponseEntity<byte[]> getMyAvatar(String username) {
+    public ResponseEntity<byte[]> getAvatarByUserId(Long id) {
 
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         if (user.getAvatar() == null) {
@@ -59,6 +61,7 @@ public class UserService {
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(user.getAvatarContentType()))
+                .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS))
                 .body(user.getAvatar());
     }
 

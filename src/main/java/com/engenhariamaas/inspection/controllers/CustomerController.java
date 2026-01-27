@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,8 +30,18 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<CustomerListResponseDTO>> findAll(@PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(customerService.findAll(pageable));
+    public ResponseEntity<Page<CustomerListResponseDTO>> findAll(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) Boolean isCustomer,
+            @RequestParam(required = false) Integer month,
+            @PageableDefault(
+                    size = 20,
+                    sort = {"nextExpirationDate", "isCustomer"}, // Define a ordem padrão aqui
+                    direction = Sort.Direction.ASC
+            ) Pageable pageable) {
+
+        return ResponseEntity.ok(customerService.findAll(search, city, isCustomer, month, pageable));
     }
 
     @PostMapping

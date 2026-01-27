@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -11,34 +12,47 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Query(
             value = """
-            SELECT
-                c.cod_cliente          AS id,
-                c.nom_razao_social     AS legalName, 
-                c.num_cnpj_cliente     AS cnpj,
-                ci.nom_cidade          AS city,
-                c.log_cliente          AS isCustomer,
-                c.tip_selo_abvtex      AS abvtexSeal,
-                COUNT(i.cod_inspecao)  AS activeInspections,
-                MIN(i.dat_vencimento) AS nextExpirationDate
-            FROM cliente c
-            JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
-            LEFT JOIN inspecao i
-                ON i.cod_cliente = c.cod_cliente
-                AND i.log_ativo = true
-            WHERE c.log_ativo = true
-            GROUP BY
-                c.cod_cliente,
-                c.num_cnpj_cliente,
-                ci.nom_cidade,
-                c.log_cliente,
-                c.tip_selo_abvtex
-            ORDER BY MIN(i.dat_vencimento) ASC, c.log_cliente DESC
+        SELECT
+            c.cod_cliente          AS id,
+            c.nom_razao_social     AS legalName, 
+            c.num_cnpj_cliente     AS cnpj,
+            ci.nom_cidade          AS city,
+            c.log_cliente          AS isCustomer,
+            c.tip_selo_abvtex      AS abvtexSeal,
+            COUNT(i.cod_inspecao)  AS activeInspections,
+            MIN(i.dat_vencimento)  AS nextExpirationDate
+        FROM cliente c
+        JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
+        LEFT JOIN inspecao i
+            ON i.cod_cliente = c.cod_cliente
+            AND i.log_ativo = true
+        WHERE c.log_ativo = true
+          -- Adicionado casting explícito (::text, ::boolean, ::int)
+          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+          AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
+          AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
+          AND (CAST(:month AS int) IS NULL OR date_part('month', i.dat_vencimento) = :month)
+        GROUP BY
+            c.cod_cliente, c.nom_razao_social, c.num_cnpj_cliente, ci.nom_cidade, c.log_cliente, c.tip_selo_abvtex
         """,
             countQuery = """
-            SELECT COUNT(*)
-            FROM cliente c
+        SELECT COUNT(DISTINCT c.cod_cliente)
+        FROM cliente c
+        JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
+        LEFT JOIN inspecao i ON i.cod_cliente = c.cod_cliente AND i.log_ativo = true
+        WHERE c.log_ativo = true
+          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+          AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
+          AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
+          AND (CAST(:month AS int) IS NULL OR EXTRACT(MONTH FROM i.dat_vencimento) = :month)
         """,
             nativeQuery = true
     )
-    Page<CustomerListProjection> findCustomerListNative(Pageable pageable);
+    Page<CustomerListProjection> findCustomerListNative(
+            @Param("search") String search,
+            @Param("city") String city,
+            @Param("isCustomer") Boolean isCustomer,
+            @Param("month") Integer month,
+            Pageable pageable
+    );
 }

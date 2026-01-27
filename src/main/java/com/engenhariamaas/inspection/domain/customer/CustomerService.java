@@ -38,15 +38,19 @@ public class CustomerService {
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
 
-    public Page<CustomerListResponseDTO> findAll(Pageable pageable) {
-        return customerRepository.findCustomerListNative(pageable)
+    public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Integer month, Pageable pageable) {
+        // Tratamento básico para strings vazias virem como nulo para o SQL
+        String searchParam = (search != null && !search.isBlank()) ? search : null;
+        String cityParam = (city != null && !city.isBlank()) ? city : null;
+
+        return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, month, pageable)
                 .map(p -> new CustomerListResponseDTO(
                         p.getId(),
                         p.getLegalName(),
                         p.getCnpj(),
                         p.getCity(),
                         p.getIsCustomer(),
-                        AbvtexSealType.valueOf(p.getAbvtexSeal()),
+                        p.getAbvtexSeal() != null ? AbvtexSealType.valueOf(p.getAbvtexSeal()) : AbvtexSealType.NAO_POSSUI,
                         p.getActiveInspections(),
                         p.getNextExpirationDate()
                 ));

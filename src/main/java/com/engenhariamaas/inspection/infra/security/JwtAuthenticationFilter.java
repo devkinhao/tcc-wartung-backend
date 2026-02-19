@@ -18,13 +18,14 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenUtil jwtTokenUtil;
+    private final CustomUserDetailsService userDetailsService;
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
 
@@ -41,22 +42,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String username = jwtTokenUtil.getUsernameFromToken(token);
-        var permissions = jwtTokenUtil.getPermissionsFromToken(token);
 
-        var authorities = permissions.stream()
-                .map(SimpleGrantedAuthority::new)
-                .toList();
+        var userDetails = userDetailsService.loadUserByUsername(username);
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(
-                        username,
+                        userDetails,
                         null,
-                        authorities
+                        userDetails.getAuthorities()
                 );
 
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
-
+        SecurityContextHolder.getContext().setAuthentication(authentication);
         filterChain.doFilter(request, response);
     }
 }

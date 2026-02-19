@@ -14,17 +14,19 @@ public class AuditorAwareImpl implements AuditorAware<Long> {
 
     @Override
     public Optional<Long> getCurrentAuditor() {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null ||
-                !authentication.isAuthenticated() ||
-                authentication.getPrincipal().equals("anonymousUser")) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             return Optional.empty();
         }
 
-        UserDetailsImpl principal = (UserDetailsImpl) authentication.getPrincipal();
-        return Optional.of(principal.getUser().getId());
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof UserDetailsImpl u) {
+            return Optional.of(u.getUser().getId());
+        }
+
+        return Optional.empty();
     }
 }
 

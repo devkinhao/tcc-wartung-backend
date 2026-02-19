@@ -204,5 +204,11 @@ public class UserService {
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
         user.setIsActive(false);
     }
+
+    @Transactional
+    public void activate(Long id) {
+        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        user.setIsActive(true);
+    }
 }
 

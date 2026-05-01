@@ -1,5 +1,6 @@
 package com.engenhariamaas.inspection.domain.inspection.dto.response;
 
+import com.engenhariamaas.inspection.domain.customer.dto.response.CustomerSummaryResponseDTO;
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import com.engenhariamaas.inspection.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import com.engenhariamaas.inspection.domain.serviceType.dto.response.ServiceTypeResponseDTO;
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record InspectionDetailResponseDTO(Long id,
+                                             CustomerSummaryResponseDTO customer,
                                              LocalDate inspectionDate,
                                              ServiceTypeResponseDTO serviceType,
                                              String notes,
@@ -26,6 +28,7 @@ public record InspectionDetailResponseDTO(Long id,
 
     public InspectionDetailResponseDTO(Inspection inspection, String createdByUsername, String updatedByUsername) {
         this(inspection.getId(),
+                new CustomerSummaryResponseDTO(inspection.getCustomer().getId(), inspection.getCustomer().getLegalName(), inspection.getCustomer().getCnpj()),
                 inspection.getInspectionDate(),
                 new ServiceTypeResponseDTO(inspection.getServiceType()),
                 inspection.getNotes(),

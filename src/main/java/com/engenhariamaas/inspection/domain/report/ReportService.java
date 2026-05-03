@@ -82,7 +82,6 @@ public class ReportService {
                 );
 
         Map<String, Object> params = buildHeaderParams();
-        params.put("REPORT_PERIOD", "Próximos 12 meses");
 
         return fillAndExport("report_expiring_inspections.jrxml", data, params);
     }
@@ -96,7 +95,6 @@ public class ReportService {
                 reportRepository.findOverdueInspectionsReport();
 
         Map<String, Object> params = buildHeaderParams();
-        params.put("REPORT_DATE", LocalDateTime.now().format(DATETIME_FORMATTER));
 
         return fillAndExport("report_overdue_inspections.jrxml", data, params);
     }

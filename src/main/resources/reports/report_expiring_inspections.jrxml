@@ -1,0 +1,138 @@
+<!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
+<jasperReport name="report_expiring_inspections" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+	<style name="Default" default="true" forecolor="#333333" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="Title" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="16.0" bold="true"/>
+	<style name="Subtitle" forecolor="#666666" fontName="DejaVu Sans" fontSize="9.0"/>
+	<style name="PageFooter" forecolor="#999999" fontName="DejaVu Sans" fontSize="7.0"/>
+	<style name="SummaryText" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<style name="ColHeader" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
+	<style name="MonthLabel" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="10.0" bold="true"/>
+	<style name="CustomerLabel" forecolor="#2A4C61" fontName="DejaVu Sans" fontSize="8.0" bold="true"/>
+	<style name="FieldValue" forecolor="#222222" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="FieldGray" forecolor="#666666" fontName="DejaVu Sans" fontSize="8.0" italic="true"/>
+	<style name="GroupFooter" forecolor="#666666" fontName="DejaVu Sans" fontSize="7.0" italic="true"/>
+	<parameter name="COMPANY_NAME" class="java.lang.String"/>
+	<parameter name="COMPANY_CNPJ" class="java.lang.String"/>
+	<parameter name="GENERATED_AT" class="java.lang.String"/>
+	<field name="expirationYear" class="java.lang.Integer"/>
+	<field name="expirationMonth" class="java.lang.Integer"/>
+	<field name="customerName" class="java.lang.String"/>
+	<field name="inspectionDate" class="java.time.LocalDate"/>
+	<field name="serviceName" class="java.lang.String"/>
+	<field name="notes" class="java.lang.String"/>
+	<field name="expirationDate" class="java.time.LocalDate"/>
+	<variable name="COUNT_PER_MONTH" resetType="Group" calculation="Count" resetGroup="MonthGroup" class="java.lang.Integer">
+		<expression><![CDATA[$F{expirationDate}]]></expression>
+	</variable>
+	<variable name="COUNT_PER_CUSTOMER" resetType="Group" calculation="Count" resetGroup="CustomerGroup" class="java.lang.Integer">
+		<expression><![CDATA[$F{expirationDate}]]></expression>
+	</variable>
+	<variable name="TOTAL_COUNT" calculation="Count" class="java.lang.Integer">
+		<expression><![CDATA[$F{expirationDate}]]></expression>
+	</variable>
+	<group name="MonthGroup" startNewPage="true">
+		<expression><![CDATA[$F{expirationYear} * 100 + $F{expirationMonth}]]></expression>
+		<groupHeader>
+			<band height="42" splitType="Prevent">
+				<element kind="rectangle" uuid="aa000001-0000-0000-0000-000000000001" x="0" y="2" width="515" height="22" forecolor="#1A3A4A" backcolor="#1A3A4A">
+					<pen lineWidth="0.0"/>
+				</element>
+				<element kind="textField" uuid="aa000001-0000-0000-0000-000000000002" x="8" y="4" width="400" height="18" style="MonthLabel">
+					<expression><![CDATA[new String[]{"Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"}[$F{expirationMonth} - 1] + " / " + $F{expirationYear}]]></expression>
+				</element>
+				<element kind="rectangle" uuid="aa000001-0000-0000-0000-000000000003" x="0" y="26" width="515" height="14" forecolor="#2A4C61" backcolor="#2A4C61">
+					<pen lineWidth="0.0"/>
+				</element>
+				<element kind="staticText" uuid="aa000001-0000-0000-0000-000000000004" x="4" y="28" width="88" height="10" fontSize="8.0" style="ColHeader">
+					<text><![CDATA[Data da Inspeção]]></text>
+				</element>
+				<element kind="staticText" uuid="aa000001-0000-0000-0000-000000000005" x="96" y="28" width="138" height="10" fontSize="8.0" style="ColHeader">
+					<text><![CDATA[Serviço]]></text>
+				</element>
+				<element kind="staticText" uuid="aa000001-0000-0000-0000-000000000006" x="238" y="28" width="188" height="10" fontSize="8.0" style="ColHeader">
+					<text><![CDATA[Observações]]></text>
+				</element>
+				<element kind="staticText" uuid="aa000001-0000-0000-0000-000000000007" x="430" y="28" width="81" height="10" fontSize="8.0" hTextAlign="Right" style="ColHeader">
+					<text><![CDATA[Vencimento]]></text>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="16" splitType="Prevent">
+				<element kind="line" uuid="aa000002-0000-0000-0000-000000000001" x="0" y="0" width="515" height="1" forecolor="#1A3A4A"/>
+				<element kind="staticText" uuid="aa000002-0000-0000-0000-000000000002" x="4" y="3" width="240" height="10" forecolor="#030303" fontSize="8.0" style="GroupFooter">
+					<text><![CDATA[Total de vencimentos no mês:]]></text>
+				</element>
+				<element kind="textField" uuid="aa000002-0000-0000-0000-000000000003" x="246" y="3" width="60" height="10" fontSize="8.0" style="GroupFooter">
+					<expression><![CDATA[$V{COUNT_PER_MONTH}]]></expression>
+				</element>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="CustomerGroup">
+		<expression><![CDATA[$F{customerName}]]></expression>
+		<groupHeader>
+			<band height="16" splitType="Prevent">
+				<element kind="rectangle" uuid="aa000003-0000-0000-0000-000000000001" x="0" y="2" width="515" height="12" forecolor="#EEF2F5" backcolor="#EEF2F5">
+					<pen lineWidth="0.0"/>
+				</element>
+				<element kind="textField" uuid="aa000003-0000-0000-0000-000000000002" x="6" y="3" width="509" height="10" blankWhenNull="true" style="CustomerLabel">
+					<expression><![CDATA[$F{customerName}]]></expression>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="12" splitType="Prevent">
+				<element kind="textField" uuid="aa000004-0000-0000-0000-000000000001" x="4" y="1" width="509" height="10" hTextAlign="Right" style="GroupFooter">
+					<expression><![CDATA[$V{COUNT_PER_CUSTOMER} + (($V{COUNT_PER_CUSTOMER} == 1) ? " inspeção" : " inspeções")]]></expression>
+				</element>
+			</band>
+		</groupFooter>
+	</group>
+	<title height="60" splitType="Stretch">
+		<element kind="staticText" uuid="aa000005-0000-0000-0000-000000000004" x="56" y="30" width="408" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center">
+			<text><![CDATA[RELAÇÃO DE VENCIMENTOS POR MÊS E CLIENTE (PRÓXIMOS 12 MESES)]]></text>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<detail>
+		<band height="14" splitType="Prevent">
+			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000001" x="4" y="2" width="88" height="10" blankWhenNull="true" style="FieldValue">
+				<expression><![CDATA[$F{inspectionDate} != null ? $F{inspectionDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
+			</element>
+			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000002" x="96" y="2" width="138" height="10" blankWhenNull="true" style="FieldValue">
+				<expression><![CDATA[$F{serviceName} != null ? $F{serviceName} : "—"]]></expression>
+			</element>
+			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000003" x="238" y="2" width="188" height="10" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
+				<expression><![CDATA[$F{notes} != null && !$F{notes}.isEmpty() ? $F{notes} : "—"]]></expression>
+			</element>
+			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000004" x="430" y="2" width="81" height="10" blankWhenNull="true" hTextAlign="Right" style="FieldValue">
+				<expression><![CDATA[$F{expirationDate} != null ? $F{expirationDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
+			</element>
+			<element kind="line" uuid="aa000007-0000-0000-0000-000000000005" x="0" y="13" width="515" height="1" forecolor="#EEEEEE"/>
+		</band>
+	</detail>
+	<pageFooter height="18" splitType="Stretch">
+		<element kind="line" uuid="aa000008-0000-0000-0000-000000000001" x="0" y="0" width="515" height="1" forecolor="#CCCCCC"/>
+		<element kind="textField" uuid="aa000008-0000-0000-0000-000000000002" x="0" y="4" width="260" height="10" style="PageFooter">
+			<expression><![CDATA[$P{COMPANY_NAME} + "  •  " + $P{GENERATED_AT}]]></expression>
+		</element>
+		<element kind="textField" uuid="aa000008-0000-0000-0000-000000000003" x="335" y="4" width="154" height="10" hTextAlign="Right" style="PageFooter">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></expression>
+		</element>
+		<element kind="textField" uuid="aa000008-0000-0000-0000-000000000004" x="491" y="4" width="18" height="10" evaluationTime="Report" style="PageFooter">
+			<expression><![CDATA[$V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="30" splitType="Stretch">
+		<element kind="rectangle" uuid="aa000009-0000-0000-0000-000000000001" x="0" y="8" width="515" height="18" forecolor="#EEF2F5" backcolor="#EEF2F5">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="staticText" uuid="aa000009-0000-0000-0000-000000000002" x="6" y="12" width="200" height="11" style="SummaryText">
+			<text><![CDATA[Total de vencimentos no período:]]></text>
+		</element>
+		<element kind="textField" uuid="aa000009-0000-0000-0000-000000000003" x="208" y="12" width="60" height="11" style="SummaryText">
+			<expression><![CDATA[$V{TOTAL_COUNT}]]></expression>
+		</element>
+	</summary>
+</jasperReport>

@@ -56,7 +56,8 @@ public class UserPreferenceService {
 
         Map<String, List<String>> options = Map.of(
                 PreferenceNames.LANGUAGE, List.of("pt_BR", "en_US", "de_DE"),
-                PreferenceNames.THEME, List.of("light", "dark")
+                PreferenceNames.THEME, List.of("light", "dark"),
+                PreferenceNames.SHOW_NOTIFICATIONS, List.of("true", "false")
         );
 
         return new UserPreferenceOptionsResponseDTO(options);

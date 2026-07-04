@@ -16,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserPreferenceController {
 
-    private final UserPreferenceService userPreferenceService;
+    private final UserPreferenceService  userPreferenceService;
 
     @GetMapping
     public ResponseEntity<List<UserPreferenceResponseDTO>> findMyPreferences(Authentication authentication) {

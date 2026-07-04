@@ -4,8 +4,10 @@ import com.engenhariamaas.inspection.domain.dashboard.dto.*;
 import com.engenhariamaas.inspection.domain.inspection.Inspection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -25,16 +27,16 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
 
     @Query(value = """
             SELECT
-                COUNT(CASE WHEN i.dat_vencimento <  CURRENT_DATE                              THEN 1 END) AS expired,
+                COUNT(CASE WHEN i.dat_vencimento <  CURRENT_DATE                    THEN 1 END) AS expired,
                 COUNT(CASE WHEN i.dat_vencimento >= CURRENT_DATE
-                            AND i.dat_vencimento <= CURRENT_DATE + INTERVAL '30 days'         THEN 1 END) AS nearExpiration,
-                COUNT(CASE WHEN i.dat_vencimento >  CURRENT_DATE + INTERVAL '30 days'         THEN 1 END) AS onTrack
+                            AND i.dat_vencimento <= :alertThreshold                  THEN 1 END) AS nearExpiration,
+                COUNT(CASE WHEN i.dat_vencimento >  :alertThreshold                  THEN 1 END) AS onTrack
             FROM inspecao i
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
               AND c.log_ativo = true
             """, nativeQuery = true)
-    InspectionStatusProjection findInspectionStatus();
+    InspectionStatusProjection findInspectionStatus(@Param("alertThreshold") LocalDate alertThreshold);
 
 
     // ── 2. Vencimentos por mês — próximos 12 meses (apenas clientes ativos) ─

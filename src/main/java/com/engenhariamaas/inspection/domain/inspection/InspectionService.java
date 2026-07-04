@@ -1,5 +1,7 @@
 package com.engenhariamaas.inspection.domain.inspection;
 
+import com.engenhariamaas.inspection.domain.config.ConfigNames;
+import com.engenhariamaas.inspection.domain.config.ConfigurationService;
 import com.engenhariamaas.inspection.domain.customer.Customer;
 import com.engenhariamaas.inspection.domain.customer.CustomerRepository;
 import com.engenhariamaas.inspection.domain.exceptions.BusinessException;
@@ -28,6 +30,7 @@ public class InspectionService {
     private final CustomerRepository customerRepository;
     private final ServiceTypeRepository serviceTypeRepository;
     private final UserRepository userRepository;
+    private final ConfigurationService configurationService;
 
     public InspectionDetailResponseDTO findById(Long id) {
         Inspection inspection = inspectionRepository.findById(id)
@@ -44,10 +47,11 @@ public class InspectionService {
         String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
         String normalizedStatus = (status == null || status.isBlank()) ? null : status;
         LocalDate today = LocalDate.now();
-        LocalDate in30 = today.plusDays(30);
+        int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
+        LocalDate alertThreshold = today.plusDays(alertDays);
 
         return inspectionRepository
-                .search(normalizedSearch, normalizedStatus, today, in30, pageable)
+                .search(normalizedSearch, normalizedStatus, today, alertThreshold, pageable)
                 .map(InspectionListResponseDTO::new);
     }
 

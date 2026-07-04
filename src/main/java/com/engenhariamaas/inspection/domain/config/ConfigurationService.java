@@ -23,6 +23,10 @@ public class ConfigurationService {
                 );
     }
 
+    public int getIntValue(String name) {
+        return Integer.parseInt(getValue(name));
+    }
+
     public List<ConfigurationResponseDTO> findAll() {
         return configurationRepository.findAllByOrderByNameAsc().stream()
                 .map(ConfigurationResponseDTO::new)

@@ -22,12 +22,12 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
            OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
       AND (:status IS NULL
            OR (:status = 'expired' AND i.expirationDate < :today)
-           OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :in30)
-           OR (:status = 'ok' AND i.expirationDate > :in30))
+           OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :alertThreshold)
+           OR (:status = 'ok' AND i.expirationDate > :alertThreshold))
     """)
     Page<Inspection> search(@Param("search") String search,
                             @Param("status") String status,
                             @Param("today") LocalDate today,
-                            @Param("in30") LocalDate in30,
+                            @Param("alertThreshold") LocalDate alertThreshold,
                             Pageable pageable);
 }

@@ -1,10 +1,13 @@
 package com.engenhariamaas.inspection.domain.dashboard;
 
+import com.engenhariamaas.inspection.domain.config.ConfigNames;
+import com.engenhariamaas.inspection.domain.config.ConfigurationService;
 import com.engenhariamaas.inspection.domain.dashboard.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -12,12 +15,16 @@ import java.util.List;
 public class DashboardService {
 
     private final DashboardRepository dashboardRepository;
+    private final ConfigurationService configurationService;
 
     @Transactional(readOnly = true)
     public DashboardResponseDTO getDashboard() {
 
+        int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
+        LocalDate alertThreshold = LocalDate.now().plusDays(alertDays);
+
         InspectionStatusResponseDTO inspectionStatus =
-                new InspectionStatusResponseDTO(dashboardRepository.findInspectionStatus());
+                new InspectionStatusResponseDTO(dashboardRepository.findInspectionStatus(alertThreshold));
 
         List<ExpirationByMonthResponseDTO> expirationsByMonth =
                 dashboardRepository.findExpirationsByMonth()

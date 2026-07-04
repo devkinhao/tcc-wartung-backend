@@ -3,8 +3,11 @@ package com.engenhariamaas.inspection.domain.inspection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Repository
@@ -12,5 +15,19 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     Optional<Inspection> findById(Long id);
 
-    Page<Inspection> findAllByOrderByExpirationDateAsc(Pageable pageable);
+    @Query("""
+    SELECT i FROM Inspection i
+    WHERE (:search IS NULL
+           OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+           OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
+      AND (:status IS NULL
+           OR (:status = 'expired' AND i.expirationDate < :today)
+           OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :in30)
+           OR (:status = 'ok' AND i.expirationDate > :in30))
+    """)
+    Page<Inspection> search(@Param("search") String search,
+                            @Param("status") String status,
+                            @Param("today") LocalDate today,
+                            @Param("in30") LocalDate in30,
+                            Pageable pageable);
 }

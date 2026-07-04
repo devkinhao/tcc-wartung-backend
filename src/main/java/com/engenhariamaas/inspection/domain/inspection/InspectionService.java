@@ -18,6 +18,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+
 @Service
 @RequiredArgsConstructor
 public class InspectionService {
@@ -38,9 +40,14 @@ public class InspectionService {
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
 
-    public Page<InspectionListResponseDTO> findAll(Pageable pageable) {
+    public Page<InspectionListResponseDTO> findAll(String search, String status, Pageable pageable) {
+        String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
+        String normalizedStatus = (status == null || status.isBlank()) ? null : status;
+        LocalDate today = LocalDate.now();
+        LocalDate in30 = today.plusDays(30);
+
         return inspectionRepository
-                .findAllByOrderByExpirationDateAsc(pageable)
+                .search(normalizedSearch, normalizedStatus, today, in30, pageable)
                 .map(InspectionListResponseDTO::new);
     }
 

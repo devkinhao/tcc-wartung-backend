@@ -12,11 +12,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class NotificationScheduler {
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final InspectionRepository inspectionRepository;
     private final UserRepository userRepository;
@@ -64,14 +67,15 @@ public class NotificationScheduler {
         }
 
         String customerName = inspection.getCustomer().getLegalName();
+        String expirationDate = inspection.getExpirationDate().format(DATE_FORMATTER);
 
         String title = type == NotificationType.INSPECTION_EXPIRED
                 ? "Inspeção vencida"
                 : "Inspeção próxima do vencimento";
 
         String message = type == NotificationType.INSPECTION_EXPIRED
-                ? "A inspeção de %s venceu em %s.".formatted(customerName, inspection.getExpirationDate())
-                : "A inspeção de %s vence em %s.".formatted(customerName, inspection.getExpirationDate());
+                ? "A inspeção de %s venceu em %s.".formatted(customerName, expirationDate)
+                : "A inspeção de %s vence em %s.".formatted(customerName, expirationDate);
 
         notificationService.create(user.getId(), type, title, message, inspection.getId());
     }

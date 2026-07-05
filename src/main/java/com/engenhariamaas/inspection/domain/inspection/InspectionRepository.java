@@ -8,12 +8,22 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     Optional<Inspection> findById(Long id);
+
+    @Query("""
+    SELECT i FROM Inspection i
+    JOIN i.customer c
+    WHERE i.isActive = true
+      AND c.isActive = true
+      AND i.expirationDate <= :alertThreshold
+    """)
+    List<Inspection> findActiveForExpirationAlert(@Param("alertThreshold") LocalDate alertThreshold);
 
     @Query("""
     SELECT i FROM Inspection i

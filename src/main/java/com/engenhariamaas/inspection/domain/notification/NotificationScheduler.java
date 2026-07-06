@@ -27,7 +27,7 @@ public class NotificationScheduler {
     private final ConfigurationService configurationService;
     private final NotificationService notificationService;
 
-    @Scheduled(cron = "0 0 6 * * *")
+    @Scheduled(cron = "0 0 * * * *")
     @Transactional
     public void generateExpirationNotifications() {
 

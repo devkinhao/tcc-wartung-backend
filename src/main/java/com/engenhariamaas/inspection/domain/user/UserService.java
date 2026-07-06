@@ -66,13 +66,13 @@ public class UserService {
     }
 
     public UserResponseDTO findById(Long id) {
-        return userRepository.findById(id)
+        return userRepository.findByIdAndIsActiveTrue(id)
                 .map(UserResponseDTO::new)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 
     public List<UserResponseDTO> findAll() {
-        return userRepository.findAllByOrderByUsernameAsc()
+        return userRepository.findAllByIsActiveTrueOrderByUsernameAsc()
                 .stream()
                 .map(UserResponseDTO::new)
                 .toList();
@@ -204,12 +204,6 @@ public class UserService {
     public void delete(Long id) {
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
         user.setIsActive(false);
-    }
-
-    @Transactional
-    public void activate(Long id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
-        user.setIsActive(true);
     }
 }
 

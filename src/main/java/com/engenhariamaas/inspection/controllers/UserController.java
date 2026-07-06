@@ -104,13 +104,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PatchMapping("/{id}/activate")
-    public ResponseEntity<Void> activate(@PathVariable Long id) {
-        userService.activate(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/preferences/options")
     public UserPreferenceOptionsResponseDTO getPreferenceOptions() {
         return userPreferenceService.getAvailableOptions();

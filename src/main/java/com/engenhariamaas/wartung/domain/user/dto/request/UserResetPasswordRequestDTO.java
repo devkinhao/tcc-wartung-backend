@@ -1,0 +1,7 @@
+package com.engenhariamaas.wartung.domain.user.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record UserResetPasswordRequestDTO(@NotBlank String newPassword) {
+}
+

@@ -9,10 +9,10 @@
 		<version>3.4.0</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.inspection</groupId>
-	<artifactId>Inspection</artifactId>
+	<groupId>com.wartung</groupId>
+	<artifactId>Wartung</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>Inspection</name>
+	<name>Wartung</name>
 	<description>Projeto para controle de vencimento de inspeções</description>
 	<url />
 	<licenses>

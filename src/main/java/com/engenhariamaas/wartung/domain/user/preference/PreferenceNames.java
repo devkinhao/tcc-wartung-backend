@@ -1,0 +1,10 @@
+package com.engenhariamaas.wartung.domain.user.preference;
+
+public final class PreferenceNames {
+
+    private PreferenceNames() {}
+
+    public static final String LANGUAGE = "LANGUAGE";
+    public static final String THEME = "THEME";
+    public static final String SHOW_NOTIFICATIONS = "SHOW_NOTIFICATIONS";
+}

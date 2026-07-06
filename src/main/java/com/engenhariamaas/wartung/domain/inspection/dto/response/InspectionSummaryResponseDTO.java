@@ -1,0 +1,31 @@
+package com.engenhariamaas.wartung.domain.inspection.dto.response;
+
+import com.engenhariamaas.wartung.domain.inspection.Inspection;
+import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
+import com.engenhariamaas.wartung.domain.serviceType.dto.response.ServiceTypeResponseDTO;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public record InspectionSummaryResponseDTO(Long id,
+                                           LocalDate inspectionDate,
+                                           ServiceTypeResponseDTO serviceType,
+                                           String notes,
+                                           LocalDate expirationDate,
+                                           Boolean isActive,
+                                           Boolean isRenewed,
+                                           List<InspectionDocumentResponseDTO> documents
+) {
+
+    public InspectionSummaryResponseDTO(Inspection inspection) {
+        this(inspection.getId(),
+                inspection.getInspectionDate(),
+                new ServiceTypeResponseDTO(inspection.getServiceType()),
+                inspection.getNotes(),
+                inspection.getExpirationDate(),
+                inspection.getIsActive(),
+                inspection.getIsRenewed(),
+                inspection.getDocuments().stream().map(InspectionDocumentResponseDTO::new).toList());
+    }
+
+}

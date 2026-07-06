@@ -1,0 +1,37 @@
+package com.engenhariamaas.wartung.domain.user.dto.response;
+
+import com.engenhariamaas.wartung.domain.user.permission.Permission;
+import com.engenhariamaas.wartung.domain.user.User;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public record UserResponseDTO(
+        Long id,
+        String username,
+        String fullName,
+        String cpf,
+        String email,
+        String creaNumber,
+        Boolean isActive,
+        Set<String> permissions,
+        String avatarUrl
+) {
+    public UserResponseDTO(User user) {
+        this(
+                user.getId(),
+                user.getUsername(),
+                user.getFullName(),
+                user.getCpf(),
+                user.getEmail(),
+                user.getCreaNumber(),
+                user.getIsActive(),
+                user.getPermissions()
+                        .stream()
+                        .map(Permission::getName)
+                        .collect(Collectors.toSet()),
+                "/users/" + user.getId() + "/avatar"
+        );
+    }
+}
+

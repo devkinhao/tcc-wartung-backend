@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.config;
 
+import com.engenhariamaas.wartung.infra.exception.JsonErrorResponseWriter;
 import com.engenhariamaas.wartung.infra.security.JwtAuthenticationFilter;
 import com.engenhariamaas.wartung.infra.security.LoginRateLimitFilter;
 import jakarta.servlet.http.HttpServletResponse;
@@ -48,32 +49,16 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType("application/json");
-                            response.getWriter().write("""
-                        {
-                          "title": "Unauthorized",
-                          "status": 401,
-                          "detail": "Authentication token is missing or invalid"
-                        }
-                        """);
-                        })
-                        .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                            response.setContentType("application/json");
-                            response.getWriter().write("""
-                        {
-                          "title": "Forbidden",
-                          "status": 403,
-                          "detail": "You do not have permission to access this resource"
-                        }
-                        """);
-                        })
+                        .authenticationEntryPoint((request, response, authException) ->
+                                JsonErrorResponseWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED,
+                                        "Unauthorized", "Authentication token is missing or invalid"))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                JsonErrorResponseWriter.write(response, HttpServletResponse.SC_FORBIDDEN,
+                                        "Forbidden", "You do not have permission to access this resource"))
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,

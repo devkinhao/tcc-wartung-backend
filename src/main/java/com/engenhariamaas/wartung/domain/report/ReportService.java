@@ -173,6 +173,7 @@ public class ReportService {
         try (InputStream is = resource.getInputStream()) {
             return JasperCompileManager.compileReport(is);
         } catch (JRException | IOException e) {
+            log.error("Erro ao compilar o template {}: {}", jrxmlFile, e.getMessage(), e);
             throw new IllegalStateException("Falha ao compilar o template: " + jrxmlFile, e);
         }
     }

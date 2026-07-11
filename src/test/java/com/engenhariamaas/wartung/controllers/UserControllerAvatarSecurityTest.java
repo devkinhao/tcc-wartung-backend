@@ -59,6 +59,14 @@ class UserControllerAvatarSecurityTest {
     }
 
     @Test
+    void anonymousIsRejected() throws Exception {
+        mockMvc.perform(get("/users/5/avatar"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
     void userCanAccessOwnAvatar() throws Exception {
         when(userService.getAvatarByUserId(5L))
                 .thenReturn(ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(new byte[]{1, 2, 3}));

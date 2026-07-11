@@ -1,9 +1,15 @@
 package com.engenhariamaas.wartung.infra.security;
 
+import io.github.bucket4j.Bandwidth;
+import io.github.bucket4j.Bucket;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.Duration;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -69,5 +75,34 @@ class LoginRateLimitFilterTest {
             filter.doFilter(request, response, filterChain);
             assertThat(response.getStatus()).isEqualTo(200);
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void evictStaleBucketsRemovesFullyRefilledBuckets() {
+        Bucket untouchedBucket = Bucket.builder()
+                .addLimit(Bandwidth.builder().capacity(5).refillGreedy(5, Duration.ofMinutes(1)).build())
+                .build();
+
+        Map<String, Bucket> buckets = (Map<String, Bucket>) ReflectionTestUtils.getField(filter, "bucketsByIp");
+        buckets.put("10.0.0.6", untouchedBucket);
+
+        filter.evictStaleBuckets();
+
+        assertThat(buckets).doesNotContainKey("10.0.0.6");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void evictStaleBucketsKeepsPartiallyConsumedBuckets() throws Exception {
+        FilterChain filterChain = mock(FilterChain.class);
+        for (int i = 0; i < 5; i++) {
+            filter.doFilter(loginRequest("10.0.0.7"), new MockHttpServletResponse(), filterChain);
+        }
+
+        filter.evictStaleBuckets();
+
+        Map<String, ?> buckets = (Map<String, ?>) ReflectionTestUtils.getField(filter, "bucketsByIp");
+        assertThat(buckets).containsKey("10.0.0.7");
     }
 }

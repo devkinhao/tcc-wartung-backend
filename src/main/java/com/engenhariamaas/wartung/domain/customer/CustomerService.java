@@ -27,6 +27,7 @@ public class CustomerService {
     private final CityRepository cityRepository;
     private final UserRepository userRepository;
 
+    @Transactional(readOnly = true)
     public CustomerDetailResponseDTO findById(Long id) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));

@@ -24,14 +24,6 @@ public class ConfigurationController {
         return configurationService.findAll();
     }
 
-    /*
-    @PutMapping("/{name}")
-    public ResponseEntity<Void> update(@PathVariable String name, @RequestBody @Valid ConfigurationUpdateRequestDTO dto) {
-        configurationService.update(name, dto.value());
-        return ResponseEntity.noContent().build();
-    }
-    */
-
     @PutMapping
     public ResponseEntity<Void> updateBatch(@RequestBody @Valid ConfigurationBatchUpdateRequestDTO dto) {
         configurationService.updateBatch(dto.configurations());

@@ -1,0 +1,56 @@
+package com.engenhariamaas.wartung.controllers;
+
+import com.engenhariamaas.wartung.controllers.support.MethodSecurityTestConfig;
+import com.engenhariamaas.wartung.domain.user.permission.PermissionService;
+import com.engenhariamaas.wartung.infra.security.CustomUserDetailsService;
+import com.engenhariamaas.wartung.infra.security.JwtTokenUtil;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Verifica que /permissions (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
+ * usuários sem o papel adequado, independente da cadeia de filtros JWT.
+ */
+@WebMvcTest(PermissionController.class)
+@Import(MethodSecurityTestConfig.class)
+class PermissionControllerSecurityTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private PermissionService permissionService;
+
+    @MockBean
+    private JwtTokenUtil jwtTokenUtil;
+    @MockBean
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Test
+    void anonymousIsRejected() throws Exception {
+        mockMvc.perform(get("/permissions"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void regularUserIsForbidden() throws Exception {
+        mockMvc.perform(get("/permissions"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminIsAllowed() throws Exception {
+        mockMvc.perform(get("/permissions"))
+                .andExpect(status().isOk());
+    }
+}

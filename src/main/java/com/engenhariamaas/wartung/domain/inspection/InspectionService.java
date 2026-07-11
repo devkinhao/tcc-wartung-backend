@@ -32,6 +32,7 @@ public class InspectionService {
     private final UserRepository userRepository;
     private final ConfigurationService configurationService;
 
+    @Transactional(readOnly = true)
     public InspectionDetailResponseDTO findById(Long id) {
         Inspection inspection = inspectionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
@@ -43,6 +44,7 @@ public class InspectionService {
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
 
+    @Transactional(readOnly = true)
     public Page<InspectionListResponseDTO> findAll(String search, String status, Pageable pageable) {
         String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
         String normalizedStatus = (status == null || status.isBlank()) ? null : status;

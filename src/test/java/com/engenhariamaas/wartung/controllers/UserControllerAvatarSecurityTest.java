@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.controllers;
 
+import com.engenhariamaas.wartung.controllers.support.MethodSecurityTestConfig;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserService;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceService;
@@ -9,12 +10,11 @@ import com.engenhariamaas.wartung.infra.security.UserDetailsImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,12 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * (regra aplicada via @PreAuthorize("#id == authentication.principal.user.id")).
  */
 @WebMvcTest(UserController.class)
+@Import(MethodSecurityTestConfig.class)
 class UserControllerAvatarSecurityTest {
-
-    @TestConfiguration
-    @EnableMethodSecurity
-    static class MethodSecurityTestConfig {
-    }
 
     @Autowired
     private MockMvc mockMvc;

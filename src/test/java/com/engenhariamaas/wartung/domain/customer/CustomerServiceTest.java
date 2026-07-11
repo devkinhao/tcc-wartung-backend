@@ -1,0 +1,115 @@
+package com.engenhariamaas.wartung.domain.customer;
+
+import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
+import com.engenhariamaas.wartung.domain.city.City;
+import com.engenhariamaas.wartung.domain.city.CityRepository;
+import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
+import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.wartung.domain.user.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class CustomerServiceTest {
+
+    @Mock
+    private CustomerRepository customerRepository;
+    @Mock
+    private CityRepository cityRepository;
+    @Mock
+    private UserRepository userRepository;
+
+    @InjectMocks
+    private CustomerService customerService;
+
+    @Test
+    void findByIdShouldThrowWhenCustomerNotFound() {
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.findById(1L))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Customer not found");
+    }
+
+    @Test
+    void createShouldThrowWhenCityNotFound() {
+        AddressRequestDTO addressDto = new AddressRequestDTO("Street", null, "Neighborhood", "10", "12345-000", 99L);
+        CustomerCreateRequestDTO dto = new CustomerCreateRequestDTO(
+                "Fantasy", "Legal", "12.345.678/0001-90", "111", "222", "a@b.com", AbvtexSealType.NAO_POSSUI, addressDto
+        );
+
+        when(cityRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.create(dto))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("City not found");
+
+        verifyNoInteractions(customerRepository);
+    }
+
+    @Test
+    void updateAddressShouldThrowWhenCustomerNotFound() {
+        CustomerUpdateAddressRequestDTO dto = new CustomerUpdateAddressRequestDTO(
+                "Street", null, "Neighborhood", "10", "12345-000", 1L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.updateAddress(1L, dto))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Customer not found");
+
+        verifyNoInteractions(cityRepository);
+    }
+
+    @Test
+    void updateAddressShouldThrowWhenCityNotFound() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        CustomerUpdateAddressRequestDTO dto = new CustomerUpdateAddressRequestDTO(
+                "Street", null, "Neighborhood", "10", "12345-000", 99L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(cityRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.updateAddress(1L, dto))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("City not found");
+    }
+
+    @Test
+    void deleteShouldThrowWhenCustomerNotFound() {
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.delete(1L))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Customer not found");
+    }
+
+    @Test
+    void deleteShouldSoftDeleteCustomer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsActive(true);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.delete(1L);
+
+        assertThat(customer.getIsActive()).isFalse();
+    }
+}

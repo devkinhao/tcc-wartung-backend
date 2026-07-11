@@ -14,6 +14,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,6 +22,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Serviço de geração de relatórios PDF via JasperReports.
@@ -50,6 +52,13 @@ public class ReportService {
 
     private final ReportRepository  reportRepository;
     private final CompanyRepository companyRepository;
+
+    /**
+     * Cache dos relatórios compilados (.jrxml -> JasperReport), evitando recompilar
+     * o template em toda requisição. A compilação ocorre uma única vez, na primeira
+     * chamada para cada template.
+     */
+    private final Map<String, JasperReport> compiledReportsCache = new ConcurrentHashMap<>();
 
     // ── Relatório 1 — Empresas ───────────────────────────────────────────────
 
@@ -118,12 +127,13 @@ public class ReportService {
     }
 
     /**
-     * Carrega o template {@code .jrxml} do classpath, compila em memória
-     * e exporta para {@code byte[]}.
+     * Carrega (ou reaproveita do cache) o template {@code .jrxml} compilado
+     * e exporta o resultado para {@code byte[]}.
      *
      * <p>Compilar em runtime elimina incompatibilidades de versão entre o
-     * Jaspersoft Studio e a dependência do projeto. O custo de compilação
-     * é pequeno (milissegundos) e ocorre apenas uma vez por requisição.
+     * Jaspersoft Studio e a dependência do projeto. O {@link JasperReport}
+     * compilado é armazenado em {@link #compiledReportsCache} para que a
+     * compilação ocorra uma única vez por template, não a cada requisição.
      *
      * @param jrxmlFile nome do arquivo fonte (ex: {@code "report_companies.jrxml"})
      * @param data       lista de DTOs que alimenta o {@link JRBeanCollectionDataSource}
@@ -131,31 +141,39 @@ public class ReportService {
      */
     private byte[] fillAndExport(String jrxmlFile, List<?> data, Map<String, Object> params) {
         try {
-            ClassPathResource resource = new ClassPathResource(REPORTS_PATH + jrxmlFile);
+            JasperReport jasperReport = compiledReportsCache.computeIfAbsent(jrxmlFile, this::compileReport);
 
-            if (!resource.exists()) {
-                throw new IllegalStateException(
-                        "Template não encontrado: " + REPORTS_PATH + jrxmlFile +
-                                ". Verifique se o arquivo .jrxml está em src/main/resources/reports/"
-                );
-            }
+            JRBeanCollectionDataSource dataSource =
+                    new JRBeanCollectionDataSource(data.isEmpty() ? List.of(new Object()) : data);
 
-            try (InputStream is = resource.getInputStream()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource);
 
-                // Compila o .jrxml em memória — sem dependência de versão do Studio
-                JasperReport jasperReport = JasperCompileManager.compileReport(is);
+            return JasperExportManager.exportReportToPdf(jasperPrint);
 
-                JRBeanCollectionDataSource dataSource =
-                        new JRBeanCollectionDataSource(data.isEmpty() ? List.of(new Object()) : data);
-
-                JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource);
-
-                return JasperExportManager.exportReportToPdf(jasperPrint);
-            }
-
-        } catch (JRException | java.io.IOException e) {
+        } catch (JRException e) {
             log.error("Erro ao gerar relatório {}: {}", jrxmlFile, e.getMessage(), e);
             throw new RuntimeException("Falha ao gerar o relatório PDF: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Compila um template {@code .jrxml} do classpath. Chamado no máximo uma vez
+     * por template, via {@link #compiledReportsCache}.
+     */
+    private JasperReport compileReport(String jrxmlFile) {
+        ClassPathResource resource = new ClassPathResource(REPORTS_PATH + jrxmlFile);
+
+        if (!resource.exists()) {
+            throw new IllegalStateException(
+                    "Template não encontrado: " + REPORTS_PATH + jrxmlFile +
+                            ". Verifique se o arquivo .jrxml está em src/main/resources/reports/"
+            );
+        }
+
+        try (InputStream is = resource.getInputStream()) {
+            return JasperCompileManager.compileReport(is);
+        } catch (JRException | IOException e) {
+            throw new IllegalStateException("Falha ao compilar o template: " + jrxmlFile, e);
         }
     }
 

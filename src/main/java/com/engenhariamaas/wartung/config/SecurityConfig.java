@@ -42,7 +42,6 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/users/*/avatar").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

@@ -31,6 +31,7 @@ public class UserController {
         return userService.findByUsername(username);
     }
 
+    @PreAuthorize("#id == authentication.principal.user.id")
     @GetMapping("/{id}/avatar")
     public ResponseEntity<byte[]> getAvatar(@PathVariable Long id) {
         return userService.getAvatarByUserId(id);

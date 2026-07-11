@@ -1,0 +1,18 @@
+# Copie este arquivo e configure as variáveis de ambiente abaixo antes de rodar a aplicação.
+# NÃO coloque valores reais de senha/segredo em application.properties nem neste arquivo.
+#
+# Variáveis necessárias (defina no ambiente, na Run Configuration da IDE, etc.):
+#
+#   DB_URL          (opcional, default: jdbc:postgresql://localhost:5432/compressor)
+#   DB_USERNAME      (opcional, default: postgres)
+#   DB_PASSWORD      (obrigatório, sem default)
+#   JWT_SECRET       (obrigatório, sem default - use uma string aleatória forte, ex: openssl rand -hex 32)
+#   JWT_EXPIRATION   (opcional, default: 28800000 = 8h, em milissegundos)
+#
+# Exemplo (PowerShell, sessão atual):
+#   $env:DB_PASSWORD = "sua-senha-local"
+#   $env:JWT_SECRET  = "gere-um-valor-aleatorio-forte-aqui"
+#
+# Exemplo (persistente no Windows, todas as sessões futuras):
+#   setx DB_PASSWORD "sua-senha-local"
+#   setx JWT_SECRET "gere-um-valor-aleatorio-forte-aqui"

@@ -9,4 +9,6 @@ import java.util.List;
 public interface InspectionDocumentRepository extends JpaRepository<InspectionDocument, Long> {
 
     List<InspectionDocument> findByInspectionId(Long inspectionId);
+
+    boolean existsByInspectionId(Long inspectionId);
 }

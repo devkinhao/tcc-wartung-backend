@@ -16,6 +16,8 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     Optional<Inspection> findById(Long id);
 
+    boolean existsByCustomerId(Long customerId);
+
     @Query("""
     SELECT i FROM Inspection i
     JOIN i.customer c
@@ -27,7 +29,9 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     @Query("""
     SELECT i FROM Inspection i
-    WHERE (:search IS NULL
+    WHERE i.isActive = true
+      AND i.customer.isActive = true
+      AND (:search IS NULL
            OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
            OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
       AND (:status IS NULL

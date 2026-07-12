@@ -5,8 +5,10 @@ import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -14,9 +16,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class InspectionServiceTest {
@@ -31,6 +37,8 @@ class InspectionServiceTest {
     private UserRepository userRepository;
     @Mock
     private ConfigurationService configurationService;
+    @Mock
+    private InspectionDocumentRepository documentRepository;
 
     @InjectMocks
     private InspectionService inspectionService;
@@ -71,5 +79,41 @@ class InspectionServiceTest {
                 .hasMessageContaining("Expiration date must be after inspection date");
 
         verifyNoInteractions(inspectionRepository);
+    }
+
+    @Test
+    void deleteShouldRemoveInspectionWhenNoDocumentsLinked() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+        when(documentRepository.existsByInspectionId(1L)).thenReturn(false);
+
+        inspectionService.delete(1L);
+
+        verify(inspectionRepository).delete(inspection);
+    }
+
+    @Test
+    void deleteShouldThrowWhenInspectionHasLinkedDocuments() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+        when(documentRepository.existsByInspectionId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> inspectionService.delete(1L))
+                .isInstanceOf(BusinessException.class);
+
+        verify(inspectionRepository, never()).delete(inspection);
+    }
+
+    @Test
+    void deleteShouldThrowWhenInspectionNotFound() {
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> inspectionService.delete(1L))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Inspection not found");
     }
 }

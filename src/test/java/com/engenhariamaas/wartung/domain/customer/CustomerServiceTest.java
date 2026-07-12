@@ -6,6 +6,8 @@ import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
+import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -16,8 +18,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -30,6 +33,8 @@ class CustomerServiceTest {
     private CityRepository cityRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private InspectionRepository inspectionRepository;
 
     @InjectMocks
     private CustomerService customerService;
@@ -101,15 +106,29 @@ class CustomerServiceTest {
     }
 
     @Test
-    void deleteShouldSoftDeleteCustomer() {
+    void deleteShouldRemoveCustomerWhenNoInspectionsLinked() {
         Customer customer = new Customer();
         customer.setId(1L);
-        customer.setIsActive(true);
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(inspectionRepository.existsByCustomerId(1L)).thenReturn(false);
 
         customerService.delete(1L);
 
-        assertThat(customer.getIsActive()).isFalse();
+        verify(customerRepository).delete(customer);
+    }
+
+    @Test
+    void deleteShouldThrowWhenCustomerHasLinkedInspections() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(inspectionRepository.existsByCustomerId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> customerService.delete(1L))
+                .isInstanceOf(BusinessException.class);
+
+        verify(customerRepository, never()).delete(customer);
     }
 }

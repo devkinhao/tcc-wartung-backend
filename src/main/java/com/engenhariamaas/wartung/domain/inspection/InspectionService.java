@@ -9,6 +9,7 @@ import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreate
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
+import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.user.User;
@@ -31,6 +32,7 @@ public class InspectionService {
     private final ServiceTypeRepository serviceTypeRepository;
     private final UserRepository userRepository;
     private final ConfigurationService configurationService;
+    private final InspectionDocumentRepository documentRepository;
 
     @Transactional(readOnly = true)
     public InspectionDetailResponseDTO findById(Long id) {
@@ -110,7 +112,11 @@ public class InspectionService {
         Inspection inspection = inspectionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
-        inspection.setIsActive(false);
+        if (documentRepository.existsByInspectionId(id)) {
+            throw new BusinessException("Não é possível excluir uma inspeção com documentos vinculados. Remova os documentos primeiro.");
+        }
+
+        inspectionRepository.delete(inspection);
     }
 
     /* DTO to Entity converter */

@@ -8,6 +8,7 @@ target/
 /bin/
 /logs/
 /database-data/
+.env
 
 ### STS ###
 .apt_generated

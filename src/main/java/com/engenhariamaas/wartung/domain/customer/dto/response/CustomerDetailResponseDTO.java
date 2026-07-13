@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionSummaryResponseDTO;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 public record CustomerDetailResponseDTO(Long id,
@@ -45,6 +46,9 @@ public record CustomerDetailResponseDTO(Long id,
                 customer.getUpdatedBy(),
                 updatedByUsername,
                 customer.getUpdatedAt(),
-                customer.getInspections().stream().filter(Inspection::getIsActive).map(InspectionSummaryResponseDTO::new).toList());
+                customer.getInspections().stream()
+                        .sorted(Comparator.comparing(Inspection::getIsActive).reversed()
+                                .thenComparing(Inspection::getExpirationDate))
+                        .map(InspectionSummaryResponseDTO::new).toList());
     }
 }

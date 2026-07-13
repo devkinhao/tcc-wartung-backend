@@ -1,10 +1,12 @@
 package com.engenhariamaas.wartung.domain.inspection.dto.response;
 
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
+import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import com.engenhariamaas.wartung.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 public record InspectionSummaryResponseDTO(Long id,
@@ -25,7 +27,9 @@ public record InspectionSummaryResponseDTO(Long id,
                 inspection.getExpirationDate(),
                 inspection.getIsActive(),
                 inspection.getIsRenewed(),
-                inspection.getDocuments().stream().map(InspectionDocumentResponseDTO::new).toList());
+                inspection.getDocuments().stream()
+                        .sorted(Comparator.comparing(InspectionDocument::getUploadDate))
+                        .map(InspectionDocumentResponseDTO::new).toList());
     }
 
 }

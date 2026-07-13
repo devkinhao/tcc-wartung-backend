@@ -6,5 +6,6 @@ import java.time.LocalDate;
 
 public record InspectionUpdateRequestDTO(@NotNull LocalDate inspectionDate,
                                          @NotNull LocalDate expirationDate,
-                                         String notes) {
+                                         String notes,
+                                         @NotNull Boolean isActive) {
 }

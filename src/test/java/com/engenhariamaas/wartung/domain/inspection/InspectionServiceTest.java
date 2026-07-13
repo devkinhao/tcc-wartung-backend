@@ -72,7 +72,7 @@ class InspectionServiceTest {
     @Test
     void updateShouldRejectExpirationDateNotAfterInspectionDate() {
         LocalDate date = LocalDate.of(2026, 1, 10);
-        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs");
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs", true);
 
         assertThatThrownBy(() -> inspectionService.update(1L, dto))
                 .isInstanceOf(BusinessException.class)

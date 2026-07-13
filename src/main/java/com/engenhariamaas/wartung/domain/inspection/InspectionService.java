@@ -98,6 +98,7 @@ public class InspectionService {
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
+        inspection.setIsActive(dto.isActive());
 
         User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
         User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);

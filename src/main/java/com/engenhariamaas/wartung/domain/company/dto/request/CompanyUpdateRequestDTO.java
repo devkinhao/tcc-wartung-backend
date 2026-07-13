@@ -20,10 +20,16 @@ public record CompanyUpdateRequestDTO(
                                     @NotNull @Valid
                                     AddressRequestDTO address,
 
-                                    @Size(max = 20)
+                                    @Pattern(
+                                            regexp = "\\(\\d{2}\\) \\d{4}-\\d{4}",
+                                            message = "Phone must be in the format (00) 0000-0000"
+                                    )
                                     String phone,
 
-                                    @Size(max = 20)
+                                    @Pattern(
+                                            regexp = "\\(\\d{2}\\) \\d{5}-\\d{4}",
+                                            message = "Mobile phone must be in the format (00) 00000-0000"
+                                    )
                                     String mobilePhone,
 
                                     @Email @Size(max = 75)

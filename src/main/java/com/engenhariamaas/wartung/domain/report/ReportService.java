@@ -151,8 +151,8 @@ public class ReportService {
             return JasperExportManager.exportReportToPdf(jasperPrint);
 
         } catch (JRException e) {
-            log.error("Erro ao gerar relatório {}: {}", jrxmlFile, e.getMessage(), e);
-            throw new RuntimeException("Falha ao gerar o relatório PDF: " + e.getMessage(), e);
+            log.error("Error generating report {}: {}", jrxmlFile, e.getMessage(), e);
+            throw new RuntimeException("Failed to generate PDF report: " + e.getMessage(), e);
         }
     }
 
@@ -165,16 +165,16 @@ public class ReportService {
 
         if (!resource.exists()) {
             throw new IllegalStateException(
-                    "Template não encontrado: " + REPORTS_PATH + jrxmlFile +
-                            ". Verifique se o arquivo .jrxml está em src/main/resources/reports/"
+                    "Template not found: " + REPORTS_PATH + jrxmlFile +
+                            ". Check if the .jrxml file is in src/main/resources/reports/"
             );
         }
 
         try (InputStream is = resource.getInputStream()) {
             return JasperCompileManager.compileReport(is);
         } catch (JRException | IOException e) {
-            log.error("Erro ao compilar o template {}: {}", jrxmlFile, e.getMessage(), e);
-            throw new IllegalStateException("Falha ao compilar o template: " + jrxmlFile, e);
+            log.error("Error compiling template {}: {}", jrxmlFile, e.getMessage(), e);
+            throw new IllegalStateException("Failed to compile template: " + jrxmlFile, e);
         }
     }
 

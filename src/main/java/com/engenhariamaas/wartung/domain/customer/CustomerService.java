@@ -62,6 +62,10 @@ public class CustomerService {
 
     @Transactional
     public CustomerDetailResponseDTO create(CustomerCreateRequestDTO dto) {
+        if (customerRepository.existsByCnpj(dto.cnpj())) {
+            throw new BusinessException("CNPJ already exists", "CNPJ_ALREADY_EXISTS");
+        }
+
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
@@ -128,7 +132,7 @@ public class CustomerService {
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         if (inspectionRepository.existsByCustomerId(id)) {
-            throw new BusinessException("Não é possível excluir uma empresa com inspeções vinculadas. Remova as inspeções primeiro.");
+            throw new BusinessException("Cannot delete a company with linked inspections. Remove the inspections first.", "CUSTOMER_HAS_INSPECTIONS");
         }
 
         customerRepository.delete(customer);

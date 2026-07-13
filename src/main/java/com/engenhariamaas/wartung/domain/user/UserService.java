@@ -80,7 +80,7 @@ public class UserService {
     public UserResponseDTO create(UserCreateRequestDTO dto) {
 
         if (userRepository.findByUsername(dto.username()).isPresent()) {
-            throw new BusinessException("Username already exists");
+            throw new BusinessException("Username already exists", "USERNAME_ALREADY_EXISTS");
         }
 
         Permission userPermission = permissionRepository.findByName("ROLE_USER")
@@ -133,7 +133,7 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(dto.currentPassword(), user.getPassword())) {
-            throw new BusinessException("Current password is invalid");
+            throw new BusinessException("Current password is invalid", "INVALID_CURRENT_PASSWORD");
         }
 
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
@@ -164,11 +164,11 @@ public class UserService {
     public void updateMyAvatar(String username, MultipartFile file) {
 
         if (file.isEmpty()) {
-            throw new BusinessException("Avatar file is required");
+            throw new BusinessException("Avatar file is required", "AVATAR_FILE_REQUIRED");
         }
 
         if (!file.getContentType().startsWith("image/")) {
-            throw new BusinessException("Invalid image type");
+            throw new BusinessException("Invalid image type", "INVALID_IMAGE_TYPE");
         }
 
         User user = userRepository.findByUsername(username)
@@ -178,7 +178,7 @@ public class UserService {
             user.setAvatar(file.getBytes());
             user.setAvatarContentType(file.getContentType());
         } catch (IOException e) {
-            throw new BusinessException("Error processing avatar");
+            throw new BusinessException("Error processing avatar", "AVATAR_PROCESSING_ERROR");
         }
     }
 
@@ -192,7 +192,7 @@ public class UserService {
                 new HashSet<>(permissionRepository.findByNameIn(permissionNames));
 
         if (permissions.size() != permissionNames.size()) {
-            throw new BusinessException("One or more permissions are invalid");
+            throw new BusinessException("One or more permissions are invalid", "INVALID_PERMISSIONS");
         }
 
         user.setPermissions(permissions);

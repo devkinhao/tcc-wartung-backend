@@ -53,6 +53,9 @@ public class ApiExceptionHandler {
         problem.setTitle("Business rule violation");
         problem.setDetail(ex.getMessage());
         problem.setInstance(URI.create(request.getRequestURI()));
+        if (ex.getCode() != null) {
+            problem.setProperty("code", ex.getCode());
+        }
         return problem;
     }
 

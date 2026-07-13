@@ -63,7 +63,7 @@ public class InspectionService {
     public InspectionDetailResponseDTO create(Long customerId, InspectionCreateRequestDTO dto) {
 
         if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException("Expiration date must be after inspection date");
+            throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
         }
 
         Customer customer = customerRepository.findById(customerId)
@@ -89,7 +89,7 @@ public class InspectionService {
     public InspectionDetailResponseDTO update(Long id, InspectionUpdateRequestDTO dto) {
 
         if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException("Expiration date must be after inspection date");
+            throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
         }
 
         Inspection inspection = inspectionRepository.findById(id)
@@ -114,7 +114,7 @@ public class InspectionService {
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
         if (documentRepository.existsByInspectionId(id)) {
-            throw new BusinessException("Não é possível excluir uma inspeção com documentos vinculados. Remova os documentos primeiro.");
+            throw new BusinessException("Cannot delete an inspection with linked documents. Remove the documents first.", "INSPECTION_HAS_DOCUMENTS");
         }
 
         inspectionRepository.delete(inspection);

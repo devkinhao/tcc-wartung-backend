@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -55,13 +56,31 @@ class CustomerServiceTest {
                 "Fantasy", "Legal", "12.345.678/0001-90", "111", "222", "a@b.com", AbvtexSealType.NAO_POSSUI, addressDto
         );
 
+        when(customerRepository.existsByCnpj(dto.cnpj())).thenReturn(false);
         when(cityRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> customerService.create(dto))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("City not found");
 
-        verifyNoInteractions(customerRepository);
+        verify(customerRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldThrowWhenCnpjAlreadyExists() {
+        AddressRequestDTO addressDto = new AddressRequestDTO("Street", null, "Neighborhood", "10", "12345-000", 99L);
+        CustomerCreateRequestDTO dto = new CustomerCreateRequestDTO(
+                "Fantasy", "Legal", "12.345.678/0001-90", "111", "222", "a@b.com", AbvtexSealType.NAO_POSSUI, addressDto
+        );
+
+        when(customerRepository.existsByCnpj(dto.cnpj())).thenReturn(true);
+
+        assertThatThrownBy(() -> customerService.create(dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("CNPJ already exists");
+
+        verifyNoInteractions(cityRepository);
+        verify(customerRepository, never()).save(any());
     }
 
     @Test

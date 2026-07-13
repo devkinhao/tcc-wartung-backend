@@ -19,6 +19,7 @@ import java.util.List;
  *
  * <p>Queries 1, 2 e 3 incluem JOIN com {@code cliente} para garantir que apenas
  * inspeções de empresas ativas e marcadas como cliente sejam contabilizadas.
+ * A query 4 também considera apenas empresas ativas marcadas como cliente.
  */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
@@ -87,6 +88,7 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             FROM cliente c
             JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
             WHERE c.log_ativo = true
+              AND c.log_cliente = true
             GROUP BY ci.nom_cidade
             ORDER BY count DESC
             """, nativeQuery = true)

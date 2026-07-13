@@ -23,6 +23,7 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     JOIN i.customer c
     WHERE i.isActive = true
       AND c.isActive = true
+      AND c.isCustomer = true
       AND i.expirationDate <= :alertThreshold
     """)
     List<Inspection> findActiveForExpirationAlert(@Param("alertThreshold") LocalDate alertThreshold);
@@ -31,6 +32,7 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     SELECT i FROM Inspection i
     WHERE i.isActive = true
       AND i.customer.isActive = true
+      AND i.customer.isCustomer = true
       AND (:search IS NULL
            OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
            OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))

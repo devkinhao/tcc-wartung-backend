@@ -17,8 +17,8 @@ import java.util.List;
  * <p>Todas as queries respeitam {@code LOG_ATIVO = true} explicitamente,
  * pois o filtro {@code @Where} do Hibernate não é aplicado em native queries.
  *
- * <p>Queries 1 e 2 incluem JOIN com {@code cliente} para garantir que apenas
- * inspeções de clientes ativos sejam contabilizadas.
+ * <p>Queries 1, 2 e 3 incluem JOIN com {@code cliente} para garantir que apenas
+ * inspeções de empresas ativas e marcadas como cliente sejam contabilizadas.
  */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
@@ -35,6 +35,7 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
               AND c.log_ativo = true
+              AND c.log_cliente = true
             """, nativeQuery = true)
     InspectionStatusProjection findInspectionStatus(@Param("alertThreshold") LocalDate alertThreshold);
 
@@ -50,6 +51,7 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
               AND c.log_ativo = true
+              AND c.log_cliente = true
               AND i.dat_vencimento >= CURRENT_DATE
               AND i.dat_vencimento <  CURRENT_DATE + INTERVAL '12 months'
             GROUP BY year, month
@@ -66,7 +68,10 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
                 COUNT(i.cod_inspecao) AS count
             FROM inspecao i
             JOIN servico s ON s.cod_servico = i.cod_servico
+            JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
+              AND c.log_ativo = true
+              AND c.log_cliente = true
             GROUP BY s.des_servico
             ORDER BY count DESC
             """, nativeQuery = true)

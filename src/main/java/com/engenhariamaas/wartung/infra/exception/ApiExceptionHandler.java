@@ -12,6 +12,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.net.URI;
 import java.util.Map;
@@ -56,6 +57,16 @@ public class ApiExceptionHandler {
         if (ex.getCode() != null) {
             problem.setProperty("code", ex.getCode());
         }
+        return problem;
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.PAYLOAD_TOO_LARGE);
+        problem.setTitle("File too large");
+        problem.setDetail("Uploaded file exceeds the maximum allowed size");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", "FILE_TOO_LARGE");
         return problem;
     }
 

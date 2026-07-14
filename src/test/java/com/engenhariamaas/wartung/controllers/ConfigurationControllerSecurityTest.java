@@ -12,11 +12,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Verifica que /configurations (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
+ * Verifica que GET /configurations é liberado para qualquer usuário autenticado,
+ * enquanto PUT /configurations (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
  * usuários sem o papel adequado, independente da cadeia de filtros JWT.
  */
 @WebMvcTest(ConfigurationController.class)
@@ -35,22 +38,51 @@ class ConfigurationControllerSecurityTest {
     private CustomUserDetailsService customUserDetailsService;
 
     @Test
-    void anonymousIsRejected() throws Exception {
+    void anonymousIsRejectedOnRead() throws Exception {
         mockMvc.perform(get("/configurations"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
-    void regularUserIsForbidden() throws Exception {
+    void regularUserIsAllowedToRead() throws Exception {
         mockMvc.perform(get("/configurations"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminIsAllowedToRead() throws Exception {
+        mockMvc.perform(get("/configurations"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void anonymousIsRejectedOnWrite() throws Exception {
+        mockMvc.perform(put("/configurations")
+                        .with(csrf())
+                        .contentType("application/json")
+                        .content("{\"configurations\":{\"key\":\"value\"}}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void regularUserIsForbiddenOnWrite() throws Exception {
+        mockMvc.perform(put("/configurations")
+                        .with(csrf())
+                        .contentType("application/json")
+                        .content("{\"configurations\":{\"key\":\"value\"}}"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void adminIsAllowed() throws Exception {
-        mockMvc.perform(get("/configurations"))
-                .andExpect(status().isOk());
+    void adminIsAllowedToWrite() throws Exception {
+        mockMvc.perform(put("/configurations")
+                        .with(csrf())
+                        .contentType("application/json")
+                        .content("{\"configurations\":{\"key\":\"value\"}}"))
+                .andExpect(status().isNoContent());
     }
 }

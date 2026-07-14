@@ -14,7 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/configurations")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class ConfigurationController {
 
     private final ConfigurationService configurationService;
@@ -24,6 +23,7 @@ public class ConfigurationController {
         return configurationService.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping
     public ResponseEntity<Void> updateBatch(@RequestBody @Valid ConfigurationBatchUpdateRequestDTO dto) {
         configurationService.updateBatch(dto.configurations());

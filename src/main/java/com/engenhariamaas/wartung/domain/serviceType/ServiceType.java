@@ -6,6 +6,7 @@ import lombok.*;
 @Entity
 @Table(name = "SERVICO")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")

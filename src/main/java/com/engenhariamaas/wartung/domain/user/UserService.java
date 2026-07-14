@@ -85,9 +85,6 @@ public class UserService {
             throw new BusinessException("Username already exists", "USERNAME_ALREADY_EXISTS");
         }
 
-        Permission userPermission = permissionRepository.findByName("ROLE_USER")
-                .orElseThrow(() -> new IllegalStateException("Permission ROLE_USER not found"));
-
         User user = new User();
         user.setUsername(dto.username());
         user.setPassword(passwordEncoder.encode(dto.password()));
@@ -95,8 +92,6 @@ public class UserService {
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
-
-        user.getPermissions().add(userPermission);
 
         userRepository.save(user);
 

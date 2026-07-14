@@ -27,7 +27,7 @@ public class User {
     @Column(name = "DES_SENHA", length = 100, nullable = false)
     private String password;
 
-    @Column(name = "NOM_COMPLETO", length = 100)
+    @Column(name = "NOM_COMPLETO", length = 50)
     private String fullName;
 
     @Column(name = "NUM_CPF", length = 14)

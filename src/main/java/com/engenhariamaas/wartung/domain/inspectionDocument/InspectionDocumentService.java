@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.inspectionDocument;
 
+import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
@@ -20,6 +21,7 @@ public class InspectionDocumentService {
 
     private final InspectionDocumentRepository documentRepository;
     private final InspectionRepository inspectionRepository;
+    private final FileUploadValidator fileUploadValidator;
 
     public InspectionDocumentResponseDTO findById(Long id) {
         InspectionDocument doc = documentRepository.findById(id)
@@ -64,6 +66,9 @@ public class InspectionDocumentService {
     /* DTO to Entity converter */
 
     private InspectionDocument createEntityFromDto(Long inspectionId, InspectionDocumentRequestDTO dto) throws IOException {
+        fileUploadValidator.validateSize(dto.file());
+        fileUploadValidator.validateExtension(dto.file());
+
         Inspection inspection = inspectionRepository.findById(inspectionId)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 

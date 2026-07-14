@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.user;
 
+import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.user.dto.request.UserCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.user.dto.request.UserPasswordUpdateRequestDTO;
@@ -33,6 +34,7 @@ public class UserService {
     private final UserPreferenceRepository userPreferenceRepository;
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FileUploadValidator fileUploadValidator;
 
     private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
             PreferenceNames.LANGUAGE, "pt_BR",
@@ -170,6 +172,8 @@ public class UserService {
         if (!file.getContentType().startsWith("image/")) {
             throw new BusinessException("Invalid image type", "INVALID_IMAGE_TYPE");
         }
+
+        fileUploadValidator.validateSize(file);
 
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));

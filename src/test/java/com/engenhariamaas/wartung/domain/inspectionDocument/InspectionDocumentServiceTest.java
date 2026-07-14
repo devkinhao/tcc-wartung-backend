@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.inspectionDocument;
 
+import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
@@ -26,6 +27,8 @@ class InspectionDocumentServiceTest {
     private InspectionDocumentRepository documentRepository;
     @Mock
     private InspectionRepository inspectionRepository;
+    @Mock
+    private FileUploadValidator fileUploadValidator;
 
     @InjectMocks
     private InspectionDocumentService inspectionDocumentService;

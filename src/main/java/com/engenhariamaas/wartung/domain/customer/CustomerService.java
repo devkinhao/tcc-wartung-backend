@@ -12,6 +12,7 @@ import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerListRespo
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
+import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,6 +30,7 @@ public class CustomerService {
     private final CityRepository cityRepository;
     private final UserRepository userRepository;
     private final InspectionRepository inspectionRepository;
+    private final InspectionService inspectionService;
 
     @Transactional(readOnly = true)
     public CustomerDetailResponseDTO findById(Long id) {
@@ -81,7 +83,13 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
+        boolean wasCustomer = Boolean.TRUE.equals(customer.getIsCustomer());
+
         applyGeneralUpdate(dto, customer);
+
+        if (wasCustomer && !Boolean.TRUE.equals(customer.getIsCustomer())) {
+            inspectionService.deactivateAllByCustomerId(id);
+        }
 
         User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
         User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);

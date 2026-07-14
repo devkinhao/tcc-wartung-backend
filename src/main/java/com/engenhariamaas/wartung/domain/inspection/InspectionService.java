@@ -69,6 +69,10 @@ public class InspectionService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
+        if (!Boolean.TRUE.equals(customer.getIsCustomer())) {
+            customer.setIsCustomer(true);
+        }
+
         ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
 
@@ -95,6 +99,10 @@ public class InspectionService {
         Inspection inspection = inspectionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
+        if (Boolean.TRUE.equals(dto.isActive()) && !Boolean.TRUE.equals(inspection.getCustomer().getIsCustomer())) {
+            inspection.getCustomer().setIsCustomer(true);
+        }
+
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
@@ -106,6 +114,12 @@ public class InspectionService {
         inspectionRepository.saveAndFlush(inspection);
         return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
                 updatedBy != null ? updatedBy.getUsername() : null);
+    }
+
+    @Transactional
+    public void deactivateAllByCustomerId(Long customerId) {
+        inspectionRepository.findByCustomerIdAndIsActiveTrue(customerId)
+                .forEach(inspection -> inspection.setIsActive(false));
     }
 
     @Transactional

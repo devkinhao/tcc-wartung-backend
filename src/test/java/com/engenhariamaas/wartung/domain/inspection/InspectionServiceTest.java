@@ -1,11 +1,13 @@
 package com.engenhariamaas.wartung.domain.inspection;
 
 import com.engenhariamaas.wartung.domain.config.ConfigurationService;
+import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
+import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -16,8 +18,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -79,6 +83,94 @@ class InspectionServiceTest {
                 .hasMessageContaining("Expiration date must be after inspection date");
 
         verifyNoInteractions(inspectionRepository);
+    }
+
+    @Test
+    void createShouldPromoteCustomerToCustomerWhenNotACustomer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(false);
+
+        ServiceType serviceType = new ServiceType(1L, "Service");
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", 1L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
+
+        inspectionService.create(1L, dto);
+
+        assertThat(customer.getIsCustomer()).isTrue();
+    }
+
+    @Test
+    void updateShouldPromoteCustomerWhenActivatingInspectionForNonCustomer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(false);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(false);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", true
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.update(1L, dto);
+
+        assertThat(customer.getIsCustomer()).isTrue();
+        assertThat(inspection.getIsActive()).isTrue();
+    }
+
+    @Test
+    void updateShouldNotPromoteCustomerWhenDeactivatingInspection() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(false);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", false
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.update(1L, dto);
+
+        assertThat(customer.getIsCustomer()).isFalse();
+        assertThat(inspection.getIsActive()).isFalse();
+        verify(inspectionRepository).saveAndFlush(inspection);
+    }
+
+    @Test
+    void deactivateAllByCustomerIdShouldDeactivateOnlyActiveInspections() {
+        Inspection first = new Inspection();
+        first.setId(1L);
+        first.setIsActive(true);
+
+        Inspection second = new Inspection();
+        second.setId(2L);
+        second.setIsActive(true);
+
+        when(inspectionRepository.findByCustomerIdAndIsActiveTrue(10L))
+                .thenReturn(List.of(first, second));
+
+        inspectionService.deactivateAllByCustomerId(10L);
+
+        assertThat(first.getIsActive()).isFalse();
+        assertThat(second.getIsActive()).isFalse();
     }
 
     @Test

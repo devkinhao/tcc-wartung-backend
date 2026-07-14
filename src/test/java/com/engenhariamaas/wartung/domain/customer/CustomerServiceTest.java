@@ -1,13 +1,16 @@
 package com.engenhariamaas.wartung.domain.customer;
 
+import com.engenhariamaas.wartung.domain.address.Address;
 import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
+import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
+import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -36,6 +39,8 @@ class CustomerServiceTest {
     private UserRepository userRepository;
     @Mock
     private InspectionRepository inspectionRepository;
+    @Mock
+    private InspectionService inspectionService;
 
     @InjectMocks
     private CustomerService customerService;
@@ -113,6 +118,68 @@ class CustomerServiceTest {
         assertThatThrownBy(() -> customerService.updateAddress(1L, dto))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("City not found");
+    }
+
+    private Customer customerWithAddress(Long id, boolean isCustomer) {
+        City city = new City(1L, "City", 0, "SP");
+
+        Address address = new Address();
+        address.setStreet("Street");
+        address.setNeighborhood("Neighborhood");
+        address.setNumber("10");
+        address.setZipCode("12345-000");
+        address.setCity(city);
+
+        Customer customer = new Customer();
+        customer.setId(id);
+        customer.setIsCustomer(isCustomer);
+        customer.setAddress(address);
+        return customer;
+    }
+
+    @Test
+    void updateGeneralShouldDeactivateInspectionsWhenCustomerStopsBeingCustomer() {
+        Customer customer = customerWithAddress(1L, true);
+
+        CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
+                "Fantasy", "Legal", false, AbvtexSealType.NAO_POSSUI
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.updateGeneral(1L, dto);
+
+        verify(inspectionService).deactivateAllByCustomerId(1L);
+    }
+
+    @Test
+    void updateGeneralShouldNotDeactivateInspectionsWhenCustomerRemainsCustomer() {
+        Customer customer = customerWithAddress(1L, true);
+
+        CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
+                "Fantasy", "Legal", true, AbvtexSealType.NAO_POSSUI
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.updateGeneral(1L, dto);
+
+        verifyNoInteractions(inspectionService);
+    }
+
+    @Test
+    void updateGeneralShouldNotDeactivateInspectionsWhenCustomerWasAlreadyNotCustomer() {
+        Customer customer = customerWithAddress(1L, false);
+
+        CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
+                "Fantasy", "Legal", false, AbvtexSealType.NAO_POSSUI
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.updateGeneral(1L, dto);
+
+        verifyNoInteractions(inspectionService);
     }
 
     @Test

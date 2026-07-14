@@ -18,6 +18,8 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     boolean existsByCustomerId(Long customerId);
 
+    List<Inspection> findByCustomerIdAndIsActiveTrue(Long customerId);
+
     @Query("""
     SELECT i FROM Inspection i
     JOIN i.customer c

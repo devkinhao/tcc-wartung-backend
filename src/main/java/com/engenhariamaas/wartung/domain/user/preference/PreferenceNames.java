@@ -7,4 +7,5 @@ public final class PreferenceNames {
     public static final String LANGUAGE = "LANGUAGE";
     public static final String THEME = "THEME";
     public static final String SHOW_NOTIFICATIONS = "SHOW_NOTIFICATIONS";
+    public static final String CHATBOT_ENABLED = "CHATBOT_ENABLED";
 }

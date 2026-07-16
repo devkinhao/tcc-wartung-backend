@@ -39,7 +39,8 @@ public class UserService {
     private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
             PreferenceNames.LANGUAGE, "pt_BR",
             PreferenceNames.THEME, "light",
-            PreferenceNames.SHOW_NOTIFICATIONS, "true"
+            PreferenceNames.SHOW_NOTIFICATIONS, "true",
+            PreferenceNames.CHATBOT_ENABLED, "true"
     );
 
     @Transactional(readOnly = true)

@@ -30,7 +30,7 @@ public record UserResponseDTO(
                         .stream()
                         .map(Permission::getName)
                         .collect(Collectors.toSet()),
-                "/users/" + user.getId() + "/avatar"
+                user.getAvatar() != null ? "/users/" + user.getId() + "/avatar" : null
         );
     }
 }

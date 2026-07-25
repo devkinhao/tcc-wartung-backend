@@ -183,6 +183,16 @@ public class UserService {
     }
 
     @Transactional
+    public void removeMyAvatar(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setAvatar(null);
+        user.setAvatarContentType(null);
+    }
+
+    @Transactional
     public void updatePermissions(Long userId, Set<String> permissionNames) {
 
         User user = userRepository.findById(userId)

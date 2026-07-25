@@ -84,6 +84,13 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<Void> removeMyAvatar(Authentication authentication) {
+        String username = authentication.getName();
+        userService.removeMyAvatar(username);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/reset-password")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> resetPassword(@PathVariable Long id, @RequestBody @Valid UserResetPasswordRequestDTO dto) {

@@ -3,6 +3,8 @@ package com.engenhariamaas.wartung.domain.notification;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationResponseDTO;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
+import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +19,7 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final UserPreferenceRepository userPreferenceRepository;
 
     @Transactional(readOnly = true)
     public Page<NotificationResponseDTO> findAll(Long userId, Boolean onlyUnread, Pageable pageable) {
@@ -55,6 +58,10 @@ public class NotificationService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
+        if (!notificationsEnabled(userId)) {
+            return;
+        }
+
         Notification notification = new Notification();
         notification.setUser(user);
         notification.setType(type);
@@ -63,5 +70,11 @@ public class NotificationService {
         notification.setReferenceId(referenceId);
 
         notificationRepository.save(notification);
+    }
+
+    private boolean notificationsEnabled(Long userId) {
+        return userPreferenceRepository.findByUserIdAndName(userId, PreferenceNames.SHOW_NOTIFICATIONS)
+                .map(preference -> !"false".equalsIgnoreCase(preference.getValue()))
+                .orElse(true);
     }
 }

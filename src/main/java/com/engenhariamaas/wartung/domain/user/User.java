@@ -3,7 +3,9 @@ package com.engenhariamaas.wartung.domain.user;
 import com.engenhariamaas.wartung.domain.user.permission.Permission;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -47,6 +49,10 @@ public class User {
 
     @Column(name = "TIP_CONTEUDO_AVATAR", length = 100)
     private String avatarContentType;
+
+    @CreationTimestamp
+    @Column(name = "DAT_INSERCAO", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

@@ -52,7 +52,17 @@ public class NotificationScheduler {
                     ? NotificationType.INSPECTION_EXPIRED
                     : NotificationType.INSPECTION_NEAR_EXPIRATION;
 
+            // Data em que a inspeção passou a entrar na janela de alerta (vencida ou próxima).
+            LocalDate alertStart = inspection.getExpirationDate().minusDays(alertDays);
+
             for (User user : recipients) {
+                // Usuários criados depois que a inspeção já estava na janela de alerta não recebem
+                // o backlog retroativo: só passam a ser notificados sobre inspeções cuja janela de
+                // alerta começa a partir da criação da conta.
+                if (user.getCreatedAt().toLocalDate().isAfter(alertStart)) {
+                    continue;
+                }
+
                 notifyIfNotDuplicated(inspection, type, user);
             }
         }

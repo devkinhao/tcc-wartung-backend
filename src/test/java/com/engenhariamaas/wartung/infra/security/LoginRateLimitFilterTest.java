@@ -51,6 +51,23 @@ class LoginRateLimitFilterTest {
     }
 
     @Test
+    void setsRetryAfterHeaderWhenBlocked() throws Exception {
+        FilterChain filterChain = mock(FilterChain.class);
+        String ip = "10.0.0.8";
+
+        for (int i = 0; i < 5; i++) {
+            filter.doFilter(loginRequest(ip), new MockHttpServletResponse(), filterChain);
+        }
+
+        MockHttpServletResponse blockedResponse = new MockHttpServletResponse();
+        filter.doFilter(loginRequest(ip), blockedResponse, filterChain);
+
+        String retryAfter = blockedResponse.getHeader("Retry-After");
+        assertThat(retryAfter).isNotNull();
+        assertThat(Long.parseLong(retryAfter)).isBetween(1L, 12L);
+    }
+
+    @Test
     void tracksLimitsIndependentlyPerIp() throws Exception {
         FilterChain filterChain = mock(FilterChain.class);
 

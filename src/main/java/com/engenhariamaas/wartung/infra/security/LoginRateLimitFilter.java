@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.infra.security;
 import com.engenhariamaas.wartung.infra.exception.JsonErrorResponseWriter;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
+import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,12 +51,20 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                         .addLimit(Bandwidth.builder().capacity(LIMIT).refillGreedy(LIMIT, WINDOW).build())
                         .build());
 
-        if (bucket.tryConsume(1)) {
+        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
+        if (probe.isConsumed()) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        JsonErrorResponseWriter.write(response, 429, "Too Many Requests", "Too many login attempts. Try again later.");
+        // Arredonda pra cima: o cliente deve esperar pelo menos esse tanto antes de
+        // reenviar, nunca menos (arredondar pra baixo liberaria o retry cedo demais).
+        long nanosToWait = probe.getNanosToWaitForRefill();
+        long retryAfterSeconds = Math.max(1, (nanosToWait + 999_999_999) / 1_000_000_000);
+        response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
+
+        JsonErrorResponseWriter.write(response, 429, "Too Many Requests",
+                "Too many login attempts. Try again in " + retryAfterSeconds + " seconds.");
     }
 
     private boolean isLoginRequest(HttpServletRequest request) {

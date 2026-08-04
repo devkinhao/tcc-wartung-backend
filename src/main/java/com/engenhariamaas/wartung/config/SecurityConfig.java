@@ -85,6 +85,9 @@ public class SecurityConfig {
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         // Permite todos os headers (incluindo o Authorization que seu interceptor axios envia)
         configuration.setAllowedHeaders(List.of("*"));
+        // Sem isso, Retry-After não é um header CORS-safelisted por padrão — o browser
+        // recebe a resposta mas o JS do frontend não consegue ler o header (fica undefined).
+        configuration.setExposedHeaders(List.of("Retry-After"));
         // Permite o envio de cookies/credenciais se necessário
         configuration.setAllowCredentials(true);
 

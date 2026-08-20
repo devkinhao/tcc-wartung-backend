@@ -1,9 +1,13 @@
 package com.engenhariamaas.wartung.controllers.auth;
 
+import com.engenhariamaas.wartung.controllers.auth.dto.ForgotPasswordRequestDTO;
 import com.engenhariamaas.wartung.controllers.auth.dto.LoginRequestDTO;
 import com.engenhariamaas.wartung.controllers.auth.dto.LoginResponseDTO;
+import com.engenhariamaas.wartung.controllers.auth.dto.ResetPasswordRequestDTO;
+import com.engenhariamaas.wartung.domain.user.passwordreset.PasswordResetService;
 import com.engenhariamaas.wartung.infra.security.JwtTokenUtil;
 import com.engenhariamaas.wartung.infra.security.UserDetailsImpl;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +27,7 @@ public class AuthenticationController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request) {
@@ -43,5 +48,17 @@ public class AuthenticationController {
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO request) {
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 }

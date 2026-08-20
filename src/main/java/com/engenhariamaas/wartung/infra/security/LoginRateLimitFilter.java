@@ -18,8 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Limita tentativas de login por IP para dificultar ataques de força bruta.
- * Aplica-se apenas a POST /auth/login (ver SecurityConfig).
+ * Limita tentativas por IP em endpoints sensíveis de autenticação, para dificultar
+ * ataques de força bruta em POST /auth/login e de spam/enumeração de e-mail em
+ * POST /auth/forgot-password (ver SecurityConfig).
  *
  * <p>A chave é {@link HttpServletRequest#getRemoteAddr()}, não um cabeçalho
  * como {@code X-Forwarded-For}: sem um proxy reverso confiável na frente da
@@ -41,12 +42,16 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        if (!isLoginRequest(request)) {
+        if (!isRateLimitedRequest(request)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        Bucket bucket = bucketsByIp.computeIfAbsent(request.getRemoteAddr(), ip ->
+        // Buckets separados por rota (mesmo IP não compartilha limite entre
+        // /auth/login e /auth/forgot-password).
+        String bucketKey = request.getRemoteAddr() + ":" + request.getRequestURI();
+
+        Bucket bucket = bucketsByIp.computeIfAbsent(bucketKey, key ->
                 Bucket.builder()
                         .addLimit(Bandwidth.builder().capacity(LIMIT).refillGreedy(LIMIT, WINDOW).build())
                         .build());
@@ -67,8 +72,12 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                 "Too many login attempts. Try again in " + retryAfterSeconds + " seconds.");
     }
 
-    private boolean isLoginRequest(HttpServletRequest request) {
-        return "POST".equalsIgnoreCase(request.getMethod()) && "/auth/login".equals(request.getRequestURI());
+    private boolean isRateLimitedRequest(HttpServletRequest request) {
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        String uri = request.getRequestURI();
+        return "/auth/login".equals(uri) || "/auth/forgot-password".equals(uri);
     }
 
     /**

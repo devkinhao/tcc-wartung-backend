@@ -9,6 +9,12 @@
 #   JWT_SECRET       (obrigatório, sem default - use uma string aleatória forte, ex: openssl rand -hex 32)
 #   JWT_EXPIRATION   (opcional, default: 28800000 = 8h, em milissegundos)
 #   CORS_ALLOWED_ORIGINS (opcional, default: http://localhost:5173 - lista separada por vírgula em produção)
+#   MAIL_HOST        (obrigatório para o fluxo de "esqueci minha senha" funcionar, ex: smtp.gmail.com)
+#   MAIL_PORT        (opcional, default: 587)
+#   MAIL_USERNAME    (obrigatório junto de MAIL_HOST, usuário SMTP)
+#   MAIL_PASSWORD    (obrigatório junto de MAIL_HOST, senha/app-password SMTP)
+#   MAIL_FROM        (opcional, default: MAIL_USERNAME - endereço de remetente exibido)
+#   FRONTEND_URL     (opcional, default: http://localhost:5173 - usado para montar o link de redefinição de senha)
 #
 # Exemplo (PowerShell, sessão atual):
 #   $env:DB_PASSWORD = "sua-senha-local"

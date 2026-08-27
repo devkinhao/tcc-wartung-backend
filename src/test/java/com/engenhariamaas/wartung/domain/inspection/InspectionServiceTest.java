@@ -13,6 +13,7 @@ import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,7 +51,7 @@ class InspectionServiceTest {
     @Test
     void createShouldRejectExpirationDateNotAfterInspectionDate() {
         LocalDate date = LocalDate.of(2026, 1, 10);
-        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(date, date, "obs", 1L);
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(date, date, "obs", null, 1L);
 
         assertThatThrownBy(() -> inspectionService.create(1L, dto))
                 .isInstanceOf(BusinessException.class)
@@ -66,6 +67,7 @@ class InspectionServiceTest {
                 LocalDate.of(2026, 1, 10),
                 LocalDate.of(2026, 1, 5),
                 "obs",
+                null,
                 1L
         );
 
@@ -76,7 +78,7 @@ class InspectionServiceTest {
     @Test
     void updateShouldRejectExpirationDateNotAfterInspectionDate() {
         LocalDate date = LocalDate.of(2026, 1, 10);
-        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs", true);
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs", null, true);
 
         assertThatThrownBy(() -> inspectionService.update(1L, dto))
                 .isInstanceOf(BusinessException.class)
@@ -94,7 +96,7 @@ class InspectionServiceTest {
         ServiceType serviceType = new ServiceType(1L, "Service");
 
         InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", 1L
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -103,6 +105,95 @@ class InspectionServiceTest {
         inspectionService.create(1L, dto);
 
         assertThat(customer.getIsCustomer()).isTrue();
+    }
+
+    @Test
+    void createShouldPersistArtNumberOnInspection() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        ServiceType serviceType = new ServiceType(1L, "Service");
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
+
+        inspectionService.create(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getArtNumber()).isEqualTo("10154894-9");
+    }
+
+    @Test
+    void createShouldStoreNullArtNumberWhenNotProvided() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        ServiceType serviceType = new ServiceType(1L, "Service");
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
+
+        inspectionService.create(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getArtNumber()).isNull();
+    }
+
+    @Test
+    void createShouldPersistLegacySevenDigitArtNumber() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        ServiceType serviceType = new ServiceType(1L, "Service");
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "0154894-9", 1L
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
+
+        inspectionService.create(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getArtNumber()).isEqualTo("0154894-9");
+    }
+
+    @Test
+    void updateShouldPersistArtNumberOnInspection() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", true
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.update(1L, dto);
+
+        assertThat(inspection.getArtNumber()).isEqualTo("10154894-9");
     }
 
     @Test
@@ -118,7 +209,7 @@ class InspectionServiceTest {
         inspection.setServiceType(new ServiceType(1L, "Service"));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", true
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -142,7 +233,7 @@ class InspectionServiceTest {
         inspection.setServiceType(new ServiceType(1L, "Service"));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", false
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, false
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));

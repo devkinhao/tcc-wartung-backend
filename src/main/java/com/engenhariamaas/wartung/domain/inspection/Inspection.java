@@ -40,6 +40,9 @@ public class Inspection {
     @Column(name = "DES_OBSERVACOES", length = 100)
     private String notes;
 
+    @Column(name = "NUM_ART_CREASC", length = 20)
+    private String artNumber;
+
     @Column(name = "LOG_ATIVO")
     private Boolean isActive = true;
 

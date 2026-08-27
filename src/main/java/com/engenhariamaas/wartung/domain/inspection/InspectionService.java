@@ -106,6 +106,7 @@ public class InspectionService {
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
+        inspection.setArtNumber(dto.artNumber());
         inspection.setIsActive(dto.isActive());
 
         User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
@@ -142,6 +143,7 @@ public class InspectionService {
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
+        inspection.setArtNumber(dto.artNumber());
 
         return inspection;
     }

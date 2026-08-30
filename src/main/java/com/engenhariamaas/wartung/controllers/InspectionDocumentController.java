@@ -1,7 +1,6 @@
 package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentService;
-import com.engenhariamaas.wartung.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -11,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -34,12 +32,11 @@ public class InspectionDocumentController {
     }
 
     @PostMapping()
-    public ResponseEntity<InspectionDocumentResponseDTO> upload(@PathVariable Long inspectionId,
-                                                                @RequestParam String description,
-                                                                @RequestParam MultipartFile file) throws IOException {
+    public ResponseEntity<List<InspectionDocumentResponseDTO>> upload(@PathVariable Long inspectionId,
+                                                                      @RequestParam List<MultipartFile> files) {
 
-        InspectionDocumentResponseDTO dto = documentService.create(inspectionId, new InspectionDocumentRequestDTO(description, file));
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        List<InspectionDocumentResponseDTO> created = documentService.createAll(inspectionId, files);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping("/{id}/download")

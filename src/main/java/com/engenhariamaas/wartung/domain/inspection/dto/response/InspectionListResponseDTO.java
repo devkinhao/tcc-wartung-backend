@@ -1,11 +1,15 @@
 package com.engenhariamaas.wartung.domain.inspection.dto.response;
 
+import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 
 import java.time.LocalDate;
 
 public record InspectionListResponseDTO(Long id,
                                         String customerLegalName,
+                                        String customerMobilePhone,
+                                        String customerEmail,
+                                        String customerCity,
                                         LocalDate inspectionDate,
                                         String serviceTypeName,
                                         String notes,
@@ -14,9 +18,19 @@ public record InspectionListResponseDTO(Long id,
     public InspectionListResponseDTO(Inspection inspection) {
         this(inspection.getId(),
                 inspection.getCustomer().getLegalName(),
+                inspection.getCustomer().getMobilePhone(),
+                inspection.getCustomer().getEmail(),
+                cityNameOf(inspection.getCustomer()),
                 inspection.getInspectionDate(),
                 inspection.getServiceType().getName(),
                 inspection.getNotes(),
                 inspection.getExpirationDate());
+    }
+
+    private static String cityNameOf(Customer customer) {
+        if (customer.getAddress() == null || customer.getAddress().getCity() == null) {
+            return null;
+        }
+        return customer.getAddress().getCity().getName();
     }
 }

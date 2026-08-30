@@ -3,7 +3,6 @@ package com.engenhariamaas.wartung.domain.inspectionDocument;
 import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
-import com.engenhariamaas.wartung.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.wartung.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -12,7 +11,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,14 +64,14 @@ class InspectionDocumentServiceTest {
     }
 
     @Test
-    void createShouldThrowWhenInspectionNotFound() {
-        InspectionDocumentRequestDTO dto = new InspectionDocumentRequestDTO(
-                "description", new MockMultipartFile("file", "report.pdf", "application/pdf", new byte[]{1, 2, 3})
+    void createAllShouldThrowWhenInspectionNotFound() {
+        List<MultipartFile> files = List.of(
+                new MockMultipartFile("files", "report.pdf", "application/pdf", new byte[]{1, 2, 3})
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> inspectionDocumentService.create(1L, dto))
+        assertThatThrownBy(() -> inspectionDocumentService.createAll(1L, files))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Inspection not found");
     }

@@ -2,6 +2,8 @@ package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
@@ -43,6 +45,17 @@ public class InspectionController {
     @PatchMapping("/{id}")
     public ResponseEntity<InspectionDetailResponseDTO> update(@PathVariable Long id, @Valid @RequestBody InspectionUpdateRequestDTO dto) {
         return ResponseEntity.ok(inspectionService.update(id, dto));
+    }
+
+    @PostMapping("/{id}/renew")
+    public ResponseEntity<InspectionDetailResponseDTO> renew(@PathVariable Long id, @Valid @RequestBody InspectionRenewRequestDTO dto) {
+        InspectionDetailResponseDTO renewed = inspectionService.renew(id, dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(renewed);
+    }
+
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<InspectionDetailResponseDTO> deactivate(@PathVariable Long id, @Valid @RequestBody InspectionDeactivateRequestDTO dto) {
+        return ResponseEntity.ok(inspectionService.deactivate(id, dto));
     }
 
     @DeleteMapping("/{id}")

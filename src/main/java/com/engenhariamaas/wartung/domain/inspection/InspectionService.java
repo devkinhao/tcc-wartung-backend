@@ -6,7 +6,10 @@ import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
@@ -36,14 +39,7 @@ public class InspectionService {
 
     @Transactional(readOnly = true)
     public InspectionDetailResponseDTO findById(Long id) {
-        Inspection inspection = inspectionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
-
-        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
-
-        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(findOrThrow(id));
     }
 
     @Transactional(readOnly = true)
@@ -62,46 +58,35 @@ public class InspectionService {
     @Transactional
     public InspectionDetailResponseDTO create(Long customerId, InspectionCreateRequestDTO dto) {
 
-        if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
-        }
+        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
 
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
-        if (!Boolean.TRUE.equals(customer.getIsCustomer())) {
-            customer.setIsCustomer(true);
-        }
+        markAsCustomer(customer);
 
         ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
 
-        Inspection inspection = createEntityFromDto(dto);
+        Inspection inspection = new Inspection();
         inspection.setCustomer(customer);
         inspection.setServiceType(serviceType);
+        inspection.setInspectionDate(dto.inspectionDate());
+        inspection.setExpirationDate(dto.expirationDate());
+        inspection.setNotes(dto.notes());
+        inspection.setArtNumber(dto.artNumber());
 
         inspectionRepository.save(inspection);
 
-        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
-
-        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(inspection);
     }
 
     @Transactional
     public InspectionDetailResponseDTO update(Long id, InspectionUpdateRequestDTO dto) {
 
-        if (!dto.expirationDate().isAfter(dto.inspectionDate())) {
-            throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
-        }
+        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
 
-        Inspection inspection = inspectionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
-
-        if (Boolean.TRUE.equals(dto.isActive()) && !Boolean.TRUE.equals(inspection.getCustomer().getIsCustomer())) {
-            inspection.getCustomer().setIsCustomer(true);
-        }
+        Inspection inspection = findOrThrow(id);
 
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
@@ -109,24 +94,70 @@ public class InspectionService {
         inspection.setArtNumber(dto.artNumber());
         inspection.setIsActive(dto.isActive());
 
-        User createdBy = userRepository.findById(inspection.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(inspection.getUpdatedBy()).orElse(null);
+        if (Boolean.TRUE.equals(dto.isActive())) {
+            // Reativar limpa o motivo de encerramento anterior.
+            inspection.setDeactivationReason(null);
+            markAsCustomer(inspection.getCustomer());
+        }
 
         inspectionRepository.saveAndFlush(inspection);
-        return new InspectionDetailResponseDTO(inspection, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(inspection);
+    }
+
+    @Transactional
+    public InspectionDetailResponseDTO renew(Long id, InspectionRenewRequestDTO dto) {
+
+        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
+
+        Inspection previous = findOrThrow(id);
+
+        if (Boolean.TRUE.equals(previous.getIsRenewed())) {
+            throw new BusinessException("This inspection has already been renewed", "INSPECTION_ALREADY_RENEWED");
+        }
+
+        Inspection renewed = new Inspection();
+        renewed.setCustomer(previous.getCustomer());
+        renewed.setServiceType(previous.getServiceType());
+        renewed.setInspectionDate(dto.inspectionDate());
+        renewed.setExpirationDate(dto.expirationDate());
+        renewed.setNotes(dto.notes());
+        renewed.setArtNumber(dto.artNumber());
+
+        markAsCustomer(previous.getCustomer());
+
+        inspectionRepository.save(renewed);
+
+        previous.setIsRenewed(true);
+        previous.setIsActive(false);
+
+        inspectionRepository.saveAndFlush(renewed);
+
+        return toDetailDTO(renewed);
+    }
+
+    @Transactional
+    public InspectionDetailResponseDTO deactivate(Long id, InspectionDeactivateRequestDTO dto) {
+        Inspection inspection = findOrThrow(id);
+
+        inspection.setIsActive(false);
+        inspection.setDeactivationReason(dto.reason());
+
+        inspectionRepository.saveAndFlush(inspection);
+        return toDetailDTO(inspection);
     }
 
     @Transactional
     public void deactivateAllByCustomerId(Long customerId) {
         inspectionRepository.findByCustomerIdAndIsActiveTrue(customerId)
-                .forEach(inspection -> inspection.setIsActive(false));
+                .forEach(inspection -> {
+                    inspection.setIsActive(false);
+                    inspection.setDeactivationReason(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
+                });
     }
 
     @Transactional
     public void delete(Long id) {
-        Inspection inspection = inspectionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+        Inspection inspection = findOrThrow(id);
 
         if (documentRepository.existsByInspectionId(id)) {
             throw new BusinessException("Cannot delete an inspection with linked documents. Remove the documents first.", "INSPECTION_HAS_DOCUMENTS");
@@ -135,20 +166,35 @@ public class InspectionService {
         inspectionRepository.delete(inspection);
     }
 
-    /* DTO to Entity converter */
+    // ── Helpers ──────────────────────────────────────────────────────────────
 
-    private Inspection createEntityFromDto(InspectionCreateRequestDTO dto) {
+    private Inspection findOrThrow(Long id) {
+        return inspectionRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+    }
 
-        Inspection inspection = new Inspection();
-        inspection.setInspectionDate(dto.inspectionDate());
-        inspection.setExpirationDate(dto.expirationDate());
-        inspection.setNotes(dto.notes());
-        inspection.setArtNumber(dto.artNumber());
+    private void requireExpirationAfterInspection(LocalDate inspectionDate, LocalDate expirationDate) {
+        if (!expirationDate.isAfter(inspectionDate)) {
+            throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
+        }
+    }
 
-        return inspection;
+    private void markAsCustomer(Customer customer) {
+        if (!Boolean.TRUE.equals(customer.getIsCustomer())) {
+            customer.setIsCustomer(true);
+        }
+    }
+
+    private InspectionDetailResponseDTO toDetailDTO(Inspection inspection) {
+        return new InspectionDetailResponseDTO(
+                inspection,
+                usernameOf(inspection.getCreatedBy()),
+                usernameOf(inspection.getUpdatedBy()));
+    }
+
+    private String usernameOf(Long userId) {
+        if (userId == null) return null;
+        return userRepository.findById(userId).map(User::getUsername).orElse(null);
     }
 
 }
-
-
-

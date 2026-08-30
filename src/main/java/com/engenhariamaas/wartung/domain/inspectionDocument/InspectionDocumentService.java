@@ -3,13 +3,13 @@ package com.engenhariamaas.wartung.domain.inspectionDocument;
 import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
-import com.engenhariamaas.wartung.domain.inspectionDocument.dto.request.InspectionDocumentRequestDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import com.engenhariamaas.wartung.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -36,11 +36,15 @@ public class InspectionDocumentService {
                 .toList();
     }
 
+    /** Anexa um ou mais arquivos a uma inspeção, numa única transação. */
     @Transactional
-    public InspectionDocumentResponseDTO create(Long inspectionId, InspectionDocumentRequestDTO dto) throws IOException {
-        InspectionDocument document = createEntityFromDto(inspectionId, dto);
-        documentRepository.save(document);
-        return new InspectionDocumentResponseDTO(document);
+    public List<InspectionDocumentResponseDTO> createAll(Long inspectionId, List<MultipartFile> files) {
+        Inspection inspection = inspectionRepository.findById(inspectionId)
+                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+
+        return files.stream()
+                .map(file -> saveDocument(inspection, file))
+                .toList();
     }
 
     @Transactional
@@ -63,24 +67,26 @@ public class InspectionDocumentService {
         }
     }
 
-    /* DTO to Entity converter */
-
-    private InspectionDocument createEntityFromDto(Long inspectionId, InspectionDocumentRequestDTO dto) throws IOException {
-        fileUploadValidator.validateSize(dto.file());
-        fileUploadValidator.validateExtension(dto.file());
-
-        Inspection inspection = inspectionRepository.findById(inspectionId)
-                .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+    private InspectionDocumentResponseDTO saveDocument(Inspection inspection, MultipartFile file) {
+        fileUploadValidator.validateSize(file);
+        fileUploadValidator.validateExtension(file);
 
         InspectionDocument document = new InspectionDocument();
         document.setInspection(inspection);
-        document.setDescription(dto.description());
-        document.setName(dto.file().getOriginalFilename());
-        document.setContent(CompressionUtil.compress(dto.file().getBytes()));
-        document.setSize((int) dto.file().getSize());
+        document.setName(file.getOriginalFilename());
+        document.setContent(compress(file));
+        document.setSize((int) file.getSize());
         document.setUploadDate(LocalDateTime.now());
 
-        return document;
+        documentRepository.save(document);
+        return new InspectionDocumentResponseDTO(document);
+    }
+
+    private byte[] compress(MultipartFile file) {
+        try {
+            return CompressionUtil.compress(file.getBytes());
+        } catch (IOException e) {
+            throw new IllegalStateException("Error reading uploaded file", e);
+        }
     }
 }
-

@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.inspection;
 
 import com.engenhariamaas.wartung.domain.customer.Customer;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import jakarta.persistence.*;
@@ -37,7 +38,7 @@ public class Inspection {
     @Column(name = "DAT_VENCIMENTO", nullable = false)
     private LocalDate expirationDate;
 
-    @Column(name = "DES_OBSERVACOES", length = 100)
+    @Column(name = "DES_OBSERVACOES", length = 255)
     private String notes;
 
     @Column(name = "NUM_ART_CREASC", length = 20)
@@ -48,6 +49,11 @@ public class Inspection {
 
     @Column(name = "LOG_RENOVADA")
     private Boolean isRenewed = false;
+
+    /** Preenchido quando a inspeção é encerrada sem renovação (isActive = false). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "TIP_MOTIVO_INATIVACAO", length = 30)
+    private InspectionDeactivationReason deactivationReason;
 
     @CreationTimestamp
     @Column(name = "DAT_INSERCAO")

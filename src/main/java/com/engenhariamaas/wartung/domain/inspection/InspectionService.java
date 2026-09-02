@@ -20,7 +20,9 @@ import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,8 +52,16 @@ public class InspectionService {
         int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
         LocalDate alertThreshold = today.plusDays(alertDays);
 
+        // A listagem é primariamente a visão de ação (inspeções vivas). As
+        // arquivadas — renovadas ou encerradas — continuam pesquisáveis, mas
+        // sempre no fim: ordena por isActive desc antes do sort escolhido.
+        Pageable archivedLast = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Order.desc("isActive")).and(pageable.getSort()));
+
         return inspectionRepository
-                .search(normalizedSearch, normalizedStatus, today, alertThreshold, pageable)
+                .search(normalizedSearch, normalizedStatus, today, alertThreshold, archivedLast)
                 .map(InspectionListResponseDTO::new);
     }
 

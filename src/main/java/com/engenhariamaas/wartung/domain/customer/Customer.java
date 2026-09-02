@@ -54,9 +54,6 @@ public class Customer {
     @Column(name = "LOG_CLIENTE")
     private Boolean isCustomer = true;
 
-    @Column(name = "LOG_ATIVO")
-    private Boolean isActive = true;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "TIP_SELO_ABVTEX")
     private AbvtexSealType abvtexSeal;

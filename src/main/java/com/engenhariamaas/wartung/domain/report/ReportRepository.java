@@ -17,9 +17,6 @@ import java.util.List;
  * <p>Usa JPQL (não native query) para aproveitar o mapeamento de entidades
  * e evitar repetir nomes de colunas. A projeção via construtor garante
  * que apenas os campos necessários sejam carregados.
- *
- * <p>O filtro {@code c.isActive = true} é redundante com o {@code @Where}
- * do Hibernate, mas está explícito para deixar a intenção clara nas queries.
  */
 @Repository
 public interface ReportRepository extends JpaRepository<Customer, Long> {
@@ -27,7 +24,7 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
     // ── Relatório 1 — Empresas ───────────────────────────────────────────────
 
     /**
-     * Retorna empresas ativas com filtros opcionais.
+     * Retorna empresas com filtros opcionais.
      *
      * @param isCustomer  {@code null} = todas | {@code true} = apenas clientes |
      *                    {@code false} = apenas não-clientes
@@ -53,8 +50,7 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 c.address.city.name
             )
             FROM Customer c
-            WHERE c.isActive = true
-              AND (:isCustomer IS NULL OR c.isCustomer = :isCustomer)
+            WHERE (:isCustomer IS NULL OR c.isCustomer = :isCustomer)
               AND (:abvtexSeal IS NULL OR CAST(c.abvtexSeal AS string) = :abvtexSeal)
               AND (:city IS NULL OR c.address.city.name = :city)
             ORDER BY c.legalName ASC
@@ -69,8 +65,8 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
     // ── Relatório 2 — Vencimentos por mês / cliente (próximos 12 meses) ──────
 
     /**
-     * Retorna inspeções ativas de clientes ativos que vencem
-     * nos próximos 12 meses, ordenadas por (ano, mês, cliente).
+     * Retorna inspeções ativas de clientes que vencem nos próximos 12 meses,
+     * ordenadas por (ano, mês, cliente).
      *
      * <p>A ordenação garante que os grupos do .jrxml se formem corretamente
      * sem necessidade de ordenação adicional no service.
@@ -87,7 +83,6 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
             )
             FROM Inspection i
             WHERE i.isActive = true
-              AND i.customer.isActive = true
               AND i.customer.isCustomer = true
               AND i.expirationDate >= :today
               AND i.expirationDate < :maxDate
@@ -106,8 +101,8 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
     // ── Relatório 3 — Inspeções vencidas por cliente ─────────────────────────
 
     /**
-     * Retorna inspeções ativas de clientes ativos com vencimento anterior
-     * a hoje, ordenadas por (cliente, data de vencimento).
+     * Retorna inspeções ativas de clientes com vencimento anterior a hoje,
+     * ordenadas por (cliente, data de vencimento).
      */
     @Query("""
             SELECT new com.engenhariamaas.wartung.domain.report.dto.InspectionOverdueReportItemDTO(
@@ -119,7 +114,6 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
             )
             FROM Inspection i
             WHERE i.isActive = true
-              AND i.customer.isActive = true
               AND i.customer.isCustomer = true
               AND i.expirationDate < CURRENT_DATE
             ORDER BY

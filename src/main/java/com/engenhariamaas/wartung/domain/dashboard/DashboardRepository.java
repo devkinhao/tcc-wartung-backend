@@ -14,12 +14,12 @@ import java.util.List;
  * Repositório dedicado às consultas analíticas do dashboard.
  * Usa native queries para eficiência máxima — sem carregar entidades completas.
  *
- * <p>Todas as queries respeitam {@code LOG_ATIVO = true} explicitamente,
- * pois o filtro {@code @Where} do Hibernate não é aplicado em native queries.
+ * <p>As queries filtram {@code i.log_ativo = true} (inspeção viva) explicitamente,
+ * já que native queries não passam pelo mapeamento das entidades.
  *
- * <p>Queries 1, 2 e 3 incluem JOIN com {@code cliente} para garantir que apenas
- * inspeções de empresas ativas e marcadas como cliente sejam contabilizadas.
- * A query 4 também considera apenas empresas ativas marcadas como cliente.
+ * <p>Queries 1, 2 e 3 incluem JOIN com {@code cliente} para contabilizar apenas
+ * inspeções de empresas marcadas como cliente ({@code log_cliente = true}); a
+ * query 4 conta as próprias empresas nessa condição.
  */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
@@ -35,7 +35,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             FROM inspecao i
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
-              AND c.log_ativo = true
               AND c.log_cliente = true
             """, nativeQuery = true)
     InspectionStatusProjection findInspectionStatus(@Param("alertThreshold") LocalDate alertThreshold);
@@ -51,7 +50,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             FROM inspecao i
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
-              AND c.log_ativo = true
               AND c.log_cliente = true
               AND i.dat_vencimento >= CURRENT_DATE
               AND i.dat_vencimento <  CURRENT_DATE + INTERVAL '12 months'
@@ -71,7 +69,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             JOIN servico s ON s.cod_servico = i.cod_servico
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
             WHERE i.log_ativo = true
-              AND c.log_ativo = true
               AND c.log_cliente = true
             GROUP BY s.des_servico
             ORDER BY count DESC
@@ -87,8 +84,7 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
                 COUNT(c.cod_cliente) AS count
             FROM cliente c
             JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
-            WHERE c.log_ativo = true
-              AND c.log_cliente = true
+            WHERE c.log_cliente = true
             GROUP BY ci.nom_cidade
             ORDER BY count DESC
             """, nativeQuery = true)

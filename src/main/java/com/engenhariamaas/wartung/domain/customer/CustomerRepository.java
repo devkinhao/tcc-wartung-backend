@@ -29,9 +29,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             ON i.cod_cliente = c.cod_cliente
             AND i.log_ativo = true
             AND c.log_cliente = true
-        WHERE c.log_ativo = true
-          -- Adicionado casting explícito (::text, ::boolean, ::int)
-          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        -- Casting explícito (::text, ::boolean, ::int) para os parâmetros opcionais
+        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:month AS int) IS NULL OR date_part('month', i.dat_vencimento) = :month)
@@ -43,8 +42,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
         FROM cliente c
         JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
         LEFT JOIN inspecao i ON i.cod_cliente = c.cod_cliente AND i.log_ativo = true AND c.log_cliente = true
-        WHERE c.log_ativo = true
-          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:month AS int) IS NULL OR EXTRACT(MONTH FROM i.dat_vencimento) = :month)

@@ -26,7 +26,6 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     SELECT i FROM Inspection i
     JOIN i.customer c
     WHERE i.isActive = true
-      AND c.isActive = true
       AND c.isCustomer = true
       AND i.expirationDate <= :alertThreshold
     """)
@@ -35,16 +34,14 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     /**
      * Listagem de inspeções. Inclui as arquivadas (renovadas ou encerradas) para
      * que o histórico e seus documentos sejam pesquisáveis sem passar pela ficha
-     * da empresa — o serviço as joga para o fim (sort por isActive desc). Empresa
-     * com soft delete (customer.isActive = false) continua fora.
+     * da empresa — o serviço as joga para o fim (sort por isActive desc).
      *
      * O filtro de status (expired/near/ok) é sobre vencimento e só faz sentido
      * para inspeções vivas — quando informado, restringe a isActive = true.
      */
     @Query("""
     SELECT i FROM Inspection i
-    WHERE i.customer.isActive = true
-      AND (:search IS NULL
+    WHERE (:search IS NULL
            OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
            OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
       AND (:status IS NULL

@@ -20,6 +20,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             c.num_cnpj_cliente     AS cnpj,
             ci.nom_cidade          AS city,
             c.log_cliente          AS isCustomer,
+            c.log_ativo            AS isActive,
             c.tip_selo_abvtex      AS abvtexSeal,
             COUNT(i.cod_inspecao)  AS activeInspections,
             MIN(i.dat_vencimento)  AS nextExpirationDate
@@ -29,22 +30,21 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             ON i.cod_cliente = c.cod_cliente
             AND i.log_ativo = true
             AND c.log_cliente = true
-        WHERE c.log_ativo = true
-          -- Adicionado casting explícito (::text, ::boolean, ::int)
-          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        -- Empresas inativas (soft delete) continuam na listagem, sinalizadas por isActive.
+        -- Casting explícito (::text, ::boolean, ::int) para os parâmetros opcionais.
+        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:month AS int) IS NULL OR date_part('month', i.dat_vencimento) = :month)
         GROUP BY
-            c.cod_cliente, c.nom_razao_social, c.num_cnpj_cliente, ci.nom_cidade, c.log_cliente, c.tip_selo_abvtex
+            c.cod_cliente, c.nom_razao_social, c.num_cnpj_cliente, ci.nom_cidade, c.log_cliente, c.log_ativo, c.tip_selo_abvtex
         """,
             countQuery = """
         SELECT COUNT(DISTINCT c.cod_cliente)
         FROM cliente c
         JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
         LEFT JOIN inspecao i ON i.cod_cliente = c.cod_cliente AND i.log_ativo = true AND c.log_cliente = true
-        WHERE c.log_ativo = true
-          AND (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:month AS int) IS NULL OR EXTRACT(MONTH FROM i.dat_vencimento) = :month)

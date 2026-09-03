@@ -11,6 +11,7 @@ import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -149,7 +150,7 @@ class CustomerServiceTest {
 
         customerService.updateGeneral(1L, dto);
 
-        verify(inspectionService).deactivateAllByCustomerId(1L);
+        verify(inspectionService).deactivateAllByCustomerId(1L, InspectionDeactivationReason.CUSTOMER_INACTIVATED);
     }
 
     @Test

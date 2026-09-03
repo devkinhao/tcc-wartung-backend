@@ -13,6 +13,7 @@ import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -56,6 +57,7 @@ public class CustomerService {
                         p.getCnpj(),
                         p.getCity(),
                         p.getIsCustomer(),
+                        Boolean.TRUE.equals(p.getIsActive()),
                         p.getAbvtexSeal() != null ? AbvtexSealType.valueOf(p.getAbvtexSeal()) : AbvtexSealType.NAO_POSSUI,
                         p.getActiveInspections(),
                         p.getNextExpirationDate()
@@ -88,7 +90,7 @@ public class CustomerService {
         applyGeneralUpdate(dto, customer);
 
         if (wasCustomer && !Boolean.TRUE.equals(customer.getIsCustomer())) {
-            inspectionService.deactivateAllByCustomerId(id);
+            inspectionService.deactivateAllByCustomerId(id, InspectionDeactivationReason.CUSTOMER_INACTIVATED);
         }
 
         User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);

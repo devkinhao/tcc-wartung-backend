@@ -148,21 +148,47 @@ public class InspectionService {
     @Transactional
     public InspectionDetailResponseDTO deactivate(Long id, InspectionDeactivateRequestDTO dto) {
         Inspection inspection = findOrThrow(id);
+        InspectionDeactivationReason reason = dto.reason();
 
         inspection.setIsActive(false);
-        inspection.setDeactivationReason(dto.reason());
-
+        inspection.setDeactivationReason(reason);
         inspectionRepository.saveAndFlush(inspection);
+
+        if (isCompanyLevel(reason)) {
+            applyCompanyLevelDeactivation(inspection.getCustomer(), reason);
+        }
+
         return toDetailDTO(inspection);
     }
 
     @Transactional
-    public void deactivateAllByCustomerId(Long customerId) {
+    public void deactivateAllByCustomerId(Long customerId, InspectionDeactivationReason reason) {
         inspectionRepository.findByCustomerIdAndIsActiveTrue(customerId)
                 .forEach(inspection -> {
                     inspection.setIsActive(false);
-                    inspection.setDeactivationReason(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
+                    inspection.setDeactivationReason(reason);
                 });
+    }
+
+    /**
+     * Motivos de nível empresa: além de encerrar a inspeção, refletem na empresa
+     * (deixa de ser cliente e, no caso de encerramento de atividades, é
+     * desativada) e derrubam em cascata as demais inspeções vivas.
+     */
+    private boolean isCompanyLevel(InspectionDeactivationReason reason) {
+        return reason == InspectionDeactivationReason.CUSTOMER_INACTIVATED
+                || reason == InspectionDeactivationReason.COMPANY_CLOSED;
+    }
+
+    private void applyCompanyLevelDeactivation(Customer customer, InspectionDeactivationReason reason) {
+        customer.setIsCustomer(false);
+        if (reason == InspectionDeactivationReason.COMPANY_CLOSED) {
+            customer.setIsActive(false);
+        }
+        customerRepository.save(customer);
+
+        // A inspeção-gatilho já foi salva como inativa e não retorna aqui.
+        deactivateAllByCustomerId(customer.getId(), reason);
     }
 
     @Transactional

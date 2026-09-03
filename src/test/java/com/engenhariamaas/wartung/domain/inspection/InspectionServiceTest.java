@@ -5,7 +5,9 @@ import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
@@ -24,6 +26,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -258,10 +262,97 @@ class InspectionServiceTest {
         when(inspectionRepository.findByCustomerIdAndIsActiveTrue(10L))
                 .thenReturn(List.of(first, second));
 
-        inspectionService.deactivateAllByCustomerId(10L);
+        inspectionService.deactivateAllByCustomerId(10L, InspectionDeactivationReason.CUSTOMER_INACTIVATED);
 
         assertThat(first.getIsActive()).isFalse();
+        assertThat(first.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
         assertThat(second.getIsActive()).isFalse();
+        assertThat(second.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
+    }
+
+    @Test
+    void deactivateWithClientDeclinedShouldNotTouchCustomer() {
+        Customer customer = new Customer();
+        customer.setId(7L);
+        customer.setIsCustomer(true);
+        customer.setIsActive(true);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.deactivate(1L, new InspectionDeactivateRequestDTO(InspectionDeactivationReason.CLIENT_DECLINED));
+
+        assertThat(inspection.getIsActive()).isFalse();
+        assertThat(inspection.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CLIENT_DECLINED);
+        assertThat(customer.getIsCustomer()).isTrue();
+        assertThat(customer.getIsActive()).isTrue();
+        verify(inspectionRepository, never()).findByCustomerIdAndIsActiveTrue(anyLong());
+        verify(customerRepository, never()).save(any());
+    }
+
+    @Test
+    void deactivateWithCustomerInactivatedShouldUnsetIsCustomerButKeepActive() {
+        Customer customer = new Customer();
+        customer.setId(7L);
+        customer.setIsCustomer(true);
+        customer.setIsActive(true);
+
+        Inspection trigger = new Inspection();
+        trigger.setId(1L);
+        trigger.setIsActive(true);
+        trigger.setCustomer(customer);
+        trigger.setServiceType(new ServiceType(1L, "Service"));
+
+        Inspection sibling = new Inspection();
+        sibling.setId(2L);
+        sibling.setIsActive(true);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(trigger));
+        when(inspectionRepository.findByCustomerIdAndIsActiveTrue(7L)).thenReturn(List.of(sibling));
+
+        inspectionService.deactivate(1L, new InspectionDeactivateRequestDTO(InspectionDeactivationReason.CUSTOMER_INACTIVATED));
+
+        assertThat(customer.getIsCustomer()).isFalse();
+        assertThat(customer.getIsActive()).isTrue();
+        assertThat(sibling.getIsActive()).isFalse();
+        assertThat(sibling.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
+        verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void deactivateWithCompanyClosedShouldSoftDeleteCustomerAndCascade() {
+        Customer customer = new Customer();
+        customer.setId(7L);
+        customer.setIsCustomer(true);
+        customer.setIsActive(true);
+
+        Inspection trigger = new Inspection();
+        trigger.setId(1L);
+        trigger.setIsActive(true);
+        trigger.setCustomer(customer);
+        trigger.setServiceType(new ServiceType(1L, "Service"));
+
+        Inspection sibling = new Inspection();
+        sibling.setId(2L);
+        sibling.setIsActive(true);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(trigger));
+        when(inspectionRepository.findByCustomerIdAndIsActiveTrue(7L)).thenReturn(List.of(sibling));
+
+        inspectionService.deactivate(1L, new InspectionDeactivateRequestDTO(InspectionDeactivationReason.COMPANY_CLOSED));
+
+        assertThat(trigger.getIsActive()).isFalse();
+        assertThat(trigger.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.COMPANY_CLOSED);
+        assertThat(customer.getIsCustomer()).isFalse();
+        assertThat(customer.getIsActive()).isFalse();
+        assertThat(sibling.getIsActive()).isFalse();
+        assertThat(sibling.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.COMPANY_CLOSED);
+        verify(customerRepository).save(customer);
     }
 
     @Test

@@ -9,6 +9,7 @@ public record CustomerListResponseDTO(Long id,
                                       String cnpj,
                                       String city,
                                       boolean isCustomer,
+                                      boolean isActive,
                                       AbvtexSealType abvtexSeal,
                                       long activeInspections,
                                       LocalDate nextExpirationDate

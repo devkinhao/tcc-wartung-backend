@@ -9,6 +9,7 @@ public interface CustomerListProjection {
     String getCnpj();
     String getCity();
     Boolean getIsCustomer();
+    Boolean getIsActive();
     String getAbvtexSeal(); // enum vem como String
     Integer getActiveInspections();
     LocalDate getNextExpirationDate();

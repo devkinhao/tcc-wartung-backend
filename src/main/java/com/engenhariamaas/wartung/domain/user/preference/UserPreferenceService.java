@@ -55,7 +55,7 @@ public class UserPreferenceService {
     public UserPreferenceOptionsResponseDTO getAvailableOptions() {
 
         Map<String, List<String>> options = Map.of(
-                PreferenceNames.LANGUAGE, List.of("pt_BR", "en_US", "de_DE"),
+                PreferenceNames.LANGUAGE, List.of("pt_BR", "en_US"),
                 PreferenceNames.THEME, List.of("light", "dark"),
                 PreferenceNames.SHOW_NOTIFICATIONS, List.of("true", "false"),
                 PreferenceNames.CHATBOT_ENABLED, List.of("true", "false")

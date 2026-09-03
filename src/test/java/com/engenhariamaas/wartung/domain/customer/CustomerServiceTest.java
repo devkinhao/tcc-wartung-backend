@@ -22,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -134,16 +135,19 @@ class CustomerServiceTest {
         Customer customer = new Customer();
         customer.setId(id);
         customer.setIsCustomer(isCustomer);
+        customer.setCnpj(CURRENT_CNPJ);
         customer.setAddress(address);
         return customer;
     }
+
+    private static final String CURRENT_CNPJ = "11.111.111/0001-11";
 
     @Test
     void updateGeneralShouldDeactivateInspectionsWhenCustomerStopsBeingCustomer() {
         Customer customer = customerWithAddress(1L, true);
 
         CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
-                "Fantasy", "Legal", false, AbvtexSealType.NAO_POSSUI
+                "Fantasy", "Legal", CURRENT_CNPJ, false, AbvtexSealType.NAO_POSSUI
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -158,7 +162,7 @@ class CustomerServiceTest {
         Customer customer = customerWithAddress(1L, true);
 
         CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
-                "Fantasy", "Legal", true, AbvtexSealType.NAO_POSSUI
+                "Fantasy", "Legal", CURRENT_CNPJ, true, AbvtexSealType.NAO_POSSUI
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -173,7 +177,7 @@ class CustomerServiceTest {
         Customer customer = customerWithAddress(1L, false);
 
         CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
-                "Fantasy", "Legal", false, AbvtexSealType.NAO_POSSUI
+                "Fantasy", "Legal", CURRENT_CNPJ, false, AbvtexSealType.NAO_POSSUI
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -181,6 +185,43 @@ class CustomerServiceTest {
         customerService.updateGeneral(1L, dto);
 
         verifyNoInteractions(inspectionService);
+    }
+
+    @Test
+    void updateGeneralShouldUpdateCnpjWhenNotUsedByAnotherCompany() {
+        Customer customer = customerWithAddress(1L, true);
+        String newCnpj = "22.222.222/0001-22";
+
+        CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
+                "Fantasy", "Legal", newCnpj, true, AbvtexSealType.NAO_POSSUI
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(customerRepository.existsByCnpj(newCnpj)).thenReturn(false);
+
+        customerService.updateGeneral(1L, dto);
+
+        assertThat(customer.getCnpj()).isEqualTo(newCnpj);
+    }
+
+    @Test
+    void updateGeneralShouldRejectCnpjAlreadyUsedByAnotherCompany() {
+        Customer customer = customerWithAddress(1L, true);
+        String takenCnpj = "22.222.222/0001-22";
+
+        CustomerUpdateGeneralRequestDTO dto = new CustomerUpdateGeneralRequestDTO(
+                "Fantasy", "Legal", takenCnpj, true, AbvtexSealType.NAO_POSSUI
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(customerRepository.existsByCnpj(takenCnpj)).thenReturn(true);
+
+        assertThatThrownBy(() -> customerService.updateGeneral(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("CNPJ already exists");
+
+        assertThat(customer.getCnpj()).isEqualTo(CURRENT_CNPJ);
+        verify(customerRepository, never()).saveAndFlush(any());
     }
 
     @Test

@@ -87,6 +87,8 @@ public class CustomerService {
 
         boolean wasCustomer = Boolean.TRUE.equals(customer.getIsCustomer());
 
+        requireCnpjAvailable(dto.cnpj(), customer);
+
         applyGeneralUpdate(dto, customer);
 
         if (wasCustomer && !Boolean.TRUE.equals(customer.getIsCustomer())) {
@@ -180,8 +182,16 @@ public class CustomerService {
     private void applyGeneralUpdate(CustomerUpdateGeneralRequestDTO dto, Customer customer) {
         customer.setFantasyName(dto.fantasyName());
         customer.setLegalName(dto.legalName());
+        customer.setCnpj(dto.cnpj());
         customer.setIsCustomer(dto.isCustomer());
         customer.setAbvtexSeal(dto.abvtexSeal());
+    }
+
+    /** O CNPJ só pode mudar para um valor ainda não usado por outra empresa. */
+    private void requireCnpjAvailable(String cnpj, Customer customer) {
+        if (!cnpj.equals(customer.getCnpj()) && customerRepository.existsByCnpj(cnpj)) {
+            throw new BusinessException("CNPJ already exists", "CNPJ_ALREADY_EXISTS");
+        }
     }
 
     private void applyContactsUpdate(CustomerUpdateContactsRequestDTO dto, Customer customer) {

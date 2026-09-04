@@ -76,7 +76,7 @@ class ServiceTypeServiceTest {
 
     @Test
     void updateShouldRejectWhenNameAlreadyExistsForAnotherServiceType() {
-        ServiceType serviceType = new ServiceType(1L, "Manutenção");
+        ServiceType serviceType = new ServiceType(1L, "Manutenção", null);
         ServiceTypeUpdateRequestDTO dto = new ServiceTypeUpdateRequestDTO("Calibração");
 
         when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
@@ -91,7 +91,7 @@ class ServiceTypeServiceTest {
 
     @Test
     void updateShouldAllowKeepingSameName() {
-        ServiceType serviceType = new ServiceType(1L, "Manutenção");
+        ServiceType serviceType = new ServiceType(1L, "Manutenção", null);
         ServiceTypeUpdateRequestDTO dto = new ServiceTypeUpdateRequestDTO("Manutenção");
 
         when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
@@ -112,7 +112,7 @@ class ServiceTypeServiceTest {
 
     @Test
     void deleteShouldRemoveWhenNoInspectionsLinked() {
-        ServiceType serviceType = new ServiceType(1L, "Manutenção");
+        ServiceType serviceType = new ServiceType(1L, "Manutenção", null);
 
         when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
         when(inspectionRepository.existsByServiceTypeId(1L)).thenReturn(false);
@@ -124,7 +124,7 @@ class ServiceTypeServiceTest {
 
     @Test
     void deleteShouldThrowWhenServiceTypeHasLinkedInspections() {
-        ServiceType serviceType = new ServiceType(1L, "Manutenção");
+        ServiceType serviceType = new ServiceType(1L, "Manutenção", null);
 
         when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(serviceType));
         when(inspectionRepository.existsByServiceTypeId(1L)).thenReturn(true);

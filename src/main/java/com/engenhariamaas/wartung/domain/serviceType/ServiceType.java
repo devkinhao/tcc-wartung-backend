@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.serviceType;
 
+import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,5 +20,10 @@ public class ServiceType {
 
     @Column(name = "DES_SERVICO", length = 30)
     private String name;
+
+    /** Null = serviço genérico/customizado, sem campos de equipamento exigidos. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "TIP_SERVICO", length = 30)
+    private ServiceCategory category;
 
 }

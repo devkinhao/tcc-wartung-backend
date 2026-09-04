@@ -6,11 +6,13 @@ import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
+import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -55,7 +57,7 @@ class InspectionServiceTest {
     @Test
     void createShouldRejectExpirationDateNotAfterInspectionDate() {
         LocalDate date = LocalDate.of(2026, 1, 10);
-        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(date, date, "obs", null, 1L);
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(date, date, "obs", null, 1L, null, null, null, null, null);
 
         assertThatThrownBy(() -> inspectionService.create(1L, dto))
                 .isInstanceOf(BusinessException.class)
@@ -72,7 +74,8 @@ class InspectionServiceTest {
                 LocalDate.of(2026, 1, 5),
                 "obs",
                 null,
-                1L
+                1L,
+                null, null, null, null, null
         );
 
         assertThatThrownBy(() -> inspectionService.create(1L, dto))
@@ -82,7 +85,7 @@ class InspectionServiceTest {
     @Test
     void updateShouldRejectExpirationDateNotAfterInspectionDate() {
         LocalDate date = LocalDate.of(2026, 1, 10);
-        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs", null, true);
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(date, date, "obs", null, true, null, null, null, null, null);
 
         assertThatThrownBy(() -> inspectionService.update(1L, dto))
                 .isInstanceOf(BusinessException.class)
@@ -97,10 +100,11 @@ class InspectionServiceTest {
         customer.setId(1L);
         customer.setIsCustomer(false);
 
-        ServiceType serviceType = new ServiceType(1L, "Service");
+        ServiceType serviceType = new ServiceType(1L, "Service", null);
 
         InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L,
+                null, null, null, null, null
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -117,10 +121,11 @@ class InspectionServiceTest {
         customer.setId(1L);
         customer.setIsCustomer(true);
 
-        ServiceType serviceType = new ServiceType(1L, "Service");
+        ServiceType serviceType = new ServiceType(1L, "Service", null);
 
         InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", 1L,
+                null, null, null, null, null
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -139,10 +144,11 @@ class InspectionServiceTest {
         customer.setId(1L);
         customer.setIsCustomer(true);
 
-        ServiceType serviceType = new ServiceType(1L, "Service");
+        ServiceType serviceType = new ServiceType(1L, "Service", null);
 
         InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, null, null, null, null
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -161,10 +167,11 @@ class InspectionServiceTest {
         customer.setId(1L);
         customer.setIsCustomer(true);
 
-        ServiceType serviceType = new ServiceType(1L, "Service");
+        ServiceType serviceType = new ServiceType(1L, "Service", null);
 
         InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "0154894-9", 1L
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "0154894-9", 1L,
+                null, null, null, null, null
         );
 
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
@@ -178,6 +185,158 @@ class InspectionServiceTest {
     }
 
     @Test
+    void createShouldRejectCaldeiraWithoutManufacturer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType caldeira = new ServiceType(1L, "Caldeira", ServiceCategory.CALDEIRA);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, "Modelo X", "500L", null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(caldeira));
+
+        assertThatThrownBy(() -> inspectionService.create(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("manufacturer");
+
+        verify(inspectionRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldSucceedForCaldeiraWithAllEquipmentFields() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType caldeira = new ServiceType(1L, "Caldeira", ServiceCategory.CALDEIRA);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                "Bosch", "Modelo X", "500L", null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(caldeira));
+
+        inspectionService.create(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getManufacturer()).isEqualTo("Bosch");
+        assertThat(captor.getValue().getModel()).isEqualTo("Modelo X");
+        assertThat(captor.getValue().getCapacity()).isEqualTo("500L");
+    }
+
+    @Test
+    void createShouldRejectGasWithoutCylinderCount() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType gas = new ServiceType(1L, "Gás", ServiceCategory.GAS);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, null, null, null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(gas));
+
+        assertThatThrownBy(() -> inspectionService.create(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("cylinderCount");
+
+        verify(inspectionRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldSucceedForGasWithCylinderCount() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType gas = new ServiceType(1L, "Gás", ServiceCategory.GAS);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, null, null, 3, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(gas));
+
+        inspectionService.create(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getCylinderCount()).isEqualTo(3);
+    }
+
+    @Test
+    void createShouldRejectPmocWithoutBtu() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType pmoc = new ServiceType(1L, "PMOC", ServiceCategory.PMOC);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                "Fabricante", null, null, null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(pmoc));
+
+        assertThatThrownBy(() -> inspectionService.create(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("btu");
+
+        verify(inspectionRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldSucceedForElevadorWithoutAnyEquipmentField() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType elevador = new ServiceType(1L, "Elevador", ServiceCategory.ELEVADOR);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, null, null, null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(elevador));
+
+        inspectionService.create(1L, dto);
+
+        verify(inspectionRepository).save(any());
+    }
+
+    @Test
+    void createShouldSucceedForCustomServiceWithoutCategory() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        ServiceType custom = new ServiceType(1L, "Serviço sob medida", null);
+
+        InspectionCreateRequestDTO dto = new InspectionCreateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, 1L,
+                null, null, null, null, null
+        );
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(serviceTypeRepository.findById(1L)).thenReturn(Optional.of(custom));
+
+        inspectionService.create(1L, dto);
+
+        verify(inspectionRepository).save(any());
+    }
+
+    @Test
     void updateShouldPersistArtNumberOnInspection() {
         Customer customer = new Customer();
         customer.setId(1L);
@@ -187,10 +346,11 @@ class InspectionServiceTest {
         inspection.setId(1L);
         inspection.setIsActive(true);
         inspection.setCustomer(customer);
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", true
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", "10154894-9", true,
+                null, null, null, null, null
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -201,15 +361,43 @@ class InspectionServiceTest {
     }
 
     @Test
+    void updateShouldRejectCaldeiraMissingEquipmentFieldsEvenForUnrelatedEdit() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        // Inspeção antiga: Caldeira cadastrada antes dos campos de equipamento existirem.
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Caldeira", ServiceCategory.CALDEIRA));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "só mudando a observação", null, true,
+                null, null, null, null, null
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        assertThatThrownBy(() -> inspectionService.update(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("manufacturer");
+
+        verify(inspectionRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
     void updateShouldRejectEditingInactiveInspection() {
         Inspection inspection = new Inspection();
         inspection.setId(1L);
         inspection.setIsActive(false);
         inspection.setCustomer(new Customer());
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "nova obs", null, false
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "nova obs", null, false,
+                null, null, null, null, null
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -233,10 +421,11 @@ class InspectionServiceTest {
         inspection.setIsActive(false);
         inspection.setDeactivationReason(InspectionDeactivationReason.CLIENT_DECLINED);
         inspection.setCustomer(customer);
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true,
+                null, null, null, null, null
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -257,10 +446,11 @@ class InspectionServiceTest {
         inspection.setId(1L);
         inspection.setIsActive(false);
         inspection.setCustomer(customer);
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true,
+                null, null, null, null, null
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -281,10 +471,11 @@ class InspectionServiceTest {
         inspection.setId(1L);
         inspection.setIsActive(true);
         inspection.setCustomer(customer);
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
-                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, false
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, false,
+                null, null, null, null, null
         );
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
@@ -328,7 +519,7 @@ class InspectionServiceTest {
         inspection.setId(1L);
         inspection.setIsActive(true);
         inspection.setCustomer(customer);
-        inspection.setServiceType(new ServiceType(1L, "Service"));
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
 
         when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
 
@@ -353,7 +544,7 @@ class InspectionServiceTest {
         trigger.setId(1L);
         trigger.setIsActive(true);
         trigger.setCustomer(customer);
-        trigger.setServiceType(new ServiceType(1L, "Service"));
+        trigger.setServiceType(new ServiceType(1L, "Service", null));
 
         Inspection sibling = new Inspection();
         sibling.setId(2L);
@@ -382,7 +573,7 @@ class InspectionServiceTest {
         trigger.setId(1L);
         trigger.setIsActive(true);
         trigger.setCustomer(customer);
-        trigger.setServiceType(new ServiceType(1L, "Service"));
+        trigger.setServiceType(new ServiceType(1L, "Service", null));
 
         Inspection sibling = new Inspection();
         sibling.setId(2L);
@@ -400,6 +591,60 @@ class InspectionServiceTest {
         assertThat(sibling.getIsActive()).isFalse();
         assertThat(sibling.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.COMPANY_CLOSED);
         verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void renewShouldRejectMissingEquipmentFieldRequiredByInheritedServiceCategory() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        Inspection previous = new Inspection();
+        previous.setId(1L);
+        previous.setIsActive(true);
+        previous.setIsRenewed(false);
+        previous.setCustomer(customer);
+        previous.setServiceType(new ServiceType(1L, "Compressor", ServiceCategory.COMPRESSOR));
+
+        InspectionRenewRequestDTO dto = new InspectionRenewRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null,
+                "Fabricante", null, "10cv", null, null
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(previous));
+
+        assertThatThrownBy(() -> inspectionService.renew(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("model");
+
+        verify(inspectionRepository, never()).save(any());
+    }
+
+    @Test
+    void renewShouldPersistEquipmentFieldsOnNewInspection() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        Inspection previous = new Inspection();
+        previous.setId(1L);
+        previous.setIsActive(true);
+        previous.setIsRenewed(false);
+        previous.setCustomer(customer);
+        previous.setServiceType(new ServiceType(1L, "Compressor", ServiceCategory.COMPRESSOR));
+
+        InspectionRenewRequestDTO dto = new InspectionRenewRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null,
+                "Fabricante", "Modelo Y", "10cv", null, null
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(previous));
+
+        inspectionService.renew(1L, dto);
+
+        ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
+        verify(inspectionRepository).save(captor.capture());
+        assertThat(captor.getValue().getManufacturer()).isEqualTo("Fabricante");
+        assertThat(captor.getValue().getModel()).isEqualTo("Modelo Y");
+        assertThat(captor.getValue().getCapacity()).isEqualTo("10cv");
     }
 
     @Test

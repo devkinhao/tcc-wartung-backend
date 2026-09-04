@@ -15,6 +15,7 @@ import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListR
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
+import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -78,6 +79,9 @@ public class InspectionService {
         ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
 
+        requireServiceFields(serviceType, dto.manufacturer(), dto.model(), dto.capacity(),
+                dto.cylinderCount(), dto.btu());
+
         Inspection inspection = new Inspection();
         inspection.setCustomer(customer);
         inspection.setServiceType(serviceType);
@@ -85,6 +89,11 @@ public class InspectionService {
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
         inspection.setArtNumber(dto.artNumber());
+        inspection.setManufacturer(dto.manufacturer());
+        inspection.setModel(dto.model());
+        inspection.setCapacity(dto.capacity());
+        inspection.setCylinderCount(dto.cylinderCount());
+        inspection.setBtu(dto.btu());
 
         inspectionRepository.save(inspection);
 
@@ -105,10 +114,18 @@ public class InspectionService {
                     "Cannot edit an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
         }
 
+        requireServiceFields(inspection.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
+                dto.cylinderCount(), dto.btu());
+
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
         inspection.setArtNumber(dto.artNumber());
+        inspection.setManufacturer(dto.manufacturer());
+        inspection.setModel(dto.model());
+        inspection.setCapacity(dto.capacity());
+        inspection.setCylinderCount(dto.cylinderCount());
+        inspection.setBtu(dto.btu());
         inspection.setIsActive(dto.isActive());
 
         if (Boolean.TRUE.equals(dto.isActive())) {
@@ -132,6 +149,11 @@ public class InspectionService {
             throw new BusinessException("This inspection has already been renewed", "INSPECTION_ALREADY_RENEWED");
         }
 
+        // O serviço é herdado da inspeção anterior — a exigência de campos de
+        // equipamento segue a categoria dele.
+        requireServiceFields(previous.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
+                dto.cylinderCount(), dto.btu());
+
         Inspection renewed = new Inspection();
         renewed.setCustomer(previous.getCustomer());
         renewed.setServiceType(previous.getServiceType());
@@ -139,6 +161,11 @@ public class InspectionService {
         renewed.setExpirationDate(dto.expirationDate());
         renewed.setNotes(dto.notes());
         renewed.setArtNumber(dto.artNumber());
+        renewed.setManufacturer(dto.manufacturer());
+        renewed.setModel(dto.model());
+        renewed.setCapacity(dto.capacity());
+        renewed.setCylinderCount(dto.cylinderCount());
+        renewed.setBtu(dto.btu());
 
         markAsCustomer(previous.getCustomer());
 
@@ -219,6 +246,46 @@ public class InspectionService {
     private void requireExpirationAfterInspection(LocalDate inspectionDate, LocalDate expirationDate) {
         if (!expirationDate.isAfter(inspectionDate)) {
             throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
+        }
+    }
+
+    /**
+     * Dados do equipamento exigidos conforme a categoria do serviço. Um serviço
+     * sem categoria (customizado pelo admin) não exige nada — só os genéricos
+     * catalogados (Mangueira de Incêndio, Troca de Óleo, Cesto Suspenso) também
+     * caem nesse caso, via {@code default}.
+     */
+    private void requireServiceFields(ServiceType serviceType, String manufacturer, String model, String capacity,
+                                       Integer cylinderCount, Integer btu) {
+        ServiceCategory category = serviceType.getCategory();
+        if (category == null) return;
+
+        switch (category) {
+            case CALDEIRA, COMPRESSOR -> {
+                requireField(manufacturer, "manufacturer");
+                requireField(model, "model");
+                requireField(capacity, "capacity");
+            }
+            case GAS -> requireField(cylinderCount, "cylinderCount");
+            case PMOC -> {
+                requireField(manufacturer, "manufacturer");
+                requireField(btu, "btu");
+            }
+            default -> { /* Elevador (opcional), Mangueira, Troca de Óleo, Cesto Suspenso: nada exigido. */ }
+        }
+    }
+
+    private void requireField(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new BusinessException(
+                    "Field '" + field + "' is required for this service type", "SERVICE_FIELDS_REQUIRED");
+        }
+    }
+
+    private void requireField(Integer value, String field) {
+        if (value == null) {
+            throw new BusinessException(
+                    "Field '" + field + "' is required for this service type", "SERVICE_FIELDS_REQUIRED");
         }
     }
 

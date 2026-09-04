@@ -1,0 +1,13 @@
+ALTER TABLE SERVICO ADD COLUMN IF NOT EXISTS TIP_SERVICO VARCHAR(30) NULL;
+
+-- Classifica os serviços já cadastrados (V4). O nome de exibição continua
+-- livre para o admin editar; a classificação é o que define quais campos de
+-- equipamento a inspeção exige (ver InspectionService#requireServiceFields).
+UPDATE SERVICO SET TIP_SERVICO = 'CALDEIRA' WHERE DES_SERVICO = 'Caldeira';
+UPDATE SERVICO SET TIP_SERVICO = 'COMPRESSOR' WHERE DES_SERVICO = 'Compressor';
+UPDATE SERVICO SET TIP_SERVICO = 'ELEVADOR' WHERE DES_SERVICO = 'Elevador';
+UPDATE SERVICO SET TIP_SERVICO = 'GAS' WHERE DES_SERVICO = 'Gás';
+UPDATE SERVICO SET TIP_SERVICO = 'MANGUEIRA_INCENDIO' WHERE DES_SERVICO = 'Mangueira de Incêndio';
+UPDATE SERVICO SET TIP_SERVICO = 'PMOC' WHERE DES_SERVICO = 'PMOC';
+UPDATE SERVICO SET TIP_SERVICO = 'TROCA_OLEO' WHERE DES_SERVICO = 'Troca de Óleo';
+UPDATE SERVICO SET TIP_SERVICO = 'CESTO_SUSPENSO' WHERE DES_SERVICO = 'Cesto Suspenso';

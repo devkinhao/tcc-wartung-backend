@@ -44,6 +44,24 @@ public class Inspection {
     @Column(name = "NUM_ART_CREASC", length = 20)
     private String artNumber;
 
+    // Dados do equipamento — exigidos conforme a categoria do serviço
+    // (ver InspectionService#requireServiceFields). Todos opcionais aqui: cada
+    // categoria usa só um subconjunto.
+    @Column(name = "NOM_FABRICANTE", length = 60)
+    private String manufacturer;
+
+    @Column(name = "NOM_MODELO", length = 60)
+    private String model;
+
+    @Column(name = "DES_CAPACIDADE", length = 30)
+    private String capacity;
+
+    @Column(name = "QTD_BOTIJOES")
+    private Integer cylinderCount;
+
+    @Column(name = "NUM_BTU")
+    private Integer btu;
+
     @Column(name = "LOG_ATIVO")
     private Boolean isActive = true;
 

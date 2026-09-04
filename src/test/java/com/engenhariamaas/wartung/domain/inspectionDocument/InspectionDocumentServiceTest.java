@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.inspectionDocument;
 
 import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.infra.util.CompressionUtil;
@@ -18,6 +19,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,11 +59,55 @@ class InspectionDocumentServiceTest {
     void deleteShouldRemoveDocumentWhenFound() {
         InspectionDocument document = new InspectionDocument();
         document.setId(1L);
+        document.setInspection(activeInspection());
         when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
 
         inspectionDocumentService.delete(1L);
 
         verify(documentRepository).delete(document);
+    }
+
+    @Test
+    void deleteShouldRejectWhenInspectionInactive() {
+        Inspection inactive = new Inspection();
+        inactive.setIsActive(false);
+
+        InspectionDocument document = new InspectionDocument();
+        document.setId(1L);
+        document.setInspection(inactive);
+        when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
+
+        assertThatThrownBy(() -> inspectionDocumentService.delete(1L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("inactive inspection");
+
+        verify(documentRepository, never()).delete(any());
+    }
+
+    @Test
+    void createAllShouldRejectWhenInspectionInactive() {
+        Inspection inactive = new Inspection();
+        inactive.setId(1L);
+        inactive.setIsActive(false);
+
+        List<MultipartFile> files = List.of(
+                new MockMultipartFile("files", "report.pdf", "application/pdf", new byte[]{1, 2, 3})
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inactive));
+
+        assertThatThrownBy(() -> inspectionDocumentService.createAll(1L, files))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("inactive inspection");
+
+        verify(documentRepository, never()).save(any());
+    }
+
+    private Inspection activeInspection() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        return inspection;
     }
 
     @Test

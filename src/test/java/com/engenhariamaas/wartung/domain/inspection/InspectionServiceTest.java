@@ -201,6 +201,53 @@ class InspectionServiceTest {
     }
 
     @Test
+    void updateShouldRejectEditingInactiveInspection() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(false);
+        inspection.setCustomer(new Customer());
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "nova obs", null, false
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        assertThatThrownBy(() -> inspectionService.update(1L, dto))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("inactive inspection");
+
+        assertThat(inspection.getNotes()).isNull();
+        verify(inspectionRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void updateShouldAllowReactivatingInactiveInspection() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setIsCustomer(true);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(false);
+        inspection.setDeactivationReason(InspectionDeactivationReason.CLIENT_DECLINED);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service"));
+
+        InspectionUpdateRequestDTO dto = new InspectionUpdateRequestDTO(
+                LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10), "obs", null, true
+        );
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.update(1L, dto);
+
+        assertThat(inspection.getIsActive()).isTrue();
+        assertThat(inspection.getDeactivationReason()).isNull();
+    }
+
+    @Test
     void updateShouldPromoteCustomerWhenActivatingInspectionForNonCustomer() {
         Customer customer = new Customer();
         customer.setId(1L);

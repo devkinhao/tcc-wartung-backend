@@ -98,6 +98,13 @@ public class InspectionService {
 
         Inspection inspection = findOrThrow(id);
 
+        // Inspeção encerrada é somente-leitura: a única alteração permitida é
+        // reativá-la (isActive = true). Qualquer outra edição é bloqueada.
+        if (!Boolean.TRUE.equals(inspection.getIsActive()) && !Boolean.TRUE.equals(dto.isActive())) {
+            throw new BusinessException(
+                    "Cannot edit an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
+        }
+
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());

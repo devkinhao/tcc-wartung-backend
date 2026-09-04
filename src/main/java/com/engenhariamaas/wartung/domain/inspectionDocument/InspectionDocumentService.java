@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.inspectionDocument;
 
 import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
@@ -42,6 +43,8 @@ public class InspectionDocumentService {
         Inspection inspection = inspectionRepository.findById(inspectionId)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
+        requireActiveInspection(inspection);
+
         return files.stream()
                 .map(file -> saveDocument(inspection, file))
                 .toList();
@@ -51,7 +54,19 @@ public class InspectionDocumentService {
     public void delete(Long id) {
         InspectionDocument document = documentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Document not found"));
+
+        requireActiveInspection(document.getInspection());
+
         documentRepository.delete(document);
+    }
+
+    /** Documentos de inspeção encerrada são somente-leitura até a reativação. */
+    private void requireActiveInspection(Inspection inspection) {
+        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
+            throw new BusinessException(
+                    "Cannot change documents of an inactive inspection. Reactivate it first.",
+                    "INSPECTION_INACTIVE");
+        }
     }
 
     @Transactional(readOnly = true)

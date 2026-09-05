@@ -44,8 +44,12 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     @Query("""
     SELECT i FROM Inspection i
     WHERE (:search IS NULL
-           OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
-           OR LOWER(i.serviceType.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
+           OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
+      AND (:serviceTypeId IS NULL OR i.serviceType.id = :serviceTypeId)
+      AND (:manufacturer IS NULL
+           OR LOWER(i.manufacturer) LIKE LOWER(CONCAT('%', CAST(:manufacturer AS string), '%')))
+      AND (:model IS NULL
+           OR LOWER(i.model) LIKE LOWER(CONCAT('%', CAST(:model AS string), '%')))
       AND (:status IS NULL
            OR (i.isActive = true
                AND ((:status = 'expired' AND i.expirationDate < :today)
@@ -53,6 +57,9 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
                     OR (:status = 'ok' AND i.expirationDate > :alertThreshold))))
     """)
     Page<Inspection> search(@Param("search") String search,
+                            @Param("serviceTypeId") Long serviceTypeId,
+                            @Param("manufacturer") String manufacturer,
+                            @Param("model") String model,
                             @Param("status") String status,
                             @Param("today") LocalDate today,
                             @Param("alertThreshold") LocalDate alertThreshold,

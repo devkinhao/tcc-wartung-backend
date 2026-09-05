@@ -31,9 +31,13 @@ public class InspectionController {
     @GetMapping
     public ResponseEntity<Page<InspectionListResponseDTO>> findAll(
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long serviceTypeId,
+            @RequestParam(required = false) String manufacturer,
+            @RequestParam(required = false) String model,
             @RequestParam(required = false) String status,
             @PageableDefault(size = 20, sort = "expirationDate") Pageable pageable) {
-        return ResponseEntity.ok(inspectionService.findAll(search, status, pageable));
+        return ResponseEntity.ok(
+                inspectionService.findAll(search, serviceTypeId, manufacturer, model, status, pageable));
     }
 
     @PostMapping(path = "/customers/{customerId}")

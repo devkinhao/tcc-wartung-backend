@@ -21,6 +21,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,6 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -53,6 +57,23 @@ class InspectionServiceTest {
 
     @InjectMocks
     private InspectionService inspectionService;
+
+    @Test
+    void findAllShouldNormalizeBlankFiltersAndForwardTheRest() {
+        when(configurationService.getIntValue(any())).thenReturn(15);
+        when(inspectionRepository.search(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Page.empty());
+
+        inspectionService.findAll("  boiler ", 3L, "  ", "modelo x", "expired", PageRequest.of(0, 20));
+
+        verify(inspectionRepository).search(
+                eq("boiler"),      // search: trimmed
+                eq(3L),            // serviceTypeId: forwarded as-is
+                isNull(),          // manufacturer: blank -> null
+                eq("modelo x"),    // model: forwarded
+                eq("expired"),     // status: forwarded
+                any(LocalDate.class), any(LocalDate.class), any());
+    }
 
     @Test
     void createShouldRejectExpirationDateNotAfterInspectionDate() {

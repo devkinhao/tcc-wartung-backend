@@ -46,9 +46,12 @@ public class InspectionService {
     }
 
     @Transactional(readOnly = true)
-    public Page<InspectionListResponseDTO> findAll(String search, String status, Pageable pageable) {
-        String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
-        String normalizedStatus = (status == null || status.isBlank()) ? null : status;
+    public Page<InspectionListResponseDTO> findAll(String search, Long serviceTypeId, String manufacturer,
+                                                  String model, String status, Pageable pageable) {
+        String normalizedSearch = blankToNull(search);
+        String normalizedManufacturer = blankToNull(manufacturer);
+        String normalizedModel = blankToNull(model);
+        String normalizedStatus = blankToNull(status);
         LocalDate today = LocalDate.now();
         int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
         LocalDate alertThreshold = today.plusDays(alertDays);
@@ -62,8 +65,13 @@ public class InspectionService {
                 Sort.by(Sort.Order.desc("isActive")).and(pageable.getSort()));
 
         return inspectionRepository
-                .search(normalizedSearch, normalizedStatus, today, alertThreshold, archivedLast)
+                .search(normalizedSearch, serviceTypeId, normalizedManufacturer, normalizedModel,
+                        normalizedStatus, today, alertThreshold, archivedLast)
                 .map(InspectionListResponseDTO::new);
+    }
+
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     @Transactional

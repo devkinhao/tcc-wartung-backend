@@ -36,6 +36,8 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileUploadValidator fileUploadValidator;
 
+    private static final String ROLE_ADMIN = "ROLE_ADMIN";
+
     private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
             PreferenceNames.LANGUAGE, "pt_BR",
             PreferenceNames.THEME, "light",
@@ -205,13 +207,41 @@ public class UserService {
             throw new BusinessException("One or more permissions are invalid", "INVALID_PERMISSIONS");
         }
 
+        if (wouldLeaveSystemWithoutAdmin(user, permissionNames.contains(ROLE_ADMIN))) {
+            throw new BusinessException("Cannot remove the last administrator", "LAST_ADMIN");
+        }
+
         user.setPermissions(permissions);
     }
 
     @Transactional
     public void delete(Long id) {
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (wouldLeaveSystemWithoutAdmin(user, false)) {
+            throw new BusinessException("Cannot deactivate the last administrator", "LAST_ADMIN");
+        }
+
         user.setIsActive(false);
+    }
+
+    /**
+     * True quando a operação deixaria o sistema sem nenhum administrador ativo:
+     * o alvo é um admin ativo, deixa de ser admin ({@code keepsAdmin} == false) e
+     * não há outro admin ativo além dele.
+     */
+    private boolean wouldLeaveSystemWithoutAdmin(User user, boolean keepsAdmin) {
+        if (keepsAdmin) {
+            return false;
+        }
+
+        boolean isActiveAdmin = Boolean.TRUE.equals(user.getIsActive())
+                && user.getPermissions().stream().anyMatch(p -> ROLE_ADMIN.equals(p.getName()));
+        if (!isActiveAdmin) {
+            return false;
+        }
+
+        return userRepository.countActiveUsersWithPermissionExcluding(ROLE_ADMIN, user.getId()) == 0;
     }
 }
 

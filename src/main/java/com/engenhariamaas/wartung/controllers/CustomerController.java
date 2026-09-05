@@ -34,6 +34,7 @@ public class CustomerController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) Boolean isCustomer,
+            @RequestParam(required = false) Boolean isActive,
             @RequestParam(required = false) Integer month,
             @PageableDefault(
                     size = 20,
@@ -41,7 +42,7 @@ public class CustomerController {
                     direction = Sort.Direction.ASC
             ) Pageable pageable) {
 
-        return ResponseEntity.ok(customerService.findAll(search, city, isCustomer, month, pageable));
+        return ResponseEntity.ok(customerService.findAll(search, city, isCustomer, isActive, month, pageable));
     }
 
     @PostMapping

@@ -26,6 +26,12 @@ public class DashboardController {
      *     "nearExpiration": 7,
      *     "onTrack": 42
      *   },
+     *   "companyCounts": {
+     *     "total": 40,
+     *     "clients": 33,
+     *     "nonClients": 7,
+     *     "inactive": 5
+     *   },
      *   "expirationsByMonth": [
      *     { "year": 2025, "month": 6, "count": 5 },
      *     ...

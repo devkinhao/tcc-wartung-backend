@@ -35,6 +35,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
         WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
+          AND (CAST(:isActive AS boolean) IS NULL OR c.log_ativo = :isActive)
           AND (CAST(:month AS int) IS NULL OR date_part('month', i.dat_vencimento) = :month)
         GROUP BY
             c.cod_cliente, c.nom_razao_social, c.num_cnpj_cliente, ci.nom_cidade, c.log_cliente, c.log_ativo, c.tip_selo_abvtex
@@ -47,6 +48,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
         WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
+          AND (CAST(:isActive AS boolean) IS NULL OR c.log_ativo = :isActive)
           AND (CAST(:month AS int) IS NULL OR EXTRACT(MONTH FROM i.dat_vencimento) = :month)
         """,
             nativeQuery = true
@@ -55,6 +57,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             @Param("search") String search,
             @Param("city") String city,
             @Param("isCustomer") Boolean isCustomer,
+            @Param("isActive") Boolean isActive,
             @Param("month") Integer month,
             Pageable pageable
     );

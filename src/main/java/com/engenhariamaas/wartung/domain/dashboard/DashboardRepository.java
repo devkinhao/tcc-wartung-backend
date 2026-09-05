@@ -79,6 +79,19 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
     List<ServiceRankingProjection> findServiceRanking();
 
 
+    // ── 5. Contagem de empresas (total / clientes / não-clientes / inativas) ─
+
+    @Query(value = """
+            SELECT
+                COUNT(CASE WHEN c.log_ativo = true                              THEN 1 END) AS total,
+                COUNT(CASE WHEN c.log_ativo = true AND c.log_cliente = true      THEN 1 END) AS clients,
+                COUNT(CASE WHEN c.log_ativo = true AND c.log_cliente IS NOT TRUE THEN 1 END) AS nonClients,
+                COUNT(CASE WHEN c.log_ativo = false                             THEN 1 END) AS inactive
+            FROM cliente c
+            """, nativeQuery = true)
+    CompanyCountsProjection findCompanyCounts();
+
+
     // ── 4. Clientes por cidade ──────────────────────────────────────────────
 
     @Query(value = """

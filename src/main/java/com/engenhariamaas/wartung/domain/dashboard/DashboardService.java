@@ -26,6 +26,9 @@ public class DashboardService {
         InspectionStatusResponseDTO inspectionStatus =
                 new InspectionStatusResponseDTO(dashboardRepository.findInspectionStatus(alertThreshold));
 
+        CompanyCountsResponseDTO companyCounts =
+                new CompanyCountsResponseDTO(dashboardRepository.findCompanyCounts());
+
         List<ExpirationByMonthResponseDTO> expirationsByMonth =
                 dashboardRepository.findExpirationsByMonth()
                         .stream()
@@ -46,6 +49,7 @@ public class DashboardService {
 
         return new DashboardResponseDTO(
                 inspectionStatus,
+                companyCounts,
                 expirationsByMonth,
                 serviceRanking,
                 customersByCity

@@ -45,12 +45,12 @@ public class CustomerService {
                 updatedBy != null ? updatedBy.getUsername() : null);
     }
 
-    public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Integer month, Pageable pageable) {
+    public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Boolean isActive, Integer month, Pageable pageable) {
         // Tratamento básico para strings vazias virem como nulo para o SQL
         String searchParam = (search != null && !search.isBlank()) ? search : null;
         String cityParam = (city != null && !city.isBlank()) ? city : null;
 
-        return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, month, pageable)
+        return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, isActive, month, pageable)
                 .map(p -> new CustomerListResponseDTO(
                         p.getId(),
                         p.getLegalName(),

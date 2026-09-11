@@ -6,9 +6,16 @@ import com.engenhariamaas.wartung.domain.company.dto.response.CompanyResponseDTO
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Dados cadastrais da própria Engenharia Maas ("Minha empresa").
+ *
+ * Intencionalmente SEM @PreAuthorize: leitura e escrita estão liberadas para
+ * qualquer usuário autenticado (a tela é acessada pelo menu do usuário, não
+ * pelo painel administrativo). Não é esquecimento — não reintroduza o guard
+ * de ADMIN sem alinhar antes.
+ */
 @RestController
 @RequestMapping("/company")
 @RequiredArgsConstructor

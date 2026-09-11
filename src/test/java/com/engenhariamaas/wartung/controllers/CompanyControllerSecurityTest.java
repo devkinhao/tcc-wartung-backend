@@ -16,8 +16,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Verifica que /company (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
- * usuários sem o papel adequado, independente da cadeia de filtros JWT.
+ * /company é liberado para qualquer usuário autenticado (decisão de produto:
+ * "Minha empresa" fica no menu do usuário, não no painel administrativo).
+ * O que este teste protege é o piso: anônimo continua sendo rejeitado, e não
+ * existe exigência de ROLE_ADMIN.
  */
 @WebMvcTest(CompanyController.class)
 @Import(MethodSecurityTestConfig.class)
@@ -44,9 +46,9 @@ class CompanyControllerSecurityTest {
 
     @Test
     @WithMockUser(roles = "USER")
-    void regularUserIsForbidden() throws Exception {
+    void authenticatedUserIsAllowed() throws Exception {
         mockMvc.perform(get("/company"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
     }
 
     @Test

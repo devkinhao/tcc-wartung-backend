@@ -2,6 +2,7 @@ package com.engenhariamaas.wartung.domain.inspection;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,7 +41,14 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
      *
      * O filtro de status (expired/near/ok) é sobre vencimento e só faz sentido
      * para inspeções vivas — quando informado, restringe a isActive = true.
+     *
+     * O @EntityGraph carrega cliente, cidade do cliente e tipo de serviço junto
+     * com a página: o InspectionListResponseDTO lê os três, e sem isso cada
+     * linha dispararia até 3 SELECTs extras (N+1). São todos @ManyToOne, então
+     * o fetch join não interfere na paginação. `address` é @Embedded — já vem
+     * na linha do cliente; o que é lazy de verdade é `address.city`.
      */
+    @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
     SELECT i FROM Inspection i
     WHERE (:search IS NULL

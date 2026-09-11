@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Component
@@ -51,11 +50,6 @@ public class JwtTokenUtil {
 
     public String getUsernameFromToken(String token) {
         return getAllClaims(token).getSubject();
-    }
-
-    public List<String> getPermissionsFromToken(String token) {
-        Claims claims = getAllClaims(token);
-        return claims.get("permissions", List.class);
     }
 
     public boolean isTokenValid(String token) {

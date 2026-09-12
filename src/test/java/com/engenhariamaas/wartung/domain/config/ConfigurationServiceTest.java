@@ -1,5 +1,7 @@
 package com.engenhariamaas.wartung.domain.config;
 
+import com.engenhariamaas.wartung.domain.config.dto.request.EmailSettingsUpdateRequestDTO;
+import com.engenhariamaas.wartung.domain.config.dto.response.EmailSettingsResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,9 +12,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,5 +60,113 @@ class ConfigurationServiceTest {
         configurationService.updateBatch(Map.of("KNOWN", "new-value", "UNKNOWN", "ignored"));
 
         assertThat(existing.getValue()).isEqualTo("new-value");
+    }
+
+    @Test
+    void findAllShouldExcludeEmailConfigKeys() {
+        Configuration alertDays = new Configuration();
+        alertDays.setName(ConfigNames.EXPIRATION_ALERT_DAYS);
+        alertDays.setValue("30");
+
+        Configuration mailHost = new Configuration();
+        mailHost.setName(ConfigNames.MAIL_HOST);
+        mailHost.setValue("smtp.example.com");
+
+        when(configurationRepository.findAllByOrderByNameAsc()).thenReturn(List.of(alertDays, mailHost));
+
+        assertThat(configurationService.findAll())
+                .extracting("name")
+                .containsExactly(ConfigNames.EXPIRATION_ALERT_DAYS);
+    }
+
+    @Test
+    void updateBatchShouldIgnoreEmailConfigKeys() {
+        Configuration mailHost = new Configuration();
+        mailHost.setName(ConfigNames.MAIL_HOST);
+        mailHost.setValue("old-host");
+
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(mailHost));
+
+        configurationService.updateBatch(Map.of(ConfigNames.MAIL_HOST, "new-host"));
+
+        assertThat(mailHost.getValue()).isEqualTo("old-host");
+    }
+
+    @Test
+    void getEmailSettingsShouldReportHasPasswordFalseWhenBlank() {
+        when(configurationRepository.findAllByNameIn(ConfigNames.EMAIL_CONFIG_NAMES))
+                .thenReturn(emailConfigs("smtp.example.com", "587", "user", "", "user@example.com", false));
+
+        EmailSettingsResponseDTO result = configurationService.getEmailSettings();
+
+        assertThat(result.host()).isEqualTo("smtp.example.com");
+        assertThat(result.port()).isEqualTo(587);
+        assertThat(result.username()).isEqualTo("user");
+        assertThat(result.fromAddress()).isEqualTo("user@example.com");
+        assertThat(result.hasPassword()).isFalse();
+        assertThat(result.sendCopyToSender()).isFalse();
+    }
+
+    @Test
+    void getEmailSettingsShouldReportHasPasswordTrueWhenSet() {
+        when(configurationRepository.findAllByNameIn(ConfigNames.EMAIL_CONFIG_NAMES))
+                .thenReturn(emailConfigs("smtp.example.com", "587", "user", "secret", "user@example.com", true));
+
+        EmailSettingsResponseDTO result = configurationService.getEmailSettings();
+        assertThat(result.hasPassword()).isTrue();
+        assertThat(result.sendCopyToSender()).isTrue();
+    }
+
+    @Test
+    void updateEmailSettingsShouldKeepCurrentPasswordWhenBlank() {
+        List<Configuration> configs = emailConfigs("old-host", "25", "old-user", "old-secret", "old@example.com", false);
+        when(configurationRepository.findAllByNameIn(ConfigNames.EMAIL_CONFIG_NAMES)).thenReturn(configs);
+
+        configurationService.updateEmailSettings(
+                new EmailSettingsUpdateRequestDTO("new-host", 587, "new-user", "", "new@example.com", true));
+
+        Map<String, String> byName = configs.stream()
+                .collect(Collectors.toMap(Configuration::getName, Configuration::getValue));
+
+        assertThat(byName.get(ConfigNames.MAIL_HOST)).isEqualTo("new-host");
+        assertThat(byName.get(ConfigNames.MAIL_PORT)).isEqualTo("587");
+        assertThat(byName.get(ConfigNames.MAIL_USERNAME)).isEqualTo("new-user");
+        assertThat(byName.get(ConfigNames.MAIL_FROM)).isEqualTo("new@example.com");
+        assertThat(byName.get(ConfigNames.MAIL_PASSWORD)).isEqualTo("old-secret");
+        assertThat(byName.get(ConfigNames.MAIL_SEND_COPY_TO_SENDER)).isEqualTo("true");
+    }
+
+    @Test
+    void updateEmailSettingsShouldOverwritePasswordWhenProvided() {
+        List<Configuration> configs = emailConfigs("host", "587", "user", "old-secret", "from@example.com", false);
+        when(configurationRepository.findAllByNameIn(ConfigNames.EMAIL_CONFIG_NAMES)).thenReturn(configs);
+
+        configurationService.updateEmailSettings(
+                new EmailSettingsUpdateRequestDTO("host", 587, "user", "new-secret", "from@example.com", false));
+
+        Configuration password = configs.stream()
+                .filter(c -> c.getName().equals(ConfigNames.MAIL_PASSWORD))
+                .findFirst().orElseThrow();
+
+        assertThat(password.getValue()).isEqualTo("new-secret");
+    }
+
+    private static List<Configuration> emailConfigs(
+            String host, String port, String username, String password, String from, boolean sendCopyToSender) {
+        return List.of(
+                configOf(ConfigNames.MAIL_HOST, host),
+                configOf(ConfigNames.MAIL_PORT, port),
+                configOf(ConfigNames.MAIL_USERNAME, username),
+                configOf(ConfigNames.MAIL_PASSWORD, password),
+                configOf(ConfigNames.MAIL_FROM, from),
+                configOf(ConfigNames.MAIL_SEND_COPY_TO_SENDER, String.valueOf(sendCopyToSender))
+        );
+    }
+
+    private static Configuration configOf(String name, String value) {
+        Configuration config = new Configuration();
+        config.setName(name);
+        config.setValue(value);
+        return config;
     }
 }

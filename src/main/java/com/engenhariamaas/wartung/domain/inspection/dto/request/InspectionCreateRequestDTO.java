@@ -7,11 +7,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/**
- * Os campos de equipamento ({@code manufacturer}..{@code btu}) são opcionais
- * aqui — a obrigatoriedade depende do serviço escolhido e é validada em
- * {@code InspectionService#requireServiceFields}.
- */
 public record InspectionCreateRequestDTO(@NotNull LocalDate inspectionDate,
                                          @NotNull LocalDate expirationDate,
                                          @Size(max = 255) String notes,

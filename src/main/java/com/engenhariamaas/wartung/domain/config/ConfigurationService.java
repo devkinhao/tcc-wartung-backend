@@ -35,26 +35,12 @@ public class ConfigurationService {
         return Boolean.parseBoolean(getValue(name));
     }
 
-    // As chaves de e-mail têm seu próprio endpoint admin-only (/configurations/email)
-    // e nunca devem aparecer no GET/PUT genérico, que é aberto a qualquer usuário
-    // autenticado.
     public List<ConfigurationResponseDTO> findAll() {
         return configurationRepository.findAllByOrderByNameAsc().stream()
                 .filter(config -> !ConfigNames.EMAIL_CONFIG_NAMES.contains(config.getName()))
                 .map(ConfigurationResponseDTO::new)
                 .toList();
     }
-
-    /*
-    public void update(String name, String value) {
-        Configuration config = configurationRepository.findByName(name)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Configuration not found: " + name)
-                );
-
-        config.setValue(value);
-    }
-    */
 
     @Transactional
     public void updateBatch(Map<String, String> values) {

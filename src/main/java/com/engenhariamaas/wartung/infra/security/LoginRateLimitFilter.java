@@ -17,20 +17,10 @@ import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-/**
- * Limita tentativas por IP em endpoints sensíveis de autenticação, para dificultar
- * ataques de força bruta em POST /auth/login e de spam/enumeração de e-mail em
- * POST /auth/forgot-password (ver SecurityConfig).
- *
- * <p>A chave é {@link HttpServletRequest#getRemoteAddr()}, não um cabeçalho
- * como {@code X-Forwarded-For}: sem um proxy reverso confiável na frente da
- * aplicação que sobrescreva esse header, ele é livremente forjável pelo
- * cliente e anularia o próprio limite.
- */
 @Component
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
-    private static final int      LIMIT  = 5;
+    private static final int LIMIT = 5;
     private static final Duration WINDOW = Duration.ofMinutes(1);
 
     private final ConcurrentMap<String, Bucket> bucketsByIp = new ConcurrentHashMap<>();
@@ -47,8 +37,6 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Buckets separados por rota (mesmo IP não compartilha limite entre
-        // /auth/login e /auth/forgot-password).
         String bucketKey = request.getRemoteAddr() + ":" + request.getRequestURI();
 
         Bucket bucket = bucketsByIp.computeIfAbsent(bucketKey, key ->
@@ -62,8 +50,6 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Arredonda pra cima: o cliente deve esperar pelo menos esse tanto antes de
-        // reenviar, nunca menos (arredondar pra baixo liberaria o retry cedo demais).
         long nanosToWait = probe.getNanosToWaitForRefill();
         long retryAfterSeconds = Math.max(1, (nanosToWait + 999_999_999) / 1_000_000_000);
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
@@ -80,10 +66,6 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         return "/auth/login".equals(uri) || "/auth/forgot-password".equals(uri);
     }
 
-    /**
-     * Remove buckets já totalmente recarregados (sem tentativas recentes),
-     * evitando que o mapa cresça indefinidamente com o tempo de vida do bean.
-     */
     @Scheduled(fixedRate = 10, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
     void evictStaleBuckets() {
         bucketsByIp.values().removeIf(bucket -> bucket.getAvailableTokens() >= LIMIT);

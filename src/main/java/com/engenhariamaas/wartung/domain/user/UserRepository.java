@@ -19,7 +19,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findAllByEmailIgnoreCaseAndIsActiveTrue(String email);
 
-    /** Quantos usuários ativos possuem a permissão informada, desconsiderando um usuário. */
     @Query("""
             SELECT COUNT(u) FROM User u
             JOIN u.permissions p

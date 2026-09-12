@@ -3,7 +3,6 @@ package com.engenhariamaas.wartung.controllers;
 import com.engenhariamaas.wartung.controllers.support.MethodSecurityTestConfig;
 import com.engenhariamaas.wartung.domain.notification.NotificationScheduler;
 import com.engenhariamaas.wartung.domain.notification.NotificationService;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import com.engenhariamaas.wartung.infra.security.CustomUserDetailsService;
 import com.engenhariamaas.wartung.infra.security.JwtTokenUtil;
 import org.junit.jupiter.api.Test;
@@ -35,8 +34,6 @@ class NotificationControllerSecurityTest {
     private NotificationService notificationService;
     @MockBean
     private NotificationScheduler notificationScheduler;
-    @MockBean
-    private UserRepository userRepository;
 
     @MockBean
     private JwtTokenUtil jwtTokenUtil;

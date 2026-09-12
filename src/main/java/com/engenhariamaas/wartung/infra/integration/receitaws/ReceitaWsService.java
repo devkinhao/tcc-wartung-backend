@@ -1,11 +1,8 @@
 package com.engenhariamaas.wartung.infra.integration.receitaws;
 
 import com.engenhariamaas.wartung.controllers.integration.receitaws.dto.ReceitaWsResponseDTO;
-import com.engenhariamaas.wartung.domain.city.City;
-import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.infra.integration.receitaws.dto.ReceitaWsApiResponseDTO;
-import com.engenhariamaas.wartung.infra.integration.viacep.ViaCepClient;
-import com.engenhariamaas.wartung.infra.integration.viacep.dto.ViaCepApiResponseDTO;
+import com.engenhariamaas.wartung.infra.integration.viacep.ViaCepService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +14,7 @@ import org.springframework.stereotype.Service;
 public class ReceitaWsService {
 
     private final ReceitaWsClient receitaWsClient;
-    private final ViaCepClient viaCepClient;
-    private final CityRepository cityRepository;
+    private final ViaCepService viaCepService;
 
     public ReceitaWsResponseDTO findByCnpj(String cnpj) {
 
@@ -55,15 +51,7 @@ public class ReceitaWsService {
 
         try {
             String digitsOnlyCep = cep.replaceAll("\\D", "");
-            ViaCepApiResponseDTO viaCep = viaCepClient.findByCep(digitsOnlyCep);
-
-            if (viaCep == null || viaCep.erro() || viaCep.ibgeCode() == null) {
-                return null;
-            }
-
-            return cityRepository.findByIbgeCode(Integer.parseInt(viaCep.ibgeCode()))
-                    .map(City::getId)
-                    .orElse(null);
+            return viaCepService.resolveCityIdByCep(digitsOnlyCep);
         } catch (Exception e) {
             log.warn("Could not resolve city for CEP {} returned by ReceitaWS", cep, e);
             return null;

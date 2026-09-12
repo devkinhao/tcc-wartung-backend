@@ -20,7 +20,6 @@ public class InspectionDocument {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Rótulo livre opcional. O fluxo atual de upload não o coleta (usa o nome do arquivo). */
     @Column(name = "DES_DOCUMENTO", length = 50)
     private String description;
 

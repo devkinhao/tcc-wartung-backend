@@ -7,7 +7,6 @@ import java.util.zip.GZIPOutputStream;
 public final class CompressionUtil {
 
     private CompressionUtil() {
-        // impede instanciação
     }
 
     public static byte[] compress(byte[] data) throws IOException {

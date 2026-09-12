@@ -22,10 +22,14 @@ public class CompanyService {
 
     @Transactional(readOnly = true)
     public CompanyResponseDTO getCompany() {
-        Company company = companyRepository.findById(COMPANY_ID)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found"));
+        return new CompanyResponseDTO(getCompanyEntity());
+    }
 
-        return new CompanyResponseDTO(company);
+    /** Para uso interno de outros serviços (ex: ReportService) que precisam da entidade, não do DTO. */
+    @Transactional(readOnly = true)
+    public Company getCompanyEntity() {
+        return companyRepository.findById(COMPANY_ID)
+                .orElseThrow(() -> new EntityNotFoundException("Company not found"));
     }
 
     @Transactional

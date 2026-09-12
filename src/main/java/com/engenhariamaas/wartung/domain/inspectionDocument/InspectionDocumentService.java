@@ -37,7 +37,6 @@ public class InspectionDocumentService {
                 .toList();
     }
 
-    /** Anexa um ou mais arquivos a uma inspeção, numa única transação. */
     @Transactional
     public List<InspectionDocumentResponseDTO> createAll(Long inspectionId, List<MultipartFile> files) {
         Inspection inspection = inspectionRepository.findById(inspectionId)
@@ -60,7 +59,6 @@ public class InspectionDocumentService {
         documentRepository.delete(document);
     }
 
-    /** Documentos de inspeção encerrada são somente-leitura até a reativação. */
     private void requireActiveInspection(Inspection inspection) {
         if (!Boolean.TRUE.equals(inspection.getIsActive())) {
             throw new BusinessException(

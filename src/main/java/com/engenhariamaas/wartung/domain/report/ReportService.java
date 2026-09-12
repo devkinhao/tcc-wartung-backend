@@ -1,11 +1,10 @@
 package com.engenhariamaas.wartung.domain.report;
 
 import com.engenhariamaas.wartung.domain.company.Company;
-import com.engenhariamaas.wartung.domain.company.CompanyRepository;
+import com.engenhariamaas.wartung.domain.company.CompanyService;
 import com.engenhariamaas.wartung.domain.report.dto.CompanyReportItemDTO;
 import com.engenhariamaas.wartung.domain.report.dto.InspectionExpiringReportItemDTO;
 import com.engenhariamaas.wartung.domain.report.dto.InspectionOverdueReportItemDTO;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.*;
@@ -24,50 +23,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Serviço de geração de relatórios PDF via JasperReports.
- *
- * <p>Fluxo por relatório:
- * <ol>
- *   <li>Busca dados via {@link ReportRepository}</li>
- *   <li>Carrega o template {@code .jrxml} compilado ({@code .jasper}) do classpath</li>
- *   <li>Injeta os dados via {@link JRBeanCollectionDataSource}</li>
- *   <li>Injeta parâmetros de cabeçalho (nome da empresa, CNPJ, data de emissão)</li>
- *   <li>Exporta para {@code byte[]} e devolve ao controller</li>
- * </ol>
- *
- * <p><b>Pré-requisito:</b> os arquivos {@code .jrxml} devem ser compilados
- * para {@code .jasper} via Jaspersoft Studio e colocados em
- * {@code src/main/resources/reports/}.
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReportService {
 
-    private static final Long        COMPANY_ID           = 1L;
-    private static final String      REPORTS_PATH         = "reports/";
-    private static final DateTimeFormatter DATE_FORMATTER     = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final String REPORTS_PATH = "reports/";
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final ReportRepository  reportRepository;
-    private final CompanyRepository companyRepository;
+    private final ReportRepository reportRepository;
+    private final CompanyService companyService;
 
-    /**
-     * Cache dos relatórios compilados (.jrxml -> JasperReport), evitando recompilar
-     * o template em toda requisição. A compilação ocorre uma única vez, na primeira
-     * chamada para cada template.
-     */
     private final Map<String, JasperReport> compiledReportsCache = new ConcurrentHashMap<>();
 
-    // ── Relatório 1 — Empresas ───────────────────────────────────────────────
-
-    /**
-     * @param isCustomer  {@code null} = todas | {@code true} = clientes |
-     *                    {@code false} = não-clientes
-     * @param abvtexSeal  valor do enum como String ou {@code null}
-     * @param city        nome da cidade ou {@code null}
-     */
     @Transactional(readOnly = true)
     public byte[] generateCompanyReport(Boolean isCustomer, String abvtexSeal, String city) {
 
@@ -78,8 +46,6 @@ public class ReportService {
 
         return fillAndExport("report_companies.jrxml", data, params);
     }
-
-    // ── Relatório 2 — Vencimentos por mês e cliente ──────────────────────────
 
     @Transactional(readOnly = true)
     public byte[] generateExpiringInspectionsReport() {
@@ -95,8 +61,6 @@ public class ReportService {
         return fillAndExport("report_expiring_inspections.jrxml", data, params);
     }
 
-    // ── Relatório 3 — Inspeções vencidas ─────────────────────────────────────
-
     @Transactional(readOnly = true)
     public byte[] generateOverdueInspectionsReport() {
 
@@ -108,16 +72,8 @@ public class ReportService {
         return fillAndExport("report_overdue_inspections.jrxml", data, params);
     }
 
-    // ── Helpers privados ─────────────────────────────────────────────────────
-
-    /**
-     * Parâmetros comuns injetados em todos os relatórios:
-     * nome da empresa, CNPJ e data/hora de emissão.
-     * O template os referencia via {@code $P{COMPANY_NAME}} etc.
-     */
     private Map<String, Object> buildHeaderParams() {
-        Company company = companyRepository.findById(COMPANY_ID)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found"));
+        Company company = companyService.getCompanyEntity();
 
         Map<String, Object> params = new HashMap<>();
         params.put("COMPANY_NAME", company.getLegalName());
@@ -126,19 +82,6 @@ public class ReportService {
         return params;
     }
 
-    /**
-     * Carrega (ou reaproveita do cache) o template {@code .jrxml} compilado
-     * e exporta o resultado para {@code byte[]}.
-     *
-     * <p>Compilar em runtime elimina incompatibilidades de versão entre o
-     * Jaspersoft Studio e a dependência do projeto. O {@link JasperReport}
-     * compilado é armazenado em {@link #compiledReportsCache} para que a
-     * compilação ocorra uma única vez por template, não a cada requisição.
-     *
-     * @param jrxmlFile nome do arquivo fonte (ex: {@code "report_companies.jrxml"})
-     * @param data       lista de DTOs que alimenta o {@link JRBeanCollectionDataSource}
-     * @param params     parâmetros adicionais injetados no relatório
-     */
     private byte[] fillAndExport(String jrxmlFile, List<?> data, Map<String, Object> params) {
         try {
             JasperReport jasperReport = compiledReportsCache.computeIfAbsent(jrxmlFile, this::compileReport);
@@ -156,10 +99,6 @@ public class ReportService {
         }
     }
 
-    /**
-     * Compila um template {@code .jrxml} do classpath. Chamado no máximo uma vez
-     * por template, via {@link #compiledReportsCache}.
-     */
     private JasperReport compileReport(String jrxmlFile) {
         ClassPathResource resource = new ClassPathResource(REPORTS_PATH + jrxmlFile);
 

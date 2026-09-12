@@ -18,5 +18,5 @@ public record UserCreateRequestDTO(@NotBlank
                                    String cpf,
                                    @Email String email,
                                    String creaNumber
-                                   ) {
+) {
 }

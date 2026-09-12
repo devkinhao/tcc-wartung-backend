@@ -18,6 +18,7 @@ import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
+import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -47,18 +48,15 @@ public class InspectionService {
 
     @Transactional(readOnly = true)
     public Page<InspectionListResponseDTO> findAll(String search, Long serviceTypeId, String manufacturer,
-                                                  String model, String status, Pageable pageable) {
-        String normalizedSearch = blankToNull(search);
-        String normalizedManufacturer = blankToNull(manufacturer);
-        String normalizedModel = blankToNull(model);
-        String normalizedStatus = blankToNull(status);
+                                                   String model, String status, Pageable pageable) {
+        String normalizedSearch = StringUtils.blankToNull(search);
+        String normalizedManufacturer = StringUtils.blankToNull(manufacturer);
+        String normalizedModel = StringUtils.blankToNull(model);
+        String normalizedStatus = StringUtils.blankToNull(status);
         LocalDate today = LocalDate.now();
         int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
         LocalDate alertThreshold = today.plusDays(alertDays);
 
-        // A listagem é primariamente a visão de ação (inspeções vivas). As
-        // arquivadas — renovadas ou encerradas — continuam pesquisáveis, mas
-        // sempre no fim: ordena por isActive desc antes do sort escolhido.
         Pageable archivedLast = PageRequest.of(
                 pageable.getPageNumber(),
                 pageable.getPageSize(),
@@ -68,10 +66,6 @@ public class InspectionService {
                 .search(normalizedSearch, serviceTypeId, normalizedManufacturer, normalizedModel,
                         normalizedStatus, today, alertThreshold, archivedLast)
                 .map(InspectionListResponseDTO::new);
-    }
-
-    private static String blankToNull(String value) {
-        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     @Transactional
@@ -115,8 +109,6 @@ public class InspectionService {
 
         Inspection inspection = findOrThrow(id);
 
-        // Inspeção encerrada é somente-leitura: a única alteração permitida é
-        // reativá-la (isActive = true). Qualquer outra edição é bloqueada.
         if (!Boolean.TRUE.equals(inspection.getIsActive()) && !Boolean.TRUE.equals(dto.isActive())) {
             throw new BusinessException(
                     "Cannot edit an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
@@ -137,7 +129,6 @@ public class InspectionService {
         inspection.setIsActive(dto.isActive());
 
         if (Boolean.TRUE.equals(dto.isActive())) {
-            // Reativar limpa o motivo de encerramento anterior.
             inspection.setDeactivationReason(null);
             markAsCustomer(inspection.getCustomer());
         }
@@ -157,8 +148,6 @@ public class InspectionService {
             throw new BusinessException("This inspection has already been renewed", "INSPECTION_ALREADY_RENEWED");
         }
 
-        // O serviço é herdado da inspeção anterior — a exigência de campos de
-        // equipamento segue a categoria dele.
         requireServiceFields(previous.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
                 dto.cylinderCount(), dto.btu());
 
@@ -212,11 +201,6 @@ public class InspectionService {
                 });
     }
 
-    /**
-     * Motivos de nível empresa: além de encerrar a inspeção, refletem na empresa
-     * (deixa de ser cliente e, no caso de encerramento de atividades, é
-     * desativada) e derrubam em cascata as demais inspeções vivas.
-     */
     private boolean isCompanyLevel(InspectionDeactivationReason reason) {
         return reason == InspectionDeactivationReason.CUSTOMER_INACTIVATED
                 || reason == InspectionDeactivationReason.COMPANY_CLOSED;
@@ -229,7 +213,6 @@ public class InspectionService {
         }
         customerRepository.save(customer);
 
-        // A inspeção-gatilho já foi salva como inativa e não retorna aqui.
         deactivateAllByCustomerId(customer.getId(), reason);
     }
 
@@ -257,14 +240,8 @@ public class InspectionService {
         }
     }
 
-    /**
-     * Dados do equipamento exigidos conforme a categoria do serviço. Um serviço
-     * sem categoria (customizado pelo admin) não exige nada — só os genéricos
-     * catalogados (Mangueira de Incêndio, Troca de Óleo, Cesto Suspenso) também
-     * caem nesse caso, via {@code default}.
-     */
     private void requireServiceFields(ServiceType serviceType, String manufacturer, String model, String capacity,
-                                       Integer cylinderCount, Integer btu) {
+                                      Integer cylinderCount, Integer btu) {
         ServiceCategory category = serviceType.getCategory();
         if (category == null) return;
 

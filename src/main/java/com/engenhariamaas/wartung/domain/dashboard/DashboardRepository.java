@@ -10,21 +10,8 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Repositório dedicado às consultas analíticas do dashboard.
- * Usa native queries para eficiência máxima — sem carregar entidades completas.
- *
- * <p>Todas as queries respeitam {@code LOG_ATIVO = true} explicitamente,
- * pois o filtro {@code @Where} do Hibernate não é aplicado em native queries.
- *
- * <p>Queries 1, 2 e 3 incluem JOIN com {@code cliente} para garantir que apenas
- * inspeções de empresas ativas e marcadas como cliente sejam contabilizadas.
- * A query 4 também considera apenas empresas ativas marcadas como cliente.
- */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
-
-    // ── 1. Status das inspeções (apenas clientes ativos) ───────────────────
 
     @Query(value = """
             SELECT
@@ -39,9 +26,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
               AND c.log_cliente = true
             """, nativeQuery = true)
     InspectionStatusProjection findInspectionStatus(@Param("alertThreshold") LocalDate alertThreshold);
-
-
-    // ── 2. Vencimentos por mês — próximos 12 meses (apenas clientes ativos) ─
 
     @Query(value = """
             SELECT
@@ -60,9 +44,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             """, nativeQuery = true)
     List<ExpirationByMonthProjection> findExpirationsByMonth();
 
-
-    // ── 3. Serviços mais solicitados ────────────────────────────────────────
-
     @Query(value = """
             SELECT
                 s.des_servico         AS serviceName,
@@ -78,9 +59,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             """, nativeQuery = true)
     List<ServiceRankingProjection> findServiceRanking();
 
-
-    // ── 5. Contagem de empresas (total / clientes / não-clientes / inativas) ─
-
     @Query(value = """
             SELECT
                 COUNT(CASE WHEN c.log_ativo = true                              THEN 1 END) AS total,
@@ -90,9 +68,6 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
             FROM cliente c
             """, nativeQuery = true)
     CompanyCountsProjection findCompanyCounts();
-
-
-    // ── 4. Clientes por cidade ──────────────────────────────────────────────
 
     @Query(value = """
             SELECT

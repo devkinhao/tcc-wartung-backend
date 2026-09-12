@@ -19,10 +19,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class InspectionOverdueReportItemDTO {
 
-    // Campo de agrupamento
     private String    customerName;
 
-    // Detalhes da inspeção
     private LocalDate inspectionDate;
     private String    serviceName;
     private String    notes;

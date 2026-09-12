@@ -34,5 +34,22 @@ public class ViaCepService {
 
         return new ViaCepResponseDTO(viaCep.street(), viaCep.complement(), viaCep.neighborhood(), viaCep.cep(), city.getId());
     }
+
+    /**
+     * Resolve o id da cidade a partir de um CEP (já sem máscara), sem lançar exceção —
+     * usado por integrações "melhor esforço" (ex: ReceitaWsService) onde a cidade é só
+     * um enriquecimento opcional. Retorna {@code null} se o CEP for inválido/não encontrado.
+     */
+    public Long resolveCityIdByCep(String cep) {
+        ViaCepApiResponseDTO viaCep = viaCepClient.findByCep(cep);
+
+        if (viaCep == null || viaCep.erro() || viaCep.ibgeCode() == null) {
+            return null;
+        }
+
+        return cityRepository.findByIbgeCode(Integer.parseInt(viaCep.ibgeCode()))
+                .map(City::getId)
+                .orElse(null);
+    }
 }
 

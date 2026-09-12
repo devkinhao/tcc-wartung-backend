@@ -16,6 +16,7 @@ import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
+import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -38,17 +39,12 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
-        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
-
-        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(customer);
     }
 
     public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Boolean isActive, Integer month, Pageable pageable) {
-        // Tratamento básico para strings vazias virem como nulo para o SQL
-        String searchParam = (search != null && !search.isBlank()) ? search : null;
-        String cityParam = (city != null && !city.isBlank()) ? city : null;
+        String searchParam = StringUtils.blankToNull(search);
+        String cityParam = StringUtils.blankToNull(city);
 
         return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, isActive, month, pageable)
                 .map(p -> new CustomerListResponseDTO(
@@ -73,11 +69,7 @@ public class CustomerService {
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
-        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
-
-        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(customer);
     }
 
     @Transactional
@@ -95,12 +87,8 @@ public class CustomerService {
             inspectionService.deactivateAllByCustomerId(id, InspectionDeactivationReason.CUSTOMER_INACTIVATED);
         }
 
-        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
-
         customerRepository.saveAndFlush(customer);
-        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(customer);
     }
 
     @Transactional
@@ -110,12 +98,8 @@ public class CustomerService {
 
         applyContactsUpdate(dto, customer);
 
-        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
-
         customerRepository.saveAndFlush(customer);
-        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(customer);
     }
 
     @Transactional
@@ -130,12 +114,8 @@ public class CustomerService {
 
         customer.getAddress().setCity(city);
 
-        User createdBy = userRepository.findById(customer.getCreatedBy()).orElse(null);
-        User updatedBy = userRepository.findById(customer.getUpdatedBy()).orElse(null);
-
         customerRepository.saveAndFlush(customer);
-        return new CustomerDetailResponseDTO(customer, createdBy != null ? createdBy.getUsername() : null,
-                updatedBy != null ? updatedBy.getUsername() : null);
+        return toDetailDTO(customer);
     }
 
     @Transactional
@@ -212,6 +192,18 @@ public class CustomerService {
         address.setNeighborhood(dto.neighborhood());
         address.setNumber(dto.number());
         address.setZipCode(dto.zipCode());
+    }
+
+    private CustomerDetailResponseDTO toDetailDTO(Customer customer) {
+        return new CustomerDetailResponseDTO(
+                customer,
+                usernameOf(customer.getCreatedBy()),
+                usernameOf(customer.getUpdatedBy()));
+    }
+
+    private String usernameOf(Long userId) {
+        if (userId == null) return null;
+        return userRepository.findById(userId).map(User::getUsername).orElse(null);
     }
 }
 

@@ -4,12 +4,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/**
- * Escreve corpos de erro JSON simples para pontos que rodam fora do
- * {@code @RestControllerAdvice} (filtros de segurança, antes do MVC assumir
- * a requisição), mantendo o mesmo formato title/status/detail usado por
- * {@link ApiExceptionHandler}.
- */
 public final class JsonErrorResponseWriter {
 
     private JsonErrorResponseWriter() {

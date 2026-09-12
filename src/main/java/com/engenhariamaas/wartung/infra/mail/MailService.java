@@ -9,11 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Properties;
 
-// Configurações de e-mail agora vivem em CONFIGURACAO (ver ConfigNames.EMAIL_CONFIG_NAMES),
-// editáveis via /configurations/email, não mais em spring.mail.*/application.properties.
-// Por isso o JavaMailSender não pode ser um bean autoconfigurado montado uma única vez no
-// startup (spring.mail.* não recarrega em runtime) — é montado a cada envio, lendo os
-// valores atuais do banco.
 @Service
 @RequiredArgsConstructor
 public class MailService {
@@ -25,8 +20,6 @@ public class MailService {
         sender.send(buildMessage(to, subject, text));
     }
 
-    // Extraído de send() para poder ser testado sem disparar um envio real
-    // (buildSender() já monta um JavaMailSenderImpl de verdade).
     SimpleMailMessage buildMessage(String to, String subject, String text) {
         String from = configurationService.getValue(ConfigNames.MAIL_FROM);
 

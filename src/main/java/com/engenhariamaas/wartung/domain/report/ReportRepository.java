@@ -11,30 +11,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/**
- * Repositório dedicado às consultas dos relatórios.
- *
- * <p>Usa JPQL (não native query) para aproveitar o mapeamento de entidades
- * e evitar repetir nomes de colunas. A projeção via construtor garante
- * que apenas os campos necessários sejam carregados.
- *
- * <p>O filtro {@code c.isActive = true} é redundante com o {@code @Where}
- * do Hibernate, mas está explícito para deixar a intenção clara nas queries.
- */
 @Repository
 public interface ReportRepository extends JpaRepository<Customer, Long> {
 
-    // ── Relatório 1 — Empresas ───────────────────────────────────────────────
-
-    /**
-     * Retorna empresas ativas com filtros opcionais.
-     *
-     * @param isCustomer  {@code null} = todas | {@code true} = apenas clientes |
-     *                    {@code false} = apenas não-clientes
-     * @param abvtexSeal  valor do enum {@code AbvtexSealType} como String,
-     *                    ou {@code null} para não filtrar
-     * @param city        nome da cidade ou {@code null} para não filtrar
-     */
     @Query("""
             SELECT new com.engenhariamaas.wartung.domain.report.dto.CompanyReportItemDTO(
                 c.legalName,
@@ -60,21 +39,11 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
             ORDER BY c.legalName ASC
             """)
     List<CompanyReportItemDTO> findCompanyReport(
-            @Param("isCustomer")  Boolean isCustomer,
-            @Param("abvtexSeal")  String  abvtexSeal,
-            @Param("city")        String  city
+            @Param("isCustomer") Boolean isCustomer,
+            @Param("abvtexSeal") String abvtexSeal,
+            @Param("city") String city
     );
 
-
-    // ── Relatório 2 — Vencimentos por mês / cliente (próximos 12 meses) ──────
-
-    /**
-     * Retorna inspeções ativas de clientes ativos que vencem
-     * nos próximos 12 meses, ordenadas por (ano, mês, cliente).
-     *
-     * <p>A ordenação garante que os grupos do .jrxml se formem corretamente
-     * sem necessidade de ordenação adicional no service.
-     */
     @Query("""
             SELECT new com.engenhariamaas.wartung.domain.report.dto.InspectionExpiringReportItemDTO(
                 YEAR(i.expirationDate),
@@ -98,17 +67,10 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 i.expirationDate        ASC
             """)
     List<InspectionExpiringReportItemDTO> findExpiringInspectionsReport(
-            @Param("today")   java.time.LocalDate today,
+            @Param("today") java.time.LocalDate today,
             @Param("maxDate") java.time.LocalDate maxDate
     );
 
-
-    // ── Relatório 3 — Inspeções vencidas por cliente ─────────────────────────
-
-    /**
-     * Retorna inspeções ativas de clientes ativos com vencimento anterior
-     * a hoje, ordenadas por (cliente, data de vencimento).
-     */
     @Query("""
             SELECT new com.engenhariamaas.wartung.domain.report.dto.InspectionOverdueReportItemDTO(
                 i.customer.legalName,

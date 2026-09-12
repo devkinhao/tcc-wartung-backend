@@ -10,5 +10,5 @@ public record UserUpdateRequestDTO(@NotBlank String fullName,
                                    String cpf,
                                    @Email String email,
                                    String creaNumber
-                                   ) {
+) {
 }

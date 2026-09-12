@@ -23,19 +23,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ProblemDetail handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
-        problem.setTitle("Resource not found");
-        problem.setDetail(ex.getMessage());
-        problem.setInstance(URI.create(request.getRequestURI()));
-        return problem;
+        return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Validation error");
-        problem.setDetail("Invalid request fields");
-        problem.setInstance(URI.create(request.getRequestURI()));
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Validation error", "Invalid request fields", request);
 
         var errors = ex.getFieldErrors().stream()
                 .map(err -> Map.of(
@@ -50,10 +43,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusinessRule(BusinessException ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Business rule violation");
-        problem.setDetail(ex.getMessage());
-        problem.setInstance(URI.create(request.getRequestURI()));
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Business rule violation", ex.getMessage(), request);
         if (ex.getCode() != null) {
             problem.setProperty("code", ex.getCode());
         }
@@ -62,59 +52,41 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ProblemDetail handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.PAYLOAD_TOO_LARGE);
-        problem.setTitle("File too large");
-        problem.setDetail("Uploaded file exceeds the maximum allowed size");
-        problem.setInstance(URI.create(request.getRequestURI()));
+        ProblemDetail problem = problem(HttpStatus.PAYLOAD_TOO_LARGE, "File too large",
+                "Uploaded file exceeds the maximum allowed size", request);
         problem.setProperty("code", "FILE_TOO_LARGE");
         return problem;
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ProblemDetail handleDataIntegrityViolation(
-            DataIntegrityViolationException ex,
-            HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
-        problem.setTitle("Data integrity violation");
-        problem.setDetail("Operation violates database constraints");
-        problem.setInstance(URI.create(request.getRequestURI()));
-
-        return problem;
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, "Data integrity violation",
+                "Operation violates database constraints", request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccessDenied(
-            AccessDeniedException ex,
-            HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
-        problem.setTitle("Access denied");
-        problem.setDetail("You do not have permission to access this resource");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        return problem;
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return problem(HttpStatus.FORBIDDEN, "Access denied",
+                "You do not have permission to access this resource", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ProblemDetail handleAuthentication(
-            AuthenticationException ex,
-            HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.UNAUTHORIZED);
-        problem.setTitle("Authentication failed");
-        problem.setDetail("Invalid credentials or authentication required");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        return problem;
+    public ProblemDetail handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
+        return problem(HttpStatus.UNAUTHORIZED, "Authentication failed",
+                "Invalid credentials or authentication required", request);
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request) {
-
         log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error",
+                "An unexpected error occurred", request);
+    }
 
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-        problem.setTitle("Internal server error");
-        problem.setDetail("An unexpected error occurred");
+    private ProblemDetail problem(HttpStatus status, String title, String detail, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatus(status);
+        problem.setTitle(title);
+        problem.setDetail(detail);
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
     }

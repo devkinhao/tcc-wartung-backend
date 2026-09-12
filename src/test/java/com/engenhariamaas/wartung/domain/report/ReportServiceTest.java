@@ -1,7 +1,7 @@
 package com.engenhariamaas.wartung.domain.report;
 
 import com.engenhariamaas.wartung.domain.company.Company;
-import com.engenhariamaas.wartung.domain.company.CompanyRepository;
+import com.engenhariamaas.wartung.domain.company.CompanyService;
 import com.engenhariamaas.wartung.domain.report.dto.CompanyReportItemDTO;
 import jakarta.persistence.EntityNotFoundException;
 import net.sf.jasperreports.engine.JasperReport;
@@ -14,7 +14,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -26,7 +25,7 @@ class ReportServiceTest {
     @Mock
     private ReportRepository reportRepository;
     @Mock
-    private CompanyRepository companyRepository;
+    private CompanyService companyService;
 
     @InjectMocks
     private ReportService reportService;
@@ -34,7 +33,7 @@ class ReportServiceTest {
     @Test
     void generateCompanyReportShouldThrowWhenCompanyNotFound() {
         when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of());
-        when(companyRepository.findById(1L)).thenReturn(Optional.empty());
+        when(companyService.getCompanyEntity()).thenThrow(new EntityNotFoundException("Company not found"));
 
         assertThatThrownBy(() -> reportService.generateCompanyReport(null, null, null))
                 .isInstanceOf(EntityNotFoundException.class)
@@ -53,7 +52,7 @@ class ReportServiceTest {
         company.setCnpj("00.000.000/0001-00");
 
         when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of(item));
-        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyService.getCompanyEntity()).thenReturn(company);
 
         byte[] firstCall = reportService.generateCompanyReport(null, null, null);
 

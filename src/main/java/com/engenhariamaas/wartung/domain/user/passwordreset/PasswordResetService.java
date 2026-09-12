@@ -31,10 +31,6 @@ public class PasswordResetService {
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    /**
-     * Sempre "sucede" do ponto de vista do chamador, exista ou não um usuário com
-     * esse e-mail — revelar a diferença permitiria enumerar contas cadastradas.
-     */
     @Transactional
     public void requestReset(String email) {
 
@@ -64,8 +60,6 @@ public class PasswordResetService {
                                 + "ignore este e-mail."
                 );
             } catch (Exception ex) {
-                // Não propaga: uma falha no envio não pode diferenciar a resposta
-                // (para quem solicitou) de um e-mail simplesmente não cadastrado.
                 log.error("Failed to send password reset email to user {}", user.getId(), ex);
             }
         }

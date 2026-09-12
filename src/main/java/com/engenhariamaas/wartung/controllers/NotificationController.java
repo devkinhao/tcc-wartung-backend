@@ -4,9 +4,7 @@ import com.engenhariamaas.wartung.domain.notification.NotificationScheduler;
 import com.engenhariamaas.wartung.domain.notification.NotificationService;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationResponseDTO;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationUnreadCountResponseDTO;
-import com.engenhariamaas.wartung.domain.user.User;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.wartung.infra.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 public class NotificationController {
 
     private final NotificationService notificationService;
-    private final UserRepository userRepository;
     private final NotificationScheduler notificationScheduler;
 
     @GetMapping
@@ -63,8 +60,6 @@ public class NotificationController {
     }
 
     private Long currentUserId(Authentication authentication) {
-        User user = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
-        return user.getId();
+        return ((UserDetailsImpl) authentication.getPrincipal()).getUser().getId();
     }
 }

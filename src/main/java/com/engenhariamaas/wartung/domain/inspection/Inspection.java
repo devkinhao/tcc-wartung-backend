@@ -44,9 +44,6 @@ public class Inspection {
     @Column(name = "NUM_ART_CREASC", length = 20)
     private String artNumber;
 
-    // Dados do equipamento — exigidos conforme a categoria do serviço
-    // (ver InspectionService#requireServiceFields). Todos opcionais aqui: cada
-    // categoria usa só um subconjunto.
     @Column(name = "NOM_FABRICANTE", length = 60)
     private String manufacturer;
 
@@ -68,7 +65,6 @@ public class Inspection {
     @Column(name = "LOG_RENOVADA")
     private Boolean isRenewed = false;
 
-    /** Preenchido quando a inspeção é encerrada sem renovação (isActive = false). */
     @Enumerated(EnumType.STRING)
     @Column(name = "TIP_MOTIVO_INATIVACAO", length = 30)
     private InspectionDeactivationReason deactivationReason;

@@ -21,7 +21,6 @@ public class ServiceType {
     @Column(name = "DES_SERVICO", length = 30)
     private String name;
 
-    /** Null = serviço genérico/customizado, sem campos de equipamento exigidos. */
     @Enumerated(EnumType.STRING)
     @Column(name = "TIP_SERVICO", length = 30)
     private ServiceCategory category;

@@ -66,6 +66,11 @@ public class ReminderService {
                     "Inspection does not belong to the given customer", "REMINDER_CUSTOMER_MISMATCH");
         }
 
+        Customer linkedCustomer = customer != null ? customer : inspection != null ? inspection.getCustomer() : null;
+        if (linkedCustomer != null) {
+            requireCustomerActive(linkedCustomer);
+        }
+
         Reminder reminder = new Reminder();
         reminder.setText(dto.text().trim());
         reminder.setDueDate(dto.dueDate());
@@ -81,6 +86,14 @@ public class ReminderService {
     @Transactional
     public ReminderResponseDTO update(Long id, ReminderUpdateRequestDTO dto) {
         Reminder reminder = findOrThrow(id);
+
+        Customer linkedCustomer = reminder.getCustomer() != null
+                ? reminder.getCustomer()
+                : reminder.getInspection() != null ? reminder.getInspection().getCustomer() : null;
+        if (linkedCustomer != null) {
+            requireCustomerActive(linkedCustomer);
+        }
+
         reminder.setText(dto.text().trim());
         reminder.setDueDate(dto.dueDate());
         reminder.setDueTime(dto.dueTime());
@@ -106,6 +119,13 @@ public class ReminderService {
     @Transactional
     public void delete(Long id) {
         reminderRepository.delete(findOrThrow(id));
+    }
+
+    /** Empresa desativada (LOG_ATIVO = false) não pode receber novos lembretes nem alterações. */
+    private void requireCustomerActive(Customer customer) {
+        if (!Boolean.TRUE.equals(customer.getIsActive())) {
+            throw new BusinessException("Cannot edit reminders of a deactivated company", "CUSTOMER_INACTIVE");
+        }
     }
 
     private Reminder findOrThrow(Long id) {

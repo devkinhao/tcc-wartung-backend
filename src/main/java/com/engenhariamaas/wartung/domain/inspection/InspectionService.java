@@ -76,6 +76,8 @@ public class InspectionService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
+        requireCustomerActive(customer);
+
         markAsCustomer(customer);
 
         ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
@@ -108,6 +110,8 @@ public class InspectionService {
         requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
 
         Inspection inspection = findOrThrow(id);
+
+        requireCustomerActive(inspection.getCustomer());
 
         if (!Boolean.TRUE.equals(inspection.getIsActive()) && !Boolean.TRUE.equals(dto.isActive())) {
             throw new BusinessException(
@@ -143,6 +147,8 @@ public class InspectionService {
         requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
 
         Inspection previous = findOrThrow(id);
+
+        requireCustomerActive(previous.getCustomer());
 
         if (Boolean.TRUE.equals(previous.getIsRenewed())) {
             throw new BusinessException("This inspection has already been renewed", "INSPECTION_ALREADY_RENEWED");
@@ -271,6 +277,13 @@ public class InspectionService {
         if (value == null) {
             throw new BusinessException(
                     "Field '" + field + "' is required for this service type", "SERVICE_FIELDS_REQUIRED");
+        }
+    }
+
+    /** Empresa desativada (LOG_ATIVO = false) não pode receber novas inspeções nem alterações. */
+    private void requireCustomerActive(Customer customer) {
+        if (!Boolean.TRUE.equals(customer.getIsActive())) {
+            throw new BusinessException("Cannot edit inspections of a deactivated company", "CUSTOMER_INACTIVE");
         }
     }
 

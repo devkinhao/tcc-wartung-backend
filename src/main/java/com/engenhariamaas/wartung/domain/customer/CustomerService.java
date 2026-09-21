@@ -77,6 +77,8 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
+        requireCustomerActive(customer);
+
         boolean wasCustomer = Boolean.TRUE.equals(customer.getIsCustomer());
 
         requireCnpjAvailable(dto.cnpj(), customer);
@@ -96,6 +98,8 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
+        requireCustomerActive(customer);
+
         applyContactsUpdate(dto, customer);
 
         customerRepository.saveAndFlush(customer);
@@ -106,6 +110,8 @@ public class CustomerService {
     public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressRequestDTO dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+
+        requireCustomerActive(customer);
 
         applyAddressUpdate(dto, customer);
 
@@ -165,6 +171,13 @@ public class CustomerService {
         customer.setCnpj(dto.cnpj());
         customer.setIsCustomer(dto.isCustomer());
         customer.setAbvtexSeal(dto.abvtexSeal());
+    }
+
+    /** Empresa desativada (LOG_ATIVO = false) é somente leitura. */
+    private void requireCustomerActive(Customer customer) {
+        if (!Boolean.TRUE.equals(customer.getIsActive())) {
+            throw new BusinessException("Cannot edit a deactivated company", "CUSTOMER_INACTIVE");
+        }
     }
 
     /** O CNPJ só pode mudar para um valor ainda não usado por outra empresa. */

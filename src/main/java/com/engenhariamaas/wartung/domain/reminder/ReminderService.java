@@ -70,6 +70,9 @@ public class ReminderService {
         if (linkedCustomer != null) {
             requireCustomerActive(linkedCustomer);
         }
+        if (inspection != null) {
+            requireInspectionActive(inspection);
+        }
 
         Reminder reminder = new Reminder();
         reminder.setText(dto.text().trim());
@@ -92,6 +95,9 @@ public class ReminderService {
                 : reminder.getInspection() != null ? reminder.getInspection().getCustomer() : null;
         if (linkedCustomer != null) {
             requireCustomerActive(linkedCustomer);
+        }
+        if (reminder.getInspection() != null) {
+            requireInspectionActive(reminder.getInspection());
         }
 
         reminder.setText(dto.text().trim());
@@ -125,6 +131,14 @@ public class ReminderService {
     private void requireCustomerActive(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsActive())) {
             throw new BusinessException("Cannot edit reminders of a deactivated company", "CUSTOMER_INACTIVE");
+        }
+    }
+
+    /** Inspeção desativada (LOG_ATIVO = false) não pode receber novos lembretes nem alterações. */
+    private void requireInspectionActive(Inspection inspection) {
+        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
+            throw new BusinessException(
+                    "Cannot add reminders to an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
         }
     }
 

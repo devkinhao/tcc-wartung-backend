@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
+import com.engenhariamaas.wartung.domain.reminder.ReminderCleanupScheduler;
 import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderUpdateRequestDTO;
@@ -9,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.List;
 public class ReminderController {
 
     private final ReminderService reminderService;
+    private final ReminderCleanupScheduler reminderCleanupScheduler;
 
     @GetMapping
     public List<ReminderResponseDTO> findAll(
@@ -63,6 +66,13 @@ public class ReminderController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         reminderService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/cleanup")
+    public ResponseEntity<Void> triggerCleanupNow() {
+        reminderCleanupScheduler.deleteOverdueReminders();
         return ResponseEntity.noContent().build();
     }
 

@@ -2,9 +2,12 @@ package com.engenhariamaas.wartung.domain.reminder;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -23,5 +26,13 @@ public interface ReminderRepository extends JpaRepository<Reminder, Long> {
     @EntityGraph(attributePaths = {"customer", "inspection", "inspection.customer", "inspection.serviceType"})
     @Query("SELECT r FROM Reminder r WHERE r.done = false ORDER BY r.dueDate ASC, r.dueTime ASC, r.id ASC")
     List<Reminder> findDue();
+
+    // Exclui lembretes vencidos há mais tempo do que o configurado
+    // (ConfigNames.REMINDER_DELETE_AFTER_DAYS) e nunca concluídos. cutoffDate já vem
+    // calculado (hoje - N dias) do scheduler para manter a regra de negócio fora do
+    // repositório.
+    @Modifying
+    @Query("DELETE FROM Reminder r WHERE r.done = false AND r.dueDate <= :cutoffDate")
+    int deleteOverdueNotDoneBefore(@Param("cutoffDate") LocalDate cutoffDate);
 
 }

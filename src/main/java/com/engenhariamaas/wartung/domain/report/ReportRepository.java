@@ -52,7 +52,13 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 i.inspectionDate,
                 i.serviceType.name,
                 i.notes,
-                i.expirationDate
+                i.expirationDate,
+                i.artNumber,
+                i.manufacturer,
+                i.model,
+                i.capacity,
+                i.cylinderCount,
+                i.btu
             )
             FROM Inspection i
             WHERE i.isActive = true
@@ -77,7 +83,13 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 i.inspectionDate,
                 i.serviceType.name,
                 i.notes,
-                i.expirationDate
+                i.expirationDate,
+                i.artNumber,
+                i.manufacturer,
+                i.model,
+                i.capacity,
+                i.cylinderCount,
+                i.btu
             )
             FROM Inspection i
             WHERE i.isActive = true

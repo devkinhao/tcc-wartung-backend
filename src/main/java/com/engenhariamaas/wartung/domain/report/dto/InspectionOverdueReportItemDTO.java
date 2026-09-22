@@ -25,4 +25,11 @@ public class InspectionOverdueReportItemDTO {
     private String    serviceName;
     private String    notes;
     private LocalDate expirationDate;
+
+    private String  artNumber;
+    private String  manufacturer;
+    private String  model;
+    private String  capacity;
+    private Integer cylinderCount;
+    private Integer btu;
 }

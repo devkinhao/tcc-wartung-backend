@@ -1,5 +1,6 @@
 <!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
 <jasperReport name="report_expiring_inspections" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+	<import>com.engenhariamaas.wartung.domain.report.ReportFormatUtils</import>
 	<style name="Default" default="true" forecolor="#333333" fontName="DejaVu Sans" fontSize="8.0"/>
 	<style name="Title" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="16.0" bold="true"/>
 	<style name="Subtitle" forecolor="#666666" fontName="DejaVu Sans" fontSize="9.0"/>
@@ -21,6 +22,12 @@
 	<field name="serviceName" class="java.lang.String"/>
 	<field name="notes" class="java.lang.String"/>
 	<field name="expirationDate" class="java.time.LocalDate"/>
+	<field name="artNumber" class="java.lang.String"/>
+	<field name="manufacturer" class="java.lang.String"/>
+	<field name="model" class="java.lang.String"/>
+	<field name="capacity" class="java.lang.String"/>
+	<field name="cylinderCount" class="java.lang.Integer"/>
+	<field name="btu" class="java.lang.Integer"/>
 	<variable name="COUNT_PER_MONTH" resetType="Group" calculation="Count" resetGroup="MonthGroup" class="java.lang.Integer">
 		<expression><![CDATA[$F{expirationDate}]]></expression>
 	</variable>
@@ -100,7 +107,7 @@
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>
 	<detail>
-		<band height="14" splitType="Prevent">
+		<band height="24" splitType="Prevent">
 			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000001" x="4" y="2" width="88" height="10" blankWhenNull="true" style="FieldValue">
 				<expression><![CDATA[$F{inspectionDate} != null ? $F{inspectionDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
 			</element>
@@ -113,7 +120,10 @@
 			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000004" x="430" y="2" width="81" height="10" blankWhenNull="true" hTextAlign="Right" style="FieldValue">
 				<expression><![CDATA[$F{expirationDate} != null ? $F{expirationDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
 			</element>
-			<element kind="line" uuid="aa000007-0000-0000-0000-000000000005" x="0" y="13" width="515" height="1" forecolor="#EEEEEE"/>
+			<element kind="textField" uuid="aa000007-0000-0000-0000-000000000006" x="96" y="12" width="330" height="9" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
+				<expression><![CDATA[ReportFormatUtils.formatEquipmentDetails($F{artNumber}, $F{manufacturer}, $F{model}, $F{capacity}, $F{cylinderCount}, $F{btu})]]></expression>
+			</element>
+			<element kind="line" uuid="aa000007-0000-0000-0000-000000000005" x="0" y="23" width="515" height="1" forecolor="#EEEEEE"/>
 		</band>
 	</detail>
 	<pageFooter height="18" splitType="Stretch">

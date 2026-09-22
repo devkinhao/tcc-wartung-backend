@@ -3,6 +3,8 @@ package com.engenhariamaas.wartung.domain.report;
 import com.engenhariamaas.wartung.domain.company.Company;
 import com.engenhariamaas.wartung.domain.company.CompanyService;
 import com.engenhariamaas.wartung.domain.report.dto.CompanyReportItemDTO;
+import com.engenhariamaas.wartung.domain.report.dto.InspectionExpiringReportItemDTO;
+import com.engenhariamaas.wartung.domain.report.dto.InspectionOverdueReportItemDTO;
 import jakarta.persistence.EntityNotFoundException;
 import net.sf.jasperreports.engine.JasperReport;
 import org.junit.jupiter.api.Test;
@@ -12,11 +14,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -71,5 +75,78 @@ class ReportServiceTest {
         // A segunda chamada deve reaproveitar o mesmo JasperReport compilado, não recompilar o template.
         assertThat(cacheAfterFirstCall).hasSize(1);
         assertThat(cacheAfterFirstCall.get("report_companies.jrxml")).isSameAs(compiledAfterFirstCall);
+    }
+
+    @Test
+    void generateExpiringInspectionsReportShouldRenderEquipmentFields() {
+        InspectionExpiringReportItemDTO withEquipment = new InspectionExpiringReportItemDTO();
+        withEquipment.setExpirationYear(2026);
+        withEquipment.setExpirationMonth(3);
+        withEquipment.setCustomerName("Acme Ltda");
+        withEquipment.setInspectionDate(LocalDate.of(2026, 1, 10));
+        withEquipment.setServiceName("Compressor");
+        withEquipment.setNotes("Revisão anual");
+        withEquipment.setExpirationDate(LocalDate.of(2026, 3, 10));
+        withEquipment.setArtNumber("ART-12345");
+        withEquipment.setManufacturer("Atlas Copco");
+        withEquipment.setModel("GA 55");
+        withEquipment.setCapacity("55 kW");
+        withEquipment.setCylinderCount(null);
+        withEquipment.setBtu(null);
+
+        // Inspeção sem nenhum campo de equipamento preenchido (ex: categoria "Elevador") — a
+        // linha de equipamento no relatório deve ficar em branco, sem lançar erro de expressão.
+        InspectionExpiringReportItemDTO withoutEquipment = new InspectionExpiringReportItemDTO();
+        withoutEquipment.setExpirationYear(2026);
+        withoutEquipment.setExpirationMonth(3);
+        withoutEquipment.setCustomerName("Beta S.A.");
+        withoutEquipment.setInspectionDate(LocalDate.of(2026, 1, 15));
+        withoutEquipment.setServiceName("Elevador");
+        withoutEquipment.setExpirationDate(LocalDate.of(2026, 3, 15));
+
+        Company company = new Company();
+        company.setId(1L);
+        company.setLegalName("Wartung");
+        company.setCnpj("00.000.000/0001-00");
+
+        when(reportRepository.findExpiringInspectionsReport(any(), any()))
+                .thenReturn(List.of(withEquipment, withoutEquipment));
+        when(companyService.getCompanyEntity()).thenReturn(company);
+
+        byte[] pdf = reportService.generateExpiringInspectionsReport();
+
+        assertThat(pdf).isNotEmpty();
+        assertThat(new String(pdf, 0, 4)).isEqualTo("%PDF");
+    }
+
+    @Test
+    void generateOverdueInspectionsReportShouldRenderEquipmentFields() {
+        InspectionOverdueReportItemDTO withEquipment = new InspectionOverdueReportItemDTO();
+        withEquipment.setCustomerName("Acme Ltda");
+        withEquipment.setInspectionDate(LocalDate.of(2025, 1, 10));
+        withEquipment.setServiceName("Gás");
+        withEquipment.setExpirationDate(LocalDate.of(2025, 3, 10));
+        withEquipment.setArtNumber("ART-99999");
+        withEquipment.setCylinderCount(4);
+
+        InspectionOverdueReportItemDTO withoutEquipment = new InspectionOverdueReportItemDTO();
+        withoutEquipment.setCustomerName("Beta S.A.");
+        withoutEquipment.setInspectionDate(LocalDate.of(2025, 1, 15));
+        withoutEquipment.setServiceName("Mangueira de Incêndio");
+        withoutEquipment.setExpirationDate(LocalDate.of(2025, 3, 15));
+
+        Company company = new Company();
+        company.setId(1L);
+        company.setLegalName("Wartung");
+        company.setCnpj("00.000.000/0001-00");
+
+        when(reportRepository.findOverdueInspectionsReport())
+                .thenReturn(List.of(withEquipment, withoutEquipment));
+        when(companyService.getCompanyEntity()).thenReturn(company);
+
+        byte[] pdf = reportService.generateOverdueInspectionsReport();
+
+        assertThat(pdf).isNotEmpty();
+        assertThat(new String(pdf, 0, 4)).isEqualTo("%PDF");
     }
 }

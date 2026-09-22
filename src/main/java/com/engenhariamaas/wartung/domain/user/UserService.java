@@ -95,6 +95,7 @@ public class UserService {
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
+        user.setProfession(dto.profession());
 
         userRepository.save(user);
 
@@ -122,6 +123,7 @@ public class UserService {
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
+        user.setProfession(dto.profession());
 
         return new UserResponseDTO(user);
     }
@@ -158,6 +160,7 @@ public class UserService {
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
+        user.setProfession(dto.profession());
     }
 
     @Transactional

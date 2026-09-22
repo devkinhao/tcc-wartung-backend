@@ -44,6 +44,9 @@ public class User {
     @Column(name = "NUM_REGISTRO_CREA", length = 10)
     private String creaNumber;
 
+    @Column(name = "DES_PROFISSAO", length = 60)
+    private String profession;
+
     @Column(name = "IMG_AVATAR", columnDefinition = "bytea")
     private byte[] avatar;
 

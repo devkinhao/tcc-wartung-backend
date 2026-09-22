@@ -13,6 +13,7 @@ public record UserResponseDTO(
         String cpf,
         String email,
         String creaNumber,
+        String profession,
         Boolean isActive,
         Set<String> permissions,
         String avatarUrl
@@ -25,6 +26,7 @@ public record UserResponseDTO(
                 user.getCpf(),
                 user.getEmail(),
                 user.getCreaNumber(),
+                user.getProfession(),
                 user.getIsActive(),
                 user.getPermissions()
                         .stream()

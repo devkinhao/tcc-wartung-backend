@@ -124,6 +124,42 @@ public class CustomerService {
         return toDetailDTO(customer);
     }
 
+    /**
+     * Desativa a empresa diretamente pelo cadastro (sem passar por uma inspeção com
+     * motivo "Empresa encerrou as atividades") — mesmo efeito colateral de
+     * InspectionService#applyCompanyLevelDeactivation: deixa de ser cliente e todas
+     * as inspeções ativas dela são encerradas.
+     */
+    @Transactional
+    public CustomerDetailResponseDTO deactivate(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+
+        customer.setIsActive(false);
+        customer.setIsCustomer(false);
+        customerRepository.saveAndFlush(customer);
+
+        inspectionService.deactivateAllByCustomerId(id, InspectionDeactivationReason.COMPANY_CLOSED);
+
+        return toDetailDTO(customer);
+    }
+
+    /**
+     * Reverte a desativação. Não reativa as inspeções que foram encerradas junto —
+     * cada uma delas é reativada individualmente, se for o caso.
+     */
+    @Transactional
+    public CustomerDetailResponseDTO reactivate(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+
+        customer.setIsActive(true);
+        customer.setIsCustomer(true);
+        customerRepository.saveAndFlush(customer);
+
+        return toDetailDTO(customer);
+    }
+
     @Transactional
     public void delete(Long id) {
         Customer customer = customerRepository.findById(id)

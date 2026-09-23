@@ -225,6 +225,52 @@ class CustomerServiceTest {
     }
 
     @Test
+    void deactivateShouldThrowWhenCustomerNotFound() {
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.deactivate(1L))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Customer not found");
+    }
+
+    @Test
+    void deactivateShouldMarkCompanyInactiveAndNonCustomerAndDeactivateInspections() {
+        Customer customer = customerWithAddress(1L, true);
+        customer.setIsActive(true);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.deactivate(1L);
+
+        assertThat(customer.getIsActive()).isFalse();
+        assertThat(customer.getIsCustomer()).isFalse();
+        verify(inspectionService).deactivateAllByCustomerId(1L, InspectionDeactivationReason.COMPANY_CLOSED);
+    }
+
+    @Test
+    void reactivateShouldThrowWhenCustomerNotFound() {
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.reactivate(1L))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Customer not found");
+    }
+
+    @Test
+    void reactivateShouldMarkCompanyActiveAndCustomerWithoutTouchingInspections() {
+        Customer customer = customerWithAddress(1L, false);
+        customer.setIsActive(false);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        customerService.reactivate(1L);
+
+        assertThat(customer.getIsActive()).isTrue();
+        assertThat(customer.getIsCustomer()).isTrue();
+        verifyNoInteractions(inspectionService);
+    }
+
+    @Test
     void deleteShouldThrowWhenCustomerNotFound() {
         when(customerRepository.findById(1L)).thenReturn(Optional.empty());
 

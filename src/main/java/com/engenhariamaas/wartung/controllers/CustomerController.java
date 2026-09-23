@@ -66,6 +66,16 @@ public class CustomerController {
         return ResponseEntity.ok(customerService.updateAddress(id, dto));
     }
 
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<CustomerDetailResponseDTO> deactivate(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.deactivate(id));
+    }
+
+    @PostMapping("/{id}/reactivate")
+    public ResponseEntity<CustomerDetailResponseDTO> reactivate(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.reactivate(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         customerService.delete(id);

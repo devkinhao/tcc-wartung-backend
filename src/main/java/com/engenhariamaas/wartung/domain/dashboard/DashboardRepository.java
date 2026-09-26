@@ -61,7 +61,7 @@ public interface DashboardRepository extends JpaRepository<Inspection, Long> {
 
     @Query(value = """
             SELECT
-                COUNT(CASE WHEN c.log_ativo = true                              THEN 1 END) AS total,
+                COUNT(*)                                                        AS total,
                 COUNT(CASE WHEN c.log_ativo = true AND c.log_cliente = true      THEN 1 END) AS clients,
                 COUNT(CASE WHEN c.log_ativo = true AND c.log_cliente IS NOT TRUE THEN 1 END) AS nonClients,
                 COUNT(CASE WHEN c.log_ativo = false                             THEN 1 END) AS inactive

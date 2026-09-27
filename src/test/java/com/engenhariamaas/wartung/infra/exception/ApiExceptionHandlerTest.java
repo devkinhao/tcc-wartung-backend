@@ -17,7 +17,7 @@ class ApiExceptionHandlerTest {
     @Test
     void handleMaxUploadSizeExceededReturns413() {
         HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/users/me/avatar");
+        when(request.getRequestURI()).thenReturn("/api/users/me/avatar");
 
         ProblemDetail problem = handler.handleMaxUploadSizeExceeded(
                 new MaxUploadSizeExceededException(1_000_000L), request);

@@ -40,21 +40,21 @@ class CompanyControllerSecurityTest {
 
     @Test
     void anonymousIsRejected() throws Exception {
-        mockMvc.perform(get("/company"))
+        mockMvc.perform(get("/api/company"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void authenticatedUserIsAllowed() throws Exception {
-        mockMvc.perform(get("/company"))
+        mockMvc.perform(get("/api/company"))
                 .andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowed() throws Exception {
-        mockMvc.perform(get("/company"))
+        mockMvc.perform(get("/api/company"))
                 .andExpect(status().isOk());
     }
 }

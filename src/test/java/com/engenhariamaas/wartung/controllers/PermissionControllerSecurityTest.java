@@ -36,21 +36,21 @@ class PermissionControllerSecurityTest {
 
     @Test
     void anonymousIsRejected() throws Exception {
-        mockMvc.perform(get("/permissions"))
+        mockMvc.perform(get("/api/permissions"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsForbidden() throws Exception {
-        mockMvc.perform(get("/permissions"))
+        mockMvc.perform(get("/api/permissions"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowed() throws Exception {
-        mockMvc.perform(get("/permissions"))
+        mockMvc.perform(get("/api/permissions"))
                 .andExpect(status().isOk());
     }
 }

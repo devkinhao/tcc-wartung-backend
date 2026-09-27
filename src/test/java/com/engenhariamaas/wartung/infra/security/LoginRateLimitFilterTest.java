@@ -19,7 +19,7 @@ class LoginRateLimitFilterTest {
     private final LoginRateLimitFilter filter = new LoginRateLimitFilter();
 
     private MockHttpServletRequest loginRequest(String ip) {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/auth/login");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/auth/login");
         request.setRemoteAddr(ip);
         return request;
     }
@@ -84,7 +84,7 @@ class LoginRateLimitFilterTest {
     @Test
     void doesNotRateLimitOtherEndpoints() throws Exception {
         FilterChain filterChain = mock(FilterChain.class);
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/customers");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/customers");
         request.setRemoteAddr("10.0.0.5");
 
         for (int i = 0; i < 10; i++) {
@@ -120,6 +120,8 @@ class LoginRateLimitFilterTest {
         filter.evictStaleBuckets();
 
         Map<String, ?> buckets = (Map<String, ?>) ReflectionTestUtils.getField(filter, "bucketsByIp");
-        assertThat(buckets).containsKey("10.0.0.7");
+        // A chave do bucket é composta por IP + caminho, para que o limite de /login e
+        // o de /forgot-password sejam contados separadamente para a mesma origem.
+        assertThat(buckets).containsKey("10.0.0.7:/api/auth/login");
     }
 }

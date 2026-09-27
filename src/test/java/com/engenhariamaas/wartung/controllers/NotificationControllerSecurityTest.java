@@ -42,14 +42,14 @@ class NotificationControllerSecurityTest {
 
     @Test
     void anonymousIsRejected() throws Exception {
-        mockMvc.perform(post("/notifications/test/generate-notifications").with(csrf()))
+        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsForbidden() throws Exception {
-        mockMvc.perform(post("/notifications/test/generate-notifications").with(csrf()))
+        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(notificationScheduler);
@@ -58,7 +58,7 @@ class NotificationControllerSecurityTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowed() throws Exception {
-        mockMvc.perform(post("/notifications/test/generate-notifications").with(csrf()))
+        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
                 .andExpect(status().isNoContent());
     }
 }

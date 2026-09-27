@@ -42,27 +42,27 @@ class EmailConfigurationControllerSecurityTest {
 
     @Test
     void anonymousIsRejectedOnRead() throws Exception {
-        mockMvc.perform(get("/configurations/email"))
+        mockMvc.perform(get("/api/configurations/email"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsForbiddenOnRead() throws Exception {
-        mockMvc.perform(get("/configurations/email"))
+        mockMvc.perform(get("/api/configurations/email"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowedToRead() throws Exception {
-        mockMvc.perform(get("/configurations/email"))
+        mockMvc.perform(get("/api/configurations/email"))
                 .andExpect(status().isOk());
     }
 
     @Test
     void anonymousIsRejectedOnWrite() throws Exception {
-        mockMvc.perform(put("/configurations/email")
+        mockMvc.perform(put("/api/configurations/email")
                         .with(csrf())
                         .contentType("application/json")
                         .content(VALID_BODY))
@@ -72,7 +72,7 @@ class EmailConfigurationControllerSecurityTest {
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsForbiddenOnWrite() throws Exception {
-        mockMvc.perform(put("/configurations/email")
+        mockMvc.perform(put("/api/configurations/email")
                         .with(csrf())
                         .contentType("application/json")
                         .content(VALID_BODY))
@@ -82,7 +82,7 @@ class EmailConfigurationControllerSecurityTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowedToWrite() throws Exception {
-        mockMvc.perform(put("/configurations/email")
+        mockMvc.perform(put("/api/configurations/email")
                         .with(csrf())
                         .contentType("application/json")
                         .content(VALID_BODY))

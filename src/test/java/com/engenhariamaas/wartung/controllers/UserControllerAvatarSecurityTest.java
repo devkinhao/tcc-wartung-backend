@@ -60,7 +60,7 @@ class UserControllerAvatarSecurityTest {
 
     @Test
     void anonymousIsRejected() throws Exception {
-        mockMvc.perform(get("/users/5/avatar"))
+        mockMvc.perform(get("/api/users/5/avatar"))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(userService);
@@ -71,13 +71,13 @@ class UserControllerAvatarSecurityTest {
         when(userService.getAvatarByUserId(5L))
                 .thenReturn(ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(new byte[]{1, 2, 3}));
 
-        mockMvc.perform(get("/users/5/avatar").with(authentication(authenticationFor(5L, "alice"))))
+        mockMvc.perform(get("/api/users/5/avatar").with(authentication(authenticationFor(5L, "alice"))))
                 .andExpect(status().isOk());
     }
 
     @Test
     void userCannotAccessAnotherUsersAvatar() throws Exception {
-        mockMvc.perform(get("/users/999/avatar").with(authentication(authenticationFor(5L, "alice"))))
+        mockMvc.perform(get("/api/users/999/avatar").with(authentication(authenticationFor(5L, "alice"))))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);

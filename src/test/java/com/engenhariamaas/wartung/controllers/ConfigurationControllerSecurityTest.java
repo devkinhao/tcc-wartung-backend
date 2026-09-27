@@ -39,27 +39,27 @@ class ConfigurationControllerSecurityTest {
 
     @Test
     void anonymousIsRejectedOnRead() throws Exception {
-        mockMvc.perform(get("/configurations"))
+        mockMvc.perform(get("/api/configurations"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsAllowedToRead() throws Exception {
-        mockMvc.perform(get("/configurations"))
+        mockMvc.perform(get("/api/configurations"))
                 .andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowedToRead() throws Exception {
-        mockMvc.perform(get("/configurations"))
+        mockMvc.perform(get("/api/configurations"))
                 .andExpect(status().isOk());
     }
 
     @Test
     void anonymousIsRejectedOnWrite() throws Exception {
-        mockMvc.perform(put("/configurations")
+        mockMvc.perform(put("/api/configurations")
                         .with(csrf())
                         .contentType("application/json")
                         .content("{\"configurations\":{\"key\":\"value\"}}"))
@@ -69,7 +69,7 @@ class ConfigurationControllerSecurityTest {
     @Test
     @WithMockUser(roles = "USER")
     void regularUserIsForbiddenOnWrite() throws Exception {
-        mockMvc.perform(put("/configurations")
+        mockMvc.perform(put("/api/configurations")
                         .with(csrf())
                         .contentType("application/json")
                         .content("{\"configurations\":{\"key\":\"value\"}}"))
@@ -79,7 +79,7 @@ class ConfigurationControllerSecurityTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminIsAllowedToWrite() throws Exception {
-        mockMvc.perform(put("/configurations")
+        mockMvc.perform(put("/api/configurations")
                         .with(csrf())
                         .contentType("application/json")
                         .content("{\"configurations\":{\"key\":\"value\"}}"))

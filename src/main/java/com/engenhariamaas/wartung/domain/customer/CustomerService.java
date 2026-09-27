@@ -18,7 +18,9 @@ import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
@@ -69,6 +72,9 @@ public class CustomerService {
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
+        log.info("Empresa cadastrada: '{}' (id={}, CNPJ {})",
+                customer.getLegalName(), customer.getId(), customer.getCnpj());
+
         return toDetailDTO(customer);
     }
 
@@ -83,6 +89,15 @@ public class CustomerService {
 
         requireCnpjAvailable(dto.cnpj(), customer);
 
+        // Diferenças capturadas ANTES de aplicar o DTO: depois disso os valores
+        // antigos já não existem em lugar nenhum.
+        FieldChanges changes = new FieldChanges()
+                .compare("nome fantasia", customer.getFantasyName(), dto.fantasyName())
+                .compare("razão social", customer.getLegalName(), dto.legalName())
+                .compare("CNPJ", customer.getCnpj(), dto.cnpj())
+                .compare("é cliente", customer.getIsCustomer(), dto.isCustomer())
+                .compare("selo ABVTEX", customer.getAbvtexSeal(), dto.abvtexSeal());
+
         applyGeneralUpdate(dto, customer);
 
         if (wasCustomer && !Boolean.TRUE.equals(customer.getIsCustomer())) {
@@ -90,6 +105,9 @@ public class CustomerService {
         }
 
         customerRepository.saveAndFlush(customer);
+
+        logChanges("Dados gerais", customer, id, changes);
+
         return toDetailDTO(customer);
     }
 
@@ -100,9 +118,17 @@ public class CustomerService {
 
         requireCustomerActive(customer);
 
+        FieldChanges changes = new FieldChanges()
+                .compare("telefone", customer.getPhone(), dto.phone())
+                .compare("celular", customer.getMobilePhone(), dto.mobilePhone())
+                .compare("e-mail", customer.getEmail(), dto.email());
+
         applyContactsUpdate(dto, customer);
 
         customerRepository.saveAndFlush(customer);
+
+        logChanges("Contatos", customer, id, changes);
+
         return toDetailDTO(customer);
     }
 
@@ -113,14 +139,30 @@ public class CustomerService {
 
         requireCustomerActive(customer);
 
+        Address previousAddress = customer.getAddress();
+        FieldChanges changes = new FieldChanges()
+                .compare("logradouro", previousAddress != null ? previousAddress.getStreet() : null, dto.street())
+                .compare("número", previousAddress != null ? previousAddress.getNumber() : null, dto.number())
+                .compare("complemento", previousAddress != null ? previousAddress.getComplement() : null, dto.complement())
+                .compare("bairro", previousAddress != null ? previousAddress.getNeighborhood() : null, dto.neighborhood())
+                .compare("CEP", previousAddress != null ? previousAddress.getZipCode() : null, dto.zipCode());
+
         applyAddressUpdate(dto, customer);
 
         City city = cityRepository.findById(dto.cityId())
                 .orElseThrow(() -> new EntityNotFoundException("City not found"));
 
+        City previousCity = previousAddress != null ? previousAddress.getCity() : null;
+        changes.compare("cidade",
+                previousCity != null ? previousCity.getName() : null,
+                city.getName());
+
         customer.getAddress().setCity(city);
 
         customerRepository.saveAndFlush(customer);
+
+        logChanges("Endereço", customer, id, changes);
+
         return toDetailDTO(customer);
     }
 
@@ -140,6 +182,9 @@ public class CustomerService {
         customerRepository.saveAndFlush(customer);
 
         inspectionService.deactivateAllByCustomerId(id, InspectionDeactivationReason.COMPANY_CLOSED);
+
+        log.info("Empresa inativada: '{}' (id={}) - as inspeções vinculadas também foram inativadas",
+                customer.getLegalName(), id);
 
         return toDetailDTO(customer);
     }
@@ -169,7 +214,13 @@ public class CustomerService {
             throw new BusinessException("Cannot delete a company with linked inspections. Remove the inspections first.", "CUSTOMER_HAS_INSPECTIONS");
         }
 
+        // Exclusão definitiva: os campos de auditoria (createdBy/updatedBy) somem junto
+        // com o registro, então este log é o único rastro que resta de que a empresa
+        // existiu e de quem a excluiu (o usuário vem do MDC).
         customerRepository.delete(customer);
+
+        log.info("Empresa EXCLUÍDA: '{}' (id={}, CNPJ {})",
+                customer.getLegalName(), id, customer.getCnpj());
     }
 
     /* DTO to Entity converters */
@@ -199,6 +250,17 @@ public class CustomerService {
         customer.setAddress(address);
 
         return customer;
+    }
+
+    /**
+     * Só registra quando algo mudou de fato: salvar a tela sem alterar nada é comum na
+     * interface e não deve gerar linha de log.
+     */
+    private void logChanges(String section, Customer customer, Long id, FieldChanges changes) {
+        if (changes.hasChanges()) {
+            log.info("{} da empresa '{}' (id={}) alterados: {}",
+                    section, customer.getLegalName(), id, changes);
+        }
     }
 
     private void applyGeneralUpdate(CustomerUpdateGeneralRequestDTO dto, Customer customer) {

@@ -20,7 +20,9 @@ import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +34,7 @@ import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InspectionService {
 
     private final InspectionRepository inspectionRepository;
@@ -101,6 +104,12 @@ public class InspectionService {
 
         inspectionRepository.save(inspection);
 
+        // Núcleo do sistema: a data de vencimento é o dado que dispara os alertas e
+        // que o responsável técnico precisa comprovar. Registrada a cada criação.
+        log.info("Inspeção criada: id={}, cliente '{}' (id={}), serviço '{}', vencimento {}",
+                inspection.getId(), customer.getLegalName(), customer.getId(),
+                serviceType.getName(), inspection.getExpirationDate());
+
         return toDetailDTO(inspection);
     }
 
@@ -121,6 +130,21 @@ public class InspectionService {
         requireServiceFields(inspection.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
                 dto.cylinderCount(), dto.btu());
 
+        // Capturado antes da aplicação do DTO. A data de vencimento é o campo mais
+        // sensível do sistema: é ela que define quando o alerta dispara e o que o
+        // responsável técnico precisa comprovar perante o cliente.
+        FieldChanges changes = new FieldChanges()
+                .compare("data da inspeção", inspection.getInspectionDate(), dto.inspectionDate())
+                .compare("vencimento", inspection.getExpirationDate(), dto.expirationDate())
+                .compare("ART", inspection.getArtNumber(), dto.artNumber())
+                .compare("fabricante", inspection.getManufacturer(), dto.manufacturer())
+                .compare("modelo", inspection.getModel(), dto.model())
+                .compare("capacidade", inspection.getCapacity(), dto.capacity())
+                .compare("nº de cilindros", inspection.getCylinderCount(), dto.cylinderCount())
+                .compare("BTU", inspection.getBtu(), dto.btu())
+                .compare("ativa", inspection.getIsActive(), dto.isActive())
+                .compare("observações", inspection.getNotes(), dto.notes());
+
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
         inspection.setNotes(dto.notes());
@@ -138,6 +162,12 @@ public class InspectionService {
         }
 
         inspectionRepository.saveAndFlush(inspection);
+
+        if (changes.hasChanges()) {
+            log.info("Inspeção id={} (cliente '{}') alterada: {}",
+                    id, customerNameOf(inspection), changes);
+        }
+
         return toDetailDTO(inspection);
     }
 
@@ -179,6 +209,11 @@ public class InspectionService {
 
         inspectionRepository.saveAndFlush(renewed);
 
+        log.info("Inspeção renovada: id={} substitui a id={}, cliente '{}', novo vencimento {} "
+                        + "(anterior {})",
+                renewed.getId(), previous.getId(), customerNameOf(previous),
+                renewed.getExpirationDate(), previous.getExpirationDate());
+
         return toDetailDTO(renewed);
     }
 
@@ -194,6 +229,9 @@ public class InspectionService {
         if (isCompanyLevel(reason)) {
             applyCompanyLevelDeactivation(inspection.getCustomer(), reason);
         }
+
+        log.info("Inspeção inativada: id={}, cliente '{}', motivo {}",
+                id, customerNameOf(inspection), reason);
 
         return toDetailDTO(inspection);
     }
@@ -230,10 +268,32 @@ public class InspectionService {
             throw new BusinessException("Cannot delete an inspection with linked documents. Remove the documents first.", "INSPECTION_HAS_DOCUMENTS");
         }
 
+        // Assim como na exclusão de empresa, este log é o único rastro que sobra:
+        // o registro e seus campos de auditoria desaparecem do banco.
         inspectionRepository.delete(inspection);
+
+        log.info("Inspeção EXCLUÍDA: id={}, cliente '{}', serviço '{}', vencimento {}",
+                id, customerNameOf(inspection), serviceNameOf(inspection),
+                inspection.getExpirationDate());
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /*
+     * Os dois helpers abaixo existem para que uma linha de log nunca derrube a operação
+     * que ela está registrando: ainda que a associação esteja ausente, o log sai com um
+     * marcador em vez de lançar NullPointerException no meio de uma exclusão.
+     */
+
+    private static String customerNameOf(Inspection inspection) {
+        Customer customer = inspection.getCustomer();
+        return customer != null ? customer.getLegalName() : "(sem cliente)";
+    }
+
+    private static String serviceNameOf(Inspection inspection) {
+        ServiceType serviceType = inspection.getServiceType();
+        return serviceType != null ? serviceType.getName() : "(sem serviço)";
+    }
 
     private Inspection findOrThrow(Long id) {
         return inspectionRepository.findById(id)

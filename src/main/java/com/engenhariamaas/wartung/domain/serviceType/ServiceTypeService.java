@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.serviceType.dto.request.ServiceTypeUpda
 import com.engenhariamaas.wartung.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ServiceTypeService {
 
     private final ServiceTypeRepository serviceTypeRepository;
@@ -44,6 +46,9 @@ public class ServiceTypeService {
         serviceType.setName(dto.name());
 
         serviceTypeRepository.save(serviceType);
+
+        log.info("Tipo de serviço criado: '{}' (id={})", serviceType.getName(), serviceType.getId());
+
         return new ServiceTypeResponseDTO(serviceType);
     }
 
@@ -56,9 +61,15 @@ public class ServiceTypeService {
             throw new BusinessException("Service type already exists", "SERVICE_TYPE_ALREADY_EXISTS");
         }
 
+        String previousName = serviceType.getName();
         serviceType.setName(dto.name());
 
         serviceTypeRepository.saveAndFlush(serviceType);
+
+        if (!previousName.equals(dto.name())) {
+            log.info("Tipo de serviço id={} renomeado: '{}' -> '{}'", id, previousName, dto.name());
+        }
+
         return new ServiceTypeResponseDTO(serviceType);
     }
 
@@ -72,5 +83,7 @@ public class ServiceTypeService {
         }
 
         serviceTypeRepository.delete(serviceType);
+
+        log.info("Tipo de serviço EXCLUÍDO: '{}' (id={})", serviceType.getName(), id);
     }
 }

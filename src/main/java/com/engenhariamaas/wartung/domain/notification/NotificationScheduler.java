@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class NotificationScheduler {
@@ -31,6 +33,8 @@ public class NotificationScheduler {
     @Transactional
     public void generateExpirationNotifications() {
 
+        long startedAt = System.currentTimeMillis();
+
         int alertDays = configurationService.getIntValue(ConfigNames.EXPIRATION_ALERT_DAYS);
         LocalDate today = LocalDate.now();
         LocalDate alertThreshold = today.plusDays(alertDays);
@@ -39,10 +43,14 @@ public class NotificationScheduler {
                 inspectionRepository.findActiveForExpirationAlert(alertThreshold);
 
         if (inspections.isEmpty()) {
+            // DEBUG e não INFO: é o caso mais comum (roda de hora em hora e quase sempre
+            // não há nada a alertar). Em INFO, encheria o log com linhas sem informação.
+            log.debug("Rotina de notificações: nenhuma inspeção dentro do alerta de {} dias", alertDays);
             return;
         }
 
         List<User> recipients = userRepository.findAllByIsActiveTrue();
+        int created = 0;
 
         for (Inspection inspection : inspections) {
 
@@ -58,17 +66,31 @@ public class NotificationScheduler {
                     continue;
                 }
 
-                notifyIfNotDuplicated(inspection, type, user);
+                if (notifyIfNotDuplicated(inspection, type, user)) {
+                    created++;
+                }
             }
+        }
+
+        // Só registra quando houve trabalho de fato, com o resumo do que foi gerado.
+        if (created > 0) {
+            log.info("Rotina de notificações: {} notificaç{} criada(s) a partir de {} inspeção(ões) "
+                            + "e {} usuário(s) ativo(s) em {}ms",
+                    created, created == 1 ? "ão" : "ões", inspections.size(), recipients.size(),
+                    System.currentTimeMillis() - startedAt);
+        } else {
+            log.debug("Rotina de notificações: {} inspeção(ões) avaliada(s), nenhuma notificação nova",
+                    inspections.size());
         }
     }
 
-    private void notifyIfNotDuplicated(Inspection inspection, NotificationType type, User user) {
+    /** @return true se uma notificação foi criada; false se já existia. */
+    private boolean notifyIfNotDuplicated(Inspection inspection, NotificationType type, User user) {
         boolean alreadyNotified = notificationRepository
                 .existsByReferenceIdAndTypeAndUserId(inspection.getId(), type, user.getId());
 
         if (alreadyNotified) {
-            return;
+            return false;
         }
 
         String customerName = inspection.getCustomer().getLegalName();
@@ -83,5 +105,6 @@ public class NotificationScheduler {
                 : "A inspeção de %s vence em %s.".formatted(customerName, expirationDate);
 
         notificationService.create(user.getId(), type, title, message, inspection.getId());
+        return true;
     }
 }

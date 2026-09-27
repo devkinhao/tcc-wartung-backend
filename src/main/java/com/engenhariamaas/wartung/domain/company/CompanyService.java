@@ -7,12 +7,15 @@ import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.company.dto.request.CompanyUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.company.dto.response.CompanyResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CompanyService {
 
     private static final Long COMPANY_ID = 1L;
@@ -55,6 +58,16 @@ public class CompanyService {
         address.setZipCode(addrDto.zipCode());
         address.setCity(city);
 
+        // Dados da própria Engenharia Maas: aparecem no cabeçalho dos relatórios em PDF
+        // entregues aos clientes, por isso vale saber quando e o que mudou.
+        FieldChanges changes = new FieldChanges()
+                .compare("nome fantasia", company.getFantasyName(), dto.fantasyName())
+                .compare("razão social", company.getLegalName(), dto.legalName())
+                .compare("CNPJ", company.getCnpj(), dto.cnpj())
+                .compare("telefone", company.getPhone(), dto.phone())
+                .compare("celular", company.getMobilePhone(), dto.mobilePhone())
+                .compare("e-mail", company.getEmail(), dto.email());
+
         company.setFantasyName(dto.fantasyName());
         company.setLegalName(dto.legalName());
         company.setCnpj(dto.cnpj());
@@ -62,6 +75,10 @@ public class CompanyService {
         company.setMobilePhone(dto.mobilePhone());
         company.setEmail(dto.email());
         company.setAddress(address);
+
+        if (changes.hasChanges()) {
+            log.info("Dados da empresa alterados: {}", changes);
+        }
     }
 }
 

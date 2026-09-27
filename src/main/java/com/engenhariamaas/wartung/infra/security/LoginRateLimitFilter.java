@@ -8,6 +8,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -17,6 +18,7 @@ import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+@Slf4j
 @Component
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
@@ -53,6 +55,11 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         long nanosToWait = probe.getNanosToWaitForRefill();
         long retryAfterSeconds = Math.max(1, (nanosToWait + 999_999_999) / 1_000_000_000);
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
+
+        // Sinal de possível ataque de força bruta, ou de um usuário legítimo travado
+        // fora do sistema. Sem este registro, o bloqueio era completamente invisível.
+        log.warn("Limite de tentativas atingido em {} para a origem {} - liberado em {}s",
+                request.getRequestURI(), request.getRemoteAddr(), retryAfterSeconds);
 
         JsonErrorResponseWriter.write(response, 429, "Too Many Requests",
                 "Too many login attempts. Try again in " + retryAfterSeconds + " seconds.");

@@ -8,6 +8,7 @@ import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.Inspect
 import com.engenhariamaas.wartung.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +19,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InspectionDocumentService {
 
     private final InspectionDocumentRepository documentRepository;
@@ -57,6 +59,14 @@ public class InspectionDocumentService {
         requireActiveInspection(document.getInspection());
 
         documentRepository.delete(document);
+
+        // Documentos de inspeção guardam as ARTs e comprovantes: a exclusão de um
+        // anexo precisa ficar registrada, já que o arquivo em si não é recuperável.
+        // Mesmo cuidado dos demais logs: nunca desreferenciar associação sem checar,
+        // para que o registro não vire uma nova causa de falha da própria exclusão.
+        Inspection inspection = document.getInspection();
+        log.info("Documento de inspeção EXCLUÍDO: '{}' (id={}, inspeção id={})",
+                document.getName(), id, inspection != null ? inspection.getId() : null);
     }
 
     private void requireActiveInspection(Inspection inspection) {

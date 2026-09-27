@@ -4,7 +4,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import com.engenhariamaas.wartung.infra.logging.RequestLoggingFilter;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.MDC;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -52,6 +54,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        // Publica o usuário autenticado no MDC para que todas as linhas de log emitidas
+        // durante esta requisição identifiquem quem a disparou. A limpeza é feita pelo
+        // RequestLoggingFilter (MDC.clear() no finally), que envolve esta cadeia.
+        MDC.put(RequestLoggingFilter.USER_MDC_KEY, username);
+
         filterChain.doFilter(request, response);
     }
 }

@@ -5,6 +5,7 @@ import com.engenhariamaas.wartung.domain.config.dto.response.ConfigurationRespon
 import com.engenhariamaas.wartung.domain.config.dto.response.EmailSettingsResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ConfigurationService {
 
     private final ConfigurationRepository configurationRepository;
@@ -50,7 +52,13 @@ public class ConfigurationService {
                 .toList();
 
         for (Configuration config : configs) {
-            config.setValue(values.get(config.getName()));
+            String newValue = values.get(config.getName());
+            // Parâmetros como dias de antecedência do alerta e retenção de lembretes
+            // mudam o comportamento das rotinas automáticas; registrar o antes/depois
+            // explica mudanças de comportamento do sistema sem ninguém ter tocado no código.
+            log.info("Configuração '{}' alterada de '{}' para '{}'",
+                    config.getName(), config.getValue(), newValue);
+            config.setValue(newValue);
         }
     }
 
@@ -81,9 +89,16 @@ public class ConfigurationService {
         configs.get(ConfigNames.MAIL_FROM).setValue(dto.fromAddress());
         configs.get(ConfigNames.MAIL_SEND_COPY_TO_SENDER).setValue(String.valueOf(dto.sendCopyToSender()));
 
-        if (dto.password() != null && !dto.password().isBlank()) {
+        boolean passwordChanged = dto.password() != null && !dto.password().isBlank();
+        if (passwordChanged) {
             configs.get(ConfigNames.MAIL_PASSWORD).setValue(dto.password());
         }
+
+        // A senha SMTP nunca é registrada - apenas o fato de ter sido trocada.
+        log.info("Configuração de e-mail alterada: servidor {}:{}, usuário '{}', remetente '{}', "
+                        + "senha {}",
+                dto.host(), dto.port(), dto.username(), dto.fromAddress(),
+                passwordChanged ? "alterada" : "mantida");
     }
 
 }

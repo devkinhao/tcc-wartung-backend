@@ -3,12 +3,14 @@ package com.engenhariamaas.wartung.infra.mail;
 import com.engenhariamaas.wartung.domain.config.ConfigNames;
 import com.engenhariamaas.wartung.domain.config.ConfigurationService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.Properties;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MailService {
@@ -17,7 +19,16 @@ public class MailService {
 
     public void send(String to, String subject, String text) {
         JavaMailSenderImpl sender = buildSender();
+
+        long startedAt = System.currentTimeMillis();
         sender.send(buildMessage(to, subject, text));
+
+        // Confirma a entrega ao servidor SMTP (não a leitura pelo destinatário). O corpo
+        // da mensagem nunca é registrado: em e-mails de recuperação ele contém o token
+        // de redefinição de senha. A senha SMTP também fica fora do log, por isso
+        // buildSender() não registra nada.
+        log.info("E-mail '{}' enviado para {} via {} em {}ms",
+                subject, to, sender.getHost(), System.currentTimeMillis() - startedAt);
     }
 
     SimpleMailMessage buildMessage(String to, String subject, String text) {

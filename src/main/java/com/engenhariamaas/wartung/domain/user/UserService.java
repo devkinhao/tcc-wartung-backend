@@ -12,7 +12,10 @@ import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
 import jakarta.persistence.EntityNotFoundException;
+import com.engenhariamaas.wartung.infra.image.AvatarImageProcessor;
+import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,6 +31,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
@@ -35,6 +39,7 @@ public class UserService {
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
     private final FileUploadValidator fileUploadValidator;
+    private final AvatarImageProcessor avatarImageProcessor;
 
     private static final String ROLE_ADMIN = "ROLE_ADMIN";
 
@@ -110,6 +115,9 @@ public class UserService {
             );
         });
 
+        log.info("Usuário criado: '{}' (id={}, nome '{}')",
+                user.getUsername(), user.getId(), user.getFullName());
+
         return new UserResponseDTO(user);
     }
 
@@ -119,11 +127,17 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
+        FieldChanges changes = userChanges(user, dto);
+
         user.setFullName(dto.fullName());
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
         user.setProfession(dto.profession());
+
+        if (changes.hasChanges()) {
+            log.info("Usuário '{}' (id={}) alterado: {}", user.getUsername(), id, changes);
+        }
 
         return new UserResponseDTO(user);
     }
@@ -139,6 +153,8 @@ public class UserService {
         }
 
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
+
+        log.info("Usuário '{}' alterou a própria senha", username);
     }
 
     @Transactional
@@ -148,6 +164,11 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         user.setPassword(passwordEncoder.encode(newPassword));
+
+        // Um administrador redefinindo a senha de outra pessoa: operação sensível,
+        // sempre registrada. Quem executou vem do MDC.
+        log.warn("Senha do usuário '{}' (id={}) redefinida por um administrador",
+                user.getUsername(), userId);
     }
 
     @Transactional
@@ -156,11 +177,27 @@ public class UserService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
+        FieldChanges changes = userChanges(user, dto);
+
         user.setFullName(dto.fullName());
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
         user.setCreaNumber(dto.creaNumber());
         user.setProfession(dto.profession());
+
+        if (changes.hasChanges()) {
+            log.info("Usuário '{}' alterou o próprio perfil: {}", username, changes);
+        }
+    }
+
+    /** Campos comuns à edição por administrador e à edição do próprio perfil. */
+    private static FieldChanges userChanges(User user, UserUpdateRequestDTO dto) {
+        return new FieldChanges()
+                .compare("nome", user.getFullName(), dto.fullName())
+                .compare("CPF", user.getCpf(), dto.cpf())
+                .compare("e-mail", user.getEmail(), dto.email())
+                .compare("CREA", user.getCreaNumber(), dto.creaNumber())
+                .compare("profissão", user.getProfession(), dto.profession());
     }
 
     @Transactional
@@ -180,8 +217,11 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         try {
-            user.setAvatar(file.getBytes());
-            user.setAvatarContentType(file.getContentType());
+            AvatarImageProcessor.ProcessedImage processed =
+                    avatarImageProcessor.process(file.getBytes(), file.getContentType());
+
+            user.setAvatar(processed.content());
+            user.setAvatarContentType(processed.contentType());
         } catch (IOException e) {
             throw new BusinessException("Error processing avatar", "AVATAR_PROCESSING_ERROR");
         }
@@ -215,6 +255,9 @@ public class UserService {
         }
 
         user.setPermissions(permissions);
+
+        log.warn("Permissões do usuário '{}' (id={}) alteradas para {}",
+                user.getUsername(), userId, permissionNames);
     }
 
     @Transactional
@@ -226,6 +269,8 @@ public class UserService {
         }
 
         user.setIsActive(false);
+
+        log.info("Usuário '{}' (id={}) inativado", user.getUsername(), id);
     }
 
     /**

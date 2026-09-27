@@ -8,6 +8,8 @@ target/
 /bin/
 /logs/
 /database-data/
+/src/main/resources/static/*
+!/src/main/resources/static/.gitkeep
 .env
 
 ### STS ###

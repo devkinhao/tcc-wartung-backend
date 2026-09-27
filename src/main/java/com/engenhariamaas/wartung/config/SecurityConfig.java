@@ -48,9 +48,15 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
-                        .anyRequest().authenticated()
+                        // Demais chamadas da API exigem autenticação.
+                        .requestMatchers("/api/**").authenticated()
+                        // Fora de "/api", só existe o build estático da SPA (index.html, JS,
+                        // CSS, imagens) e as rotas client-side do React Router — a proteção
+                        // real dos dados acontece nas chamadas à API, feitas pelo próprio
+                        // frontend já carregado.
+                        .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->

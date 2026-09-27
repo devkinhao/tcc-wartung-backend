@@ -63,7 +63,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             return false;
         }
         String uri = request.getRequestURI();
-        return "/auth/login".equals(uri) || "/auth/forgot-password".equals(uri);
+        return "/api/auth/login".equals(uri) || "/api/auth/forgot-password".equals(uri);
     }
 
     @Scheduled(fixedRate = 10, timeUnit = java.util.concurrent.TimeUnit.MINUTES)

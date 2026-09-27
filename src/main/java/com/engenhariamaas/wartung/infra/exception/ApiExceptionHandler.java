@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.util.Map;
@@ -74,6 +75,18 @@ public class ApiExceptionHandler {
     public ProblemDetail handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
         return problem(HttpStatus.UNAUTHORIZED, "Authentication failed",
                 "Invalid credentials or authentication required", request);
+    }
+
+    /**
+     * Lançada pelo Spring quando nenhum recurso estático nem rota de fallback da SPA
+     * (ver SpaWebConfig) casa com o caminho pedido — ex.: "/api/rota-inexistente", ou
+     * a raiz "/" quando o backend foi empacotado sem o build do frontend. Sem este
+     * handler, cairia no catch-all genérico abaixo e voltaria como 500.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+        return problem(HttpStatus.NOT_FOUND, "Resource not found",
+                "No resource found for this path", request);
     }
 
     @ExceptionHandler(Exception.class)

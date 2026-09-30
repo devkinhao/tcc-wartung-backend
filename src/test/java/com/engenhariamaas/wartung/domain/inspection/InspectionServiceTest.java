@@ -246,8 +246,10 @@ class InspectionServiceTest {
 
         ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
         verify(inspectionRepository).save(captor.capture());
-        assertThat(captor.getValue().getManufacturer()).isEqualTo("Bosch");
-        assertThat(captor.getValue().getModel()).isEqualTo("Modelo X");
+        // Fabricante, modelo e observações são normalizados para caixa alta pelo DTO.
+        assertThat(captor.getValue().getManufacturer()).isEqualTo("BOSCH");
+        assertThat(captor.getValue().getModel()).isEqualTo("MODELO X");
+        assertThat(captor.getValue().getNotes()).isEqualTo("OBS");
         assertThat(captor.getValue().getCapacity()).isEqualTo("500L");
     }
 
@@ -663,8 +665,9 @@ class InspectionServiceTest {
 
         ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
         verify(inspectionRepository).save(captor.capture());
-        assertThat(captor.getValue().getManufacturer()).isEqualTo("Fabricante");
-        assertThat(captor.getValue().getModel()).isEqualTo("Modelo Y");
+        assertThat(captor.getValue().getManufacturer()).isEqualTo("FABRICANTE");
+        assertThat(captor.getValue().getModel()).isEqualTo("MODELO Y");
+        assertThat(captor.getValue().getNotes()).isEqualTo("OBS");
         assertThat(captor.getValue().getCapacity()).isEqualTo("10cv");
     }
 

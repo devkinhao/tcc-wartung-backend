@@ -58,7 +58,8 @@ public class UserPreferenceService {
                 PreferenceNames.LANGUAGE, List.of("pt_BR", "en_US"),
                 PreferenceNames.THEME, List.of("light", "dark"),
                 PreferenceNames.SHOW_NOTIFICATIONS, List.of("true", "false"),
-                PreferenceNames.CHATBOT_ENABLED, List.of("true", "false")
+                PreferenceNames.CHATBOT_ENABLED, List.of("true", "false"),
+                PreferenceNames.NOTIFICATION_SOUND_ENABLED, List.of("true", "false")
         );
 
         return new UserPreferenceOptionsResponseDTO(options);

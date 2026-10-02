@@ -47,7 +47,10 @@ public class UserService {
             PreferenceNames.LANGUAGE, "pt_BR",
             PreferenceNames.THEME, "light",
             PreferenceNames.SHOW_NOTIFICATIONS, "true",
-            PreferenceNames.CHATBOT_ENABLED, "true"
+            PreferenceNames.CHATBOT_ENABLED, "true",
+            // Som é opt-in: um aviso sonoro surpreendendo quem nunca pediu é mais
+            // irritante do que útil — o indicador visual já avisa por conta própria.
+            PreferenceNames.NOTIFICATION_SOUND_ENABLED, "false"
     );
 
     @Transactional(readOnly = true)

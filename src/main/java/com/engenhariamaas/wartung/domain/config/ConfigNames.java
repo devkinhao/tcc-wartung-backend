@@ -10,6 +10,7 @@ public final class ConfigNames {
     public static final String MAX_FILE_SIZE_MB = "MAX_FILE_SIZE_MB";
     public static final String ALLOWED_FILE_EXTENSIONS = "ALLOWED_FILE_EXTENSIONS";
     public static final String REMINDER_DELETE_AFTER_DAYS = "REMINDER_DELETE_AFTER_DAYS";
+    public static final String REMINDER_ALERT_DAYS = "REMINDER_ALERT_DAYS";
 
     public static final String MAIL_HOST = "MAIL_HOST";
     public static final String MAIL_PORT = "MAIL_PORT";

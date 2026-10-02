@@ -52,10 +52,13 @@ public class NotificationController {
         return ResponseEntity.noContent().build();
     }
 
+    // Dispara agora as duas rotinas que normalmente só rodam de hora em hora
+    // (NotificationScheduler) — usado para testar notificação sem esperar o cron.
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/test/generate-notifications")
     public ResponseEntity<Void> triggerNow() {
         notificationScheduler.generateExpirationNotifications();
+        notificationScheduler.generateReminderNotifications();
         return ResponseEntity.noContent().build();
     }
 

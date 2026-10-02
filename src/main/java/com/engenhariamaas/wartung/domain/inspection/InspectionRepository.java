@@ -32,16 +32,26 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
             """)
     List<Inspection> findActiveForExpirationAlert(@Param("alertThreshold") LocalDate alertThreshold);
 
+    // Nome do cliente, fabricante e modelo comparados normalizados (minúsculas, sem
+    // acento, só letras/números — função fn_normalizar_busca, migration V45): "nsg"
+    // acha "N.S.G.Facção Ltda", sem precisar digitar pontuação ou acento certinho.
+    // Busca vazia após normalizar (ex: só "-") é tratada como sem filtro.
     @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
             SELECT i FROM Inspection i
             WHERE (:search IS NULL
-                   OR LOWER(i.customer.legalName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
+                   OR CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string) = ''
+                   OR CAST(function('fn_normalizar_busca', i.customer.legalName) AS string)
+                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string), '%'))
               AND (:serviceTypeId IS NULL OR i.serviceType.id = :serviceTypeId)
               AND (:manufacturer IS NULL
-                   OR LOWER(i.manufacturer) LIKE LOWER(CONCAT('%', CAST(:manufacturer AS string), '%')))
+                   OR CAST(function('fn_normalizar_busca', CAST(:manufacturer AS string)) AS string) = ''
+                   OR CAST(function('fn_normalizar_busca', i.manufacturer) AS string)
+                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:manufacturer AS string)) AS string), '%'))
               AND (:model IS NULL
-                   OR LOWER(i.model) LIKE LOWER(CONCAT('%', CAST(:model AS string), '%')))
+                   OR CAST(function('fn_normalizar_busca', CAST(:model AS string)) AS string) = ''
+                   OR CAST(function('fn_normalizar_busca', i.model) AS string)
+                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:model AS string)) AS string), '%'))
               AND (:status IS NULL
                    OR (i.isActive = true
                        AND ((:status = 'expired' AND i.expirationDate < :today)

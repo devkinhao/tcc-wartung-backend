@@ -32,7 +32,14 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             AND c.log_cliente = true
         -- Empresas inativas (soft delete) continuam na listagem, sinalizadas por isActive.
         -- Casting explícito (::text, ::boolean, ::int) para os parâmetros opcionais.
-        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        -- Nome e CNPJ comparados normalizados (minúsculas, sem acento, só letras/números —
+        -- ver fn_normalizar_busca, migration V45): "nsg" acha "N.S.G.Facção Ltda", dígitos
+        -- sem pontuação acham o CNPJ formatado. Busca vazia após normalizar (ex: só "-")
+        -- é tratada como sem filtro, não como "não acha nada".
+        WHERE (CAST(:search AS text) IS NULL
+               OR fn_normalizar_busca(:search) = ''
+               OR fn_normalizar_busca(c.nom_razao_social) LIKE '%' || fn_normalizar_busca(:search) || '%'
+               OR fn_normalizar_busca(c.num_cnpj_cliente) LIKE '%' || fn_normalizar_busca(:search) || '%')
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:isActive AS boolean) IS NULL OR c.log_ativo = :isActive)
@@ -45,7 +52,10 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
         FROM cliente c
         JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
         LEFT JOIN inspecao i ON i.cod_cliente = c.cod_cliente AND i.log_ativo = true AND c.log_cliente = true
-        WHERE (CAST(:search AS text) IS NULL OR (c.nom_razao_social ILIKE %:search% OR c.num_cnpj_cliente LIKE %:search%))
+        WHERE (CAST(:search AS text) IS NULL
+               OR fn_normalizar_busca(:search) = ''
+               OR fn_normalizar_busca(c.nom_razao_social) LIKE '%' || fn_normalizar_busca(:search) || '%'
+               OR fn_normalizar_busca(c.num_cnpj_cliente) LIKE '%' || fn_normalizar_busca(:search) || '%')
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:isActive AS boolean) IS NULL OR c.log_ativo = :isActive)

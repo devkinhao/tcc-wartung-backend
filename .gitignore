@@ -39,3 +39,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Dump com dados reais de clientes: não versionar
+/db/seed/*.sql

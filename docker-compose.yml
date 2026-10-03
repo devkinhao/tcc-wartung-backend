@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    build: ./db
     environment:
       POSTGRES_DB: compressor
       POSTGRES_USER: postgres

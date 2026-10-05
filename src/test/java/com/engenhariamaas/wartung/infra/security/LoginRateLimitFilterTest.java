@@ -101,7 +101,7 @@ class LoginRateLimitFilterTest {
                 .addLimit(Bandwidth.builder().capacity(5).refillGreedy(5, Duration.ofMinutes(1)).build())
                 .build();
 
-        Map<String, Bucket> buckets = (Map<String, Bucket>) ReflectionTestUtils.getField(filter, "bucketsByIp");
+        Map<String, Bucket> buckets = (Map<String, Bucket>) ReflectionTestUtils.getField(filter, "bucketsByIpAndPath");
         buckets.put("10.0.0.6", untouchedBucket);
 
         filter.evictStaleBuckets();
@@ -119,7 +119,7 @@ class LoginRateLimitFilterTest {
 
         filter.evictStaleBuckets();
 
-        Map<String, ?> buckets = (Map<String, ?>) ReflectionTestUtils.getField(filter, "bucketsByIp");
+        Map<String, ?> buckets = (Map<String, ?>) ReflectionTestUtils.getField(filter, "bucketsByIpAndPath");
         // Chave IP + caminho: /login e /forgot-password são contados separadamente.
         assertThat(buckets).containsKey("10.0.0.7:/api/auth/login");
     }

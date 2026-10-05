@@ -14,11 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 /**
- * Documentos pessoais do usuário autenticado (laudos, certificados etc).
- *
- * <p>Todos os endpoints operam sobre o usuário resolvido via {@link Authentication}
- * (nunca por id na URL), então a posse é garantida por construção — sem depender
- * de checagem de permissão por recurso.
+ * Documentos pessoais do usuário autenticado. Opera sempre sobre o usuário resolvido via
+ * {@link Authentication}, nunca por id na URL, então a posse é garantida por construção.
  */
 @RestController
 @RequestMapping("/users/me/documents")

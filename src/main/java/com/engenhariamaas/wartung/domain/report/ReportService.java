@@ -34,6 +34,7 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final CompanyService companyService;
 
+    // Compilar o .jrxml é caro e o template não muda em execução.
     private final Map<String, JasperReport> compiledReportsCache = new ConcurrentHashMap<>();
 
     @Transactional(readOnly = true)

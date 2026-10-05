@@ -10,11 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Dados cadastrais da própria Engenharia Maas ("Minha empresa").
- *
- * Intencionalmente SEM @PreAuthorize: leitura e escrita estão liberadas para
- * qualquer usuário autenticado (a tela é acessada pelo menu do usuário, não
- * pelo painel administrativo). Não é esquecimento — não reintroduza o guard
- * de ADMIN sem alinhar antes.
+ * Sem @PreAuthorize de propósito: liberado a qualquer usuário autenticado; não reintroduza o guard de ADMIN.
  */
 @RestController
 @RequestMapping("/company")

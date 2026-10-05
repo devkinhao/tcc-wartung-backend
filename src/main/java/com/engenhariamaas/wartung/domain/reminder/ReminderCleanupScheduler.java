@@ -26,9 +26,7 @@ public class ReminderCleanupScheduler {
 
         int deleted = reminderRepository.deleteOverdueNotDoneBefore(cutoffDate);
 
-        // Exclusão automática e definitiva de dados do usuário: sempre registrada em
-        // INFO, com quantidade e critério. É o que permite responder "para onde foram
-        // meus lembretes?" depois do fato.
+        // Exclusão automática e definitiva: sempre em INFO, com quantidade e critério.
         if (deleted > 0) {
             log.info("Limpeza de lembretes: {} lembrete(s) vencido(s) e não concluído(s) removido(s) "
                             + "(vencimento até {}, retenção de {} dias)",

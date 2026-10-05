@@ -53,9 +53,7 @@ public class ConfigurationService {
 
         for (Configuration config : configs) {
             String newValue = values.get(config.getName());
-            // Parâmetros como dias de antecedência do alerta e retenção de lembretes
-            // mudam o comportamento das rotinas automáticas; registrar o antes/depois
-            // explica mudanças de comportamento do sistema sem ninguém ter tocado no código.
+            // Parâmetros alteram o comportamento das rotinas automáticas; o antes/depois explica mudanças.
             log.info("Configuração '{}' alterada de '{}' para '{}'",
                     config.getName(), config.getValue(), newValue);
             config.setValue(newValue);

@@ -26,6 +26,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             MIN(i.dat_vencimento)  AS nextExpirationDate
         FROM cliente c
         JOIN cidade ci ON ci.cod_cidade = c.cod_cidade
+        -- c.log_cliente na junção: não-clientes aparecem com 0 inspeções ativas.
         LEFT JOIN inspecao i
             ON i.cod_cliente = c.cod_cliente
             AND i.log_ativo = true
@@ -43,6 +44,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
           AND (CAST(:city AS text) IS NULL OR ci.nom_cidade = :city)
           AND (CAST(:isCustomer AS boolean) IS NULL OR c.log_cliente = :isCustomer)
           AND (CAST(:isActive AS boolean) IS NULL OR c.log_ativo = :isActive)
+          -- Com mês informado, empresas sem inspeção ativa naquele mês ficam de fora.
           AND (CAST(:month AS int) IS NULL OR date_part('month', i.dat_vencimento) = :month)
         GROUP BY
             c.cod_cliente, c.nom_razao_social, c.num_cnpj_cliente, ci.nom_cidade, c.log_cliente, c.log_ativo, c.tip_selo_abvtex

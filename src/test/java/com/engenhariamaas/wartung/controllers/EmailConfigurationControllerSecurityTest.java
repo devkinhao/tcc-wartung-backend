@@ -17,11 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Ao contrário de /configurations (GET liberado a qualquer usuário autenticado),
- * /configurations/email é admin-only em GET e PUT — a senha SMTP não pode vazar
- * para um usuário sem o papel adequado.
- */
+/** /configurations/email é admin-only em GET e PUT: a senha SMTP não pode vazar. */
 @WebMvcTest(EmailConfigurationController.class)
 @Import(MethodSecurityTestConfig.class)
 class EmailConfigurationControllerSecurityTest {

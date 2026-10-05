@@ -27,8 +27,7 @@ public class NotificationScheduler {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
-    /** DES_MENSAGEM é varchar(500) — mesmo limite do texto livre do lembrete (Reminder#text),
-     * então corta o texto do usuário para abrir espaço pra data/hora não ultrapassar a coluna. */
+    /** DES_MENSAGEM é varchar(500), mesmo limite do texto do lembrete. */
     private static final int MESSAGE_MAX_LENGTH = 500;
 
     private final InspectionRepository inspectionRepository;
@@ -52,8 +51,7 @@ public class NotificationScheduler {
                 inspectionRepository.findActiveForExpirationAlert(alertThreshold);
 
         if (inspections.isEmpty()) {
-            // DEBUG e não INFO: é o caso mais comum (roda de hora em hora e quase sempre
-            // não há nada a alertar). Em INFO, encheria o log com linhas sem informação.
+            // DEBUG: caso mais comum (roda de hora em hora), não vale poluir o INFO.
             log.debug("Rotina de notificações: nenhuma inspeção dentro do alerta de {} dias", alertDays);
             return;
         }
@@ -71,6 +69,7 @@ public class NotificationScheduler {
 
             for (User user : recipients) {
 
+                // Quem entrou depois do início da janela de alerta não recebe o aviso retroativo.
                 if (user.getCreatedAt().toLocalDate().isAfter(alertStart)) {
                     continue;
                 }
@@ -81,7 +80,6 @@ public class NotificationScheduler {
             }
         }
 
-        // Só registra quando houve trabalho de fato, com o resumo do que foi gerado.
         if (created > 0) {
             log.info("Rotina de notificações: {} notificaç{} criada(s) a partir de {} inspeção(ões) "
                             + "e {} usuário(s) ativo(s) em {}ms",
@@ -115,13 +113,12 @@ public class NotificationScheduler {
 
         for (Reminder reminder : reminders) {
 
-            // Janela de alerta deste lembrete especificamente — um lembrete com vencimento
-            // distante só passa a valer a pena notificar perto da data dele, mesmo que a
-            // consulta já tenha trazido todos os vencidos (ver findDueForAlert).
+            // A consulta traz todos os vencidos; só notifica perto da data do lembrete.
             LocalDate alertStart = reminder.getDueDate().minusDays(alertDays);
 
             for (User user : recipients) {
 
+                // Quem entrou depois do início da janela de alerta não recebe o aviso retroativo.
                 if (user.getCreatedAt().toLocalDate().isAfter(alertStart)) {
                     continue;
                 }
@@ -162,11 +159,7 @@ public class NotificationScheduler {
         return true;
     }
 
-    /** Mensagem em até 3 linhas — texto do lembrete, empresa (+ serviço da inspeção
-     * vinculada, se houver) e a data/hora de vencimento — pra caber na prévia do menu
-     * sem virar um bloco só de texto corrido, com o nome da empresa espremido no
-     * título. O texto do lembrete é cortado se precisar, pra nunca estourar os 500
-     * caracteres da coluna (ver MESSAGE_MAX_LENGTH). */
+    /** Até 3 linhas (texto, empresa/serviço, vencimento) para caber na prévia do menu; o texto é cortado para respeitar a coluna. */
     private static String buildReminderMessage(Reminder reminder, boolean overdue) {
         String dueLine = (overdue ? "Venceu em " : "Vence em ") + reminder.getDueDate().format(DATE_FORMATTER);
         if (reminder.getDueTime() != null) {
@@ -185,10 +178,7 @@ public class NotificationScheduler {
         return text + tail;
     }
 
-    /** "Empresa" ou "Empresa · Serviço" quando o lembrete está vinculado a uma inspeção —
-     * é o único jeito de saber, só pela notificação, a qual inspeção ela se refere, sem
-     * repetir toda a ficha da inspeção (capacidade, fabricante etc. ficam de fora de
-     * propósito). `null` quando o lembrete é avulso (sem empresa nem inspeção). */
+    /** "Empresa" ou "Empresa · Serviço"; {@code null} quando o lembrete é avulso. */
     private static String linkedCompanyLineOf(Reminder reminder) {
         Customer customer = reminder.getCustomer() != null
                 ? reminder.getCustomer()
@@ -215,9 +205,7 @@ public class NotificationScheduler {
 
         String title = overdue ? "Inspeção vencida" : "Inspeção próxima do vencimento";
 
-        // Mesma estrutura do lembrete (ver buildReminderMessage) — "Empresa · Serviço" e
-        // "Vence em/Venceu em data" em linhas próprias, pra padronizar as duas notificações
-        // e não truncar a data no meio de uma frase corrida quando o nome da empresa é longo.
+        // Mesma estrutura de buildReminderMessage.
         String message = "%s · %s\n%s %s".formatted(
                 inspection.getCustomer().getLegalName(),
                 inspection.getServiceType().getName(),

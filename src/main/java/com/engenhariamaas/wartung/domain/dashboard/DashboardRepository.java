@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 
+/** Salvo findCompanyCounts, só considera empresas e inspeções ativas de clientes. */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
 

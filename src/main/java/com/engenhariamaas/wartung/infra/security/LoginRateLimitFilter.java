@@ -25,6 +25,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     private static final int LIMIT = 5;
     private static final Duration WINDOW = Duration.ofMinutes(1);
 
+    // Chave IP + caminho: /login e /forgot-password têm limites independentes. Usa getRemoteAddr()
+    // porque não há proxy reverso; confiar em X-Forwarded-For permitiria forjar o IP.
     private final ConcurrentMap<String, Bucket> bucketsByIp = new ConcurrentHashMap<>();
 
     @Override
@@ -56,8 +58,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         long retryAfterSeconds = Math.max(1, (nanosToWait + 999_999_999) / 1_000_000_000);
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
 
-        // Sinal de possível ataque de força bruta, ou de um usuário legítimo travado
-        // fora do sistema. Sem este registro, o bloqueio era completamente invisível.
+        // Sem este registro, o bloqueio seria invisível (força bruta ou usuário legítimo travado).
         log.warn("Limite de tentativas atingido em {} para a origem {} - liberado em {}s",
                 request.getRequestURI(), request.getRemoteAddr(), retryAfterSeconds);
 
@@ -73,6 +74,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         return "/api/auth/login".equals(uri) || "/api/auth/forgot-password".equals(uri);
     }
 
+    // Bucket cheio = sem histórico recente; descartar evita o mapa crescer indefinidamente.
     @Scheduled(fixedRate = 10, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
     void evictStaleBuckets() {
         bucketsByIp.values().removeIf(bucket -> bucket.getAvailableTokens() >= LIMIT);

@@ -10,14 +10,8 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
 import java.io.IOException;
 
 /**
- * Serve o build do frontend (React) empacotado em classpath:/static e resolve
- * as rotas client-side do React Router: qualquer caminho que não corresponda a
- * um arquivo estático existente nem comece com "/api" cai de volta em
- * "index.html", permitindo que o React assuma a navegação (ex.: F5 em
- * "/customers/123").
- *
- * Caminhos sob "/api" que não casem com nenhum controller continuam
- * retornando 404, em vez de devolver o HTML da aplicação por engano.
+ * Serve o build do React empacotado em classpath:/static e devolve index.html para rotas
+ * client-side (ex.: F5 em "/customers/123"). Caminhos sob "/api" sem controller seguem 404.
  */
 @Configuration
 public class SpaWebConfig implements WebMvcConfigurer {
@@ -37,12 +31,8 @@ public class SpaWebConfig implements WebMvcConfigurer {
                         if (resourcePath.startsWith("api/")) {
                             return null;
                         }
-                        // Cai aqui em dois cenarios: (1) rota do React Router (ex.: "/customers/123"),
-                        // que deve devolver o index.html; ou (2) o backend foi empacotado sem o build
-                        // do frontend (ex.: imagem Docker so da API) e nao ha index.html algum. No
-                        // segundo caso, devolver um ClassPathResource inexistente quebraria a resposta
-                        // com 500 mais adiante — por isso confere a existencia aqui e cai para o 404
-                        // padrao (retornando null) quando o arquivo nao esta presente.
+                        // Rota do React Router (devolve index.html) ou backend empacotado sem o frontend: nesse caso
+                        // retorna null para cair no 404 padrão em vez de um ClassPathResource inexistente (500).
                         Resource indexHtml = new ClassPathResource("/static/index.html");
                         return indexHtml.exists() ? indexHtml : null;
                     }

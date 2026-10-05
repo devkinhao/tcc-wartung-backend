@@ -26,9 +26,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ProblemDetail handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
-        // Exceções previstas (o cliente pediu algo que não existe) são registradas apenas
-        // com a mensagem, sem stack trace: a pilha não acrescenta nada ao diagnóstico e
-        // ocuparia dezenas de linhas no arquivo a cada ocorrência.
+        // Exceções previstas: só a mensagem, sem stack trace.
         log.warn("Recurso não encontrado: {}", ex.getMessage());
         return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage(), request);
     }
@@ -49,12 +47,7 @@ public class ApiExceptionHandler {
         return problem;
     }
 
-    /**
-     * Corpo da requisição ilegível (JSON malformado, tipo incompatível). É erro do
-     * cliente, não do servidor: antes caía na rede de segurança genérica e virava 500
-     * com stack trace completo no log de erros, dando a impressão de defeito na
-     * aplicação quando alguém apenas enviou uma requisição inválida.
-     */
+    /** Corpo ilegível é erro do cliente: 400, não 500. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
         log.warn("Corpo de requisição ilegível em {} {}: {}",
@@ -63,10 +56,7 @@ public class ApiExceptionHandler {
                 "Request body is missing or malformed", request);
     }
 
-    /**
-     * Parâmetro com tipo inválido (ex.: "?page=abc" onde se espera um número).
-     * Mesmo raciocínio do handler acima: 400, e não 500.
-     */
+    /** Parâmetro com tipo inválido (ex.: "?page=abc"): 400. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         log.warn("Parâmetro '{}' com valor inválido em {} {}",
@@ -96,8 +86,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
-        // A resposta ao cliente é genérica de propósito (não expõe estrutura do banco),
-        // mas o log guarda a causa raiz: é ela que identifica qual constraint falhou.
+        // Resposta genérica de propósito (não expõe o banco); o log guarda a causa raiz.
         log.warn("Violação de integridade no banco: {}",
                 ex.getMostSpecificCause().getMessage());
         return problem(HttpStatus.CONFLICT, "Data integrity violation",
@@ -106,8 +95,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        // Relevante para segurança: usuário autenticado tentando acessar algo fora da
-        // sua permissão. O usuário responsável vem do MDC, no próprio padrão de log.
+        // Relevante para segurança: acesso negado a usuário autenticado.
         log.warn("Acesso negado a {} {}", request.getMethod(), request.getRequestURI());
         return problem(HttpStatus.FORBIDDEN, "Access denied",
                 "You do not have permission to access this resource", request);
@@ -121,26 +109,16 @@ public class ApiExceptionHandler {
                 "Invalid credentials or authentication required", request);
     }
 
-    /**
-     * Lançada pelo Spring quando nenhum recurso estático nem rota de fallback da SPA
-     * (ver SpaWebConfig) casa com o caminho pedido — ex.: "/api/rota-inexistente", ou
-     * a raiz "/" quando o backend foi empacotado sem o build do frontend. Sem este
-     * handler, cairia no catch-all genérico abaixo e voltaria como 500.
-     */
+    /** Sem este handler, caminhos inexistentes cairiam no catch-all e voltariam como 500. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ProblemDetail handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
-        // DEBUG: caminho inexistente é rotina (favicon, varredura de bots, link antigo)
-        // e não indica problema na aplicação.
+        // DEBUG: caminho inexistente é rotina (favicon, bots, link antigo).
         log.debug("Caminho sem recurso correspondente: {}", request.getRequestURI());
         return problem(HttpStatus.NOT_FOUND, "Resource not found",
                 "No resource found for this path", request);
     }
 
-    /**
-     * Rede de segurança: só chega aqui o que não foi previsto acima. Este é o único
-     * ponto que registra o stack trace completo, porque aqui ele é justamente o que
-     * permite descobrir a origem de um defeito na máquina do cliente.
-     */
+    /** Rede de segurança: único ponto que registra o stack trace completo. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request) {
         log.error("Exceção não tratada em {} {}", request.getMethod(), request.getRequestURI(), ex);

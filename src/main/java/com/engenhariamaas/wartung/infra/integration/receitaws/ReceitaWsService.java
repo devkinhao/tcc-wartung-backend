@@ -42,8 +42,8 @@ public class ReceitaWsService {
         );
     }
 
-    /* Address/city enrichment is best-effort: a failure here shouldn't block filling in
-       the company data, since the user can still pick the city manually. */
+    // Melhor esforço: falhar aqui não deve impedir o preenchimento dos dados da empresa,
+    // já que o usuário ainda pode escolher a cidade manualmente.
     private Long resolveCityId(String cep) {
         if (cep == null || cep.isBlank()) {
             return null;

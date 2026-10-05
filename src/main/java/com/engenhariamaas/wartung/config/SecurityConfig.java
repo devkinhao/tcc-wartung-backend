@@ -42,7 +42,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors(Customizer.withDefaults()) // Adicionado para ativar o CORS no Security
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -50,12 +50,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
-                        // Demais chamadas da API exigem autenticação.
                         .requestMatchers("/api/**").authenticated()
-                        // Fora de "/api", só existe o build estático da SPA (index.html, JS,
-                        // CSS, imagens) e as rotas client-side do React Router — a proteção
-                        // real dos dados acontece nas chamadas à API, feitas pelo próprio
-                        // frontend já carregado.
+                        // Fora de "/api" só há o build estático da SPA; os dados são protegidos nas chamadas à API.
                         .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
@@ -78,23 +74,17 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Bean obrigatório para definir as regras de CORS que o Security vai usar
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Origens permitidas, configuráveis via CORS_ALLOWED_ORIGINS (lista separada por vírgula)
         configuration.setAllowedOrigins(Arrays.stream(allowedOriginsRaw.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
                 .toList());
-        // Permite os métodos necessários
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        // Permite todos os headers (incluindo o Authorization que seu interceptor axios envia)
         configuration.setAllowedHeaders(List.of("*"));
-        // Sem isso, Retry-After não é um header CORS-safelisted por padrão — o browser
-        // recebe a resposta mas o JS do frontend não consegue ler o header (fica undefined).
+        // Retry-After não é CORS-safelisted: sem expô-lo, o JS do frontend não consegue lê-lo.
         configuration.setExposedHeaders(List.of("Retry-After"));
-        // Permite o envio de cookies/credenciais se necessário
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

@@ -32,10 +32,8 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
             """)
     List<Inspection> findActiveForExpirationAlert(@Param("alertThreshold") LocalDate alertThreshold);
 
-    // Nome do cliente, fabricante e modelo comparados normalizados (minúsculas, sem
-    // acento, só letras/números — função fn_normalizar_busca, migration V45): "nsg"
-    // acha "N.S.G.Facção Ltda", sem precisar digitar pontuação ou acento certinho.
-    // Busca vazia após normalizar (ex: só "-") é tratada como sem filtro.
+    // Comparação normalizada (fn_normalizar_busca, V45): "nsg" acha "N.S.G.Facção Ltda".
+    // Busca vazia após normalizar é tratada como sem filtro.
     @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
             SELECT i FROM Inspection i

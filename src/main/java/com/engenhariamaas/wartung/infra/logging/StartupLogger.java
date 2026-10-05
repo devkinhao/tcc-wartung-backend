@@ -11,12 +11,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * Registra, a cada inicialização, um resumo do ambiente em que a aplicação subiu.
- *
- * <p>Em produção o sistema roda como serviço do Windows, sem console visível: este
- * bloco é o que responde, olhando só o arquivo de log, perguntas como "qual versão
- * está instalada?", "subiu em qual porta?" e "conectou em qual banco?" — sem precisar
- * de acesso remoto à máquina do cliente.
+ * Registra um resumo do ambiente a cada inicialização. Em produção o sistema roda como serviço
+ * do Windows, sem console: o log responde qual versão, porta e banco estão em uso.
  */
 @Slf4j
 @Component
@@ -44,15 +40,11 @@ public class StartupLogger {
 
     private String versionFromManifest() {
         String version = getClass().getPackage().getImplementationVersion();
-        // Ao rodar pela IDE ou por mvn spring-boot:run não há manifesto de JAR empacotado.
+        // Sem manifesto de JAR quando roda pela IDE ou mvn spring-boot:run.
         return version != null ? version : "desenvolvimento";
     }
 
-    /**
-     * A URL do datasource normalmente não traz senha (ela vem em propriedade separada),
-     * mas pode trazer se alguém a informar no formato {@code ?password=...}. Esta
-     * limpeza evita que isso acabe em texto puro dentro do arquivo de log.
-     */
+    /** Remove {@code ?password=...} da URL para a senha não ir em texto puro ao log. */
     private String maskCredentials(String datasourceUrl) {
         if (datasourceUrl == null) {
             return "(não configurado)";

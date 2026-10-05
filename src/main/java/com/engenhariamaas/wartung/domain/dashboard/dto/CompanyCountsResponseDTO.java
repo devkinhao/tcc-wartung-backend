@@ -1,13 +1,8 @@
 package com.engenhariamaas.wartung.domain.dashboard.dto;
 
 /**
- * Contagem consolidada da base de empresas:
- * <ul>
- *   <li>{@code total}      – todas as empresas, ativas ou não ({@code total = clients + nonClients + inactive})</li>
- *   <li>{@code clients}    – ativas marcadas como cliente ({@code LOG_CLIENTE})</li>
- *   <li>{@code nonClients} – ativas ainda não convertidas em cliente</li>
- *   <li>{@code inactive}   – empresas inativas (soft delete)</li>
- * </ul>
+ * {@code total = clients + nonClients + inactive}. Clientes e não-clientes consideram só empresas
+ * ativas; {@code inactive} são as desativadas (soft delete).
  */
 public record CompanyCountsResponseDTO(
         long total,

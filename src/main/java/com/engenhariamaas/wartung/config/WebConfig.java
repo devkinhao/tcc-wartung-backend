@@ -6,14 +6,8 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Prefixa todos os endpoints REST da aplicação com "/api", sem tocar em cada
- * controller individualmente. O predicate é restrito ao nosso pacote base para
- * não afetar os controllers do springdoc (Swagger UI / OpenAPI), que continuam
- * expostos nos caminhos padrão.
- *
- * Isso libera o restante do espaço de URLs (ex.: "/customers", "/inspections")
- * para as rotas do frontend, permitindo servir a Single Page Application (SPA)
- * e a API a partir da mesma origem — ver {@link SpaWebConfig}.
+ * Prefixa os endpoints REST com "/api", liberando o restante das URLs para a SPA (ver
+ * {@link SpaWebConfig}). Restrito ao pacote da aplicação para não afetar o springdoc.
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {

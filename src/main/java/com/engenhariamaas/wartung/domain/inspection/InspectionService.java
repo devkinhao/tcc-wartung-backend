@@ -104,8 +104,6 @@ public class InspectionService {
 
         inspectionRepository.save(inspection);
 
-        // Núcleo do sistema: a data de vencimento é o dado que dispara os alertas e
-        // que o responsável técnico precisa comprovar. Registrada a cada criação.
         log.info("Inspeção criada: id={}, cliente '{}' (id={}), serviço '{}', vencimento {}",
                 inspection.getId(), customer.getLegalName(), customer.getId(),
                 serviceType.getName(), inspection.getExpirationDate());
@@ -130,9 +128,7 @@ public class InspectionService {
         requireServiceFields(inspection.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
                 dto.cylinderCount(), dto.btu());
 
-        // Capturado antes da aplicação do DTO. A data de vencimento é o campo mais
-        // sensível do sistema: é ela que define quando o alerta dispara e o que o
-        // responsável técnico precisa comprovar perante o cliente.
+        // Capturado antes da aplicação do DTO.
         FieldChanges changes = new FieldChanges()
                 .compare("data da inspeção", inspection.getInspectionDate(), dto.inspectionDate())
                 .compare("vencimento", inspection.getExpirationDate(), dto.expirationDate())
@@ -204,6 +200,8 @@ public class InspectionService {
 
         inspectionRepository.save(renewed);
 
+        // A anterior não é excluída: fica marcada como renovada e inativa, saindo dos alertas
+        // e do dashboard sem perder o histórico.
         previous.setIsRenewed(true);
         previous.setIsActive(false);
 
@@ -268,8 +266,7 @@ public class InspectionService {
             throw new BusinessException("Cannot delete an inspection with linked documents. Remove the documents first.", "INSPECTION_HAS_DOCUMENTS");
         }
 
-        // Assim como na exclusão de empresa, este log é o único rastro que sobra:
-        // o registro e seus campos de auditoria desaparecem do banco.
+        // Exclusão definitiva: este log é o único rastro que sobra.
         inspectionRepository.delete(inspection);
 
         log.info("Inspeção EXCLUÍDA: id={}, cliente '{}', serviço '{}', vencimento {}",
@@ -277,13 +274,7 @@ public class InspectionService {
                 inspection.getExpirationDate());
     }
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
-
-    /*
-     * Os dois helpers abaixo existem para que uma linha de log nunca derrube a operação
-     * que ela está registrando: ainda que a associação esteja ausente, o log sai com um
-     * marcador em vez de lançar NullPointerException no meio de uma exclusão.
-     */
+    /* Os dois helpers abaixo evitam que o log derrube a operação: associação ausente vira marcador, não NPE. */
 
     private static String customerNameOf(Inspection inspection) {
         Customer customer = inspection.getCustomer();
@@ -347,6 +338,7 @@ public class InspectionService {
         }
     }
 
+    // Registrar uma inspeção é o que converte um prospecto em cliente.
     private void markAsCustomer(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsCustomer())) {
             customer.setIsCustomer(true);

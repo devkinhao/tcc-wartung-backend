@@ -17,17 +17,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Registra uma linha por requisição de API e correlaciona todos os logs emitidos
- * durante ela.
- *
- * <p>Cada requisição recebe um identificador curto, publicado no MDC como
- * {@code requestId} e incluído no padrão de log (ver logback-spring.xml). Assim,
- * ao investigar um erro, é possível filtrar o arquivo por esse id e ver exatamente
- * o que aconteceu naquela requisição, mesmo com várias em paralelo.
- *
- * <p>Roda antes da cadeia do Spring Security (HIGHEST_PRECEDENCE) para que respostas
- * negadas (401/403) e erros lançados dentro dos filtros de segurança também apareçam
- * no log com o mesmo id.
+ * Registra uma linha por requisição de API e publica um {@code requestId} no MDC, para filtrar
+ * o log por requisição. Roda antes do Spring Security (HIGHEST_PRECEDENCE) para que 401/403
+ * também apareçam com o mesmo id.
  */
 @Slf4j
 @Component
@@ -43,12 +35,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     /** Acima disso, a requisição é registrada como lenta, para investigação. */
     private static final long SLOW_REQUEST_THRESHOLD_MS = 2000;
 
-    /**
-     * Endpoints consultados em intervalo fixo pelo frontend (polling). Quando respondem
-     * normalmente, são registrados em DEBUG: o contador de notificações sozinho é
-     * chamado a cada 30s, o que geraria cerca de 2.900 linhas por dia sem valor de
-     * diagnóstico, soterrando os eventos que importam. Falhas continuam em WARN/ERROR.
-     */
+    /** Endpoints de polling (o contador de notificações roda a cada 30s): DEBUG quando ok, WARN/ERROR em falha. */
     private static final Set<String> POLLING_PATHS = Set.of(
             "/api/notifications/unread-count"
     );
@@ -70,27 +57,18 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             logCompletion(request, response, System.currentTimeMillis() - startedAt);
-            // Obrigatório: as threads são reaproveitadas pelo pool do Tomcat, e um MDC
-            // não limpo vazaria o id (e o usuário) para a próxima requisição atendida
-            // por esta mesma thread.
+            // Obrigatório: threads do Tomcat são reaproveitadas e o MDC vazaria para a próxima requisição.
             MDC.clear();
         }
     }
 
-    /**
-     * Ignora o que não é chamada de API: o backend também serve o build do frontend
-     * (index.html, JS, CSS, imagens), e uma única tela carrega dezenas desses arquivos.
-     * Registrá-los encheria o log de ruído sem valor diagnóstico.
-     */
+    /** Ignora o build do frontend servido pelo backend (dezenas de arquivos por tela). */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         if (!request.getRequestURI().startsWith("/api/")) {
             return true;
         }
-        // Preflight de CORS: o navegador dispara um OPTIONS antes de cada chamada em
-        // desenvolvimento (frontend na 5173, backend na 8080), dobrando o volume do log
-        // sem dizer nada sobre a operação em si. Em produção nem chega a existir, já que
-        // tudo é servido da mesma origem.
+        // Preflight de CORS só existe em desenvolvimento (5173 -> 8080) e dobraria o volume do log.
         return HttpMethod.OPTIONS.matches(request.getMethod());
     }
 
@@ -115,7 +93,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     private String resolveRequestId(HttpServletRequest request) {
         String provided = request.getHeader(REQUEST_ID_HEADER);
         if (provided != null && !provided.isBlank()) {
-            // Limita o tamanho: o valor vem do cliente e vai para dentro do arquivo de log.
+            // Limita o tamanho: o valor vem do cliente.
             return provided.length() > 36 ? provided.substring(0, 36) : provided;
         }
         return UUID.randomUUID().toString().substring(0, 8);

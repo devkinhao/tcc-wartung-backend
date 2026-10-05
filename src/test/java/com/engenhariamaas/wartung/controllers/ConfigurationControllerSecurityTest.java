@@ -17,11 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Verifica que GET /configurations é liberado para qualquer usuário autenticado,
- * enquanto PUT /configurations (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
- * usuários sem o papel adequado, independente da cadeia de filtros JWT.
- */
+/** GET /configurations é liberado a qualquer autenticado; PUT exige ROLE_ADMIN. */
 @WebMvcTest(ConfigurationController.class)
 @Import(MethodSecurityTestConfig.class)
 class ConfigurationControllerSecurityTest {

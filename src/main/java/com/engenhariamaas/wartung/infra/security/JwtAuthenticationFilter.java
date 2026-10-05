@@ -55,9 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        // Publica o usuário autenticado no MDC para que todas as linhas de log emitidas
-        // durante esta requisição identifiquem quem a disparou. A limpeza é feita pelo
-        // RequestLoggingFilter (MDC.clear() no finally), que envolve esta cadeia.
+        // Publica o usuário no MDC; a limpeza é do RequestLoggingFilter.
         MDC.put(RequestLoggingFilter.USER_MDC_KEY, username);
 
         filterChain.doFilter(request, response);

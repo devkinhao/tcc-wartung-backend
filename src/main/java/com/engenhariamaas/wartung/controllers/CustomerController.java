@@ -38,7 +38,7 @@ public class CustomerController {
             @RequestParam(required = false) Integer month,
             @PageableDefault(
                     size = 20,
-                    sort = {"nextExpirationDate", "isCustomer"}, // Define a ordem padrão aqui
+                    sort = {"nextExpirationDate", "isCustomer"},
                     direction = Sort.Direction.ASC
             ) Pageable pageable) {
 

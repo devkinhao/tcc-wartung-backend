@@ -13,9 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Ao contrário do /configurations genérico (GET aberto a qualquer usuário
-// autenticado), aqui o GET também é admin-only: host/username/from não são
-// apropriados para um usuário não-admin ver.
+// Diferente de /configurations, o GET também é admin-only: host/username/from não devem ser vistos por não-admin.
 @RestController
 @RequestMapping("/configurations/email")
 @RequiredArgsConstructor

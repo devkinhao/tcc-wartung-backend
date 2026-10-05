@@ -54,9 +54,7 @@ public class AuthenticationController {
             return ResponseEntity.ok(new LoginResponseDTO(token));
 
         } catch (BadCredentialsException ex) {
-            // Nível WARN e com o IP de origem: tentativas repetidas aqui são o sinal de
-            // que alguém está tentando adivinhar uma senha. A senha enviada nunca é
-            // registrada, apenas o usuário informado.
+            // WARN com o IP: tentativas repetidas indicam adivinhação de senha. A senha nunca é registrada.
             log.warn("Tentativa de login rejeitada para o usuário '{}' (origem {})",
                     request.username(), httpRequest.getRemoteAddr());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -72,8 +70,7 @@ public class AuthenticationController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO request) {
-        // O token não é registrado: ele é credencial de uso único e vale para
-        // redefinir a senha enquanto não expirar.
+        // O token não é registrado: permite redefinir a senha enquanto não expirar.
         passwordResetService.resetPassword(request.token(), request.newPassword());
         log.info("Senha redefinida com sucesso via token de recuperação");
         return ResponseEntity.noContent().build();

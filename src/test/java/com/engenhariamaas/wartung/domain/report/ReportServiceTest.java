@@ -94,8 +94,7 @@ class ReportServiceTest {
         withEquipment.setCylinderCount(null);
         withEquipment.setBtu(null);
 
-        // Inspeção sem nenhum campo de equipamento preenchido (ex: categoria "Elevador") — a
-        // linha de equipamento no relatório deve ficar em branco, sem lançar erro de expressão.
+        // Sem campos de equipamento (ex.: Elevador): a linha fica em branco, sem erro de expressão.
         InspectionExpiringReportItemDTO withoutEquipment = new InspectionExpiringReportItemDTO();
         withoutEquipment.setExpirationYear(2026);
         withoutEquipment.setExpirationMonth(3);

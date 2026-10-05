@@ -22,9 +22,7 @@ public record ReminderResponseDTO(
         LocalDateTime updatedAt,
         String updatedByUsername
 ) {
-    // Quando só a inspeção está vinculada (sem cliente direto), o cliente é derivado
-    // de inspection.getCustomer() — assim a UI sempre sabe a qual empresa um lembrete
-    // se relaciona, mesmo vinculado só à inspeção.
+    // Com só a inspeção vinculada, o cliente é derivado dela.
     public ReminderResponseDTO(Reminder r, String createdByUsername, String updatedByUsername) {
         this(
                 r.getId(),

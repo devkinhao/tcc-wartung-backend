@@ -7,12 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/**
- * Linha do Relatório 3 — Inspeções vencidas por cliente.
- *
- * A lista é ordenada por customerName para que o grupo do .jrxml
- * funcione corretamente.
- */
+/** Ordenada por customerName para o agrupamento do .jrxml funcionar. */
 @Getter
 @Setter
 @NoArgsConstructor

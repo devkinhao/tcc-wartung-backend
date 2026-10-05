@@ -44,7 +44,6 @@ class AvatarImageProcessorTest {
 
         AvatarImageProcessor.ProcessedImage result = processor.process(small, "image/jpeg");
 
-        // Reprocessar uma imagem que já cabe só perderia qualidade.
         assertThat(result.content()).isSameAs(small);
         assertThat(result.contentType()).isEqualTo("image/jpeg");
     }
@@ -65,7 +64,6 @@ class AvatarImageProcessorTest {
 
         AvatarImageProcessor.ProcessedImage result = processor.process(garbage, "image/jpeg");
 
-        // A foto de perfil nunca deve impedir o usuário de salvar seu cadastro.
         assertThat(result.content()).isSameAs(garbage);
     }
 

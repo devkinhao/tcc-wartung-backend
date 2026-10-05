@@ -48,8 +48,7 @@ public class UserService {
             PreferenceNames.THEME, "light",
             PreferenceNames.SHOW_NOTIFICATIONS, "true",
             PreferenceNames.CHATBOT_ENABLED, "true",
-            // Som é opt-in: um aviso sonoro surpreendendo quem nunca pediu é mais
-            // irritante do que útil — o indicador visual já avisa por conta própria.
+            // Som é opt-in: o indicador visual já avisa por conta própria.
             PreferenceNames.NOTIFICATION_SOUND_ENABLED, "false"
     );
 
@@ -168,8 +167,7 @@ public class UserService {
 
         user.setPassword(passwordEncoder.encode(newPassword));
 
-        // Um administrador redefinindo a senha de outra pessoa: operação sensível,
-        // sempre registrada. Quem executou vem do MDC.
+        // Operação sensível: sempre registrada (o executor vem do MDC).
         log.warn("Senha do usuário '{}' (id={}) redefinida por um administrador",
                 user.getUsername(), userId);
     }
@@ -276,11 +274,7 @@ public class UserService {
         log.info("Usuário '{}' (id={}) inativado", user.getUsername(), id);
     }
 
-    /**
-     * True quando a operação deixaria o sistema sem nenhum administrador ativo:
-     * o alvo é um admin ativo, deixa de ser admin ({@code keepsAdmin} == false) e
-     * não há outro admin ativo além dele.
-     */
+    /** True se a operação deixaria o sistema sem nenhum administrador ativo. */
     private boolean wouldLeaveSystemWithoutAdmin(User user, boolean keepsAdmin) {
         if (keepsAdmin) {
             return false;

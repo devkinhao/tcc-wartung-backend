@@ -18,11 +18,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * POST /notifications/test/generate-notifications dispara manualmente a geração
- * de notificações e deve ser restrito a ROLE_ADMIN (via @PreAuthorize), já que é
- * um hook de teste/depuração e não uma operação de uso comum.
- */
+/** O disparo manual de notificações é um hook de depuração e deve ser restrito a ROLE_ADMIN. */
 @WebMvcTest(NotificationController.class)
 @Import(MethodSecurityTestConfig.class)
 class NotificationControllerSecurityTest {

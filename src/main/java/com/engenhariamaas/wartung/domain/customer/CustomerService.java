@@ -89,8 +89,7 @@ public class CustomerService {
 
         requireCnpjAvailable(dto.cnpj(), customer);
 
-        // Diferenças capturadas ANTES de aplicar o DTO: depois disso os valores
-        // antigos já não existem em lugar nenhum.
+        // Capturadas antes de aplicar o DTO, depois os valores antigos se perdem.
         FieldChanges changes = new FieldChanges()
                 .compare("nome fantasia", customer.getFantasyName(), dto.fantasyName())
                 .compare("razão social", customer.getLegalName(), dto.legalName())
@@ -166,12 +165,7 @@ public class CustomerService {
         return toDetailDTO(customer);
     }
 
-    /**
-     * Desativa a empresa diretamente pelo cadastro (sem passar por uma inspeção com
-     * motivo "Empresa encerrou as atividades") — mesmo efeito colateral de
-     * InspectionService#applyCompanyLevelDeactivation: deixa de ser cliente e todas
-     * as inspeções ativas dela são encerradas.
-     */
+    /** Desativa a empresa: deixa de ser cliente e todas as inspeções ativas dela são encerradas. */
     @Transactional
     public CustomerDetailResponseDTO deactivate(Long id) {
         Customer customer = customerRepository.findById(id)
@@ -189,10 +183,7 @@ public class CustomerService {
         return toDetailDTO(customer);
     }
 
-    /**
-     * Reverte a desativação. Não reativa as inspeções que foram encerradas junto —
-     * cada uma delas é reativada individualmente, se for o caso.
-     */
+    /** Não reativa as inspeções encerradas junto; cada uma é reativada individualmente. */
     @Transactional
     public CustomerDetailResponseDTO reactivate(Long id) {
         Customer customer = customerRepository.findById(id)
@@ -214,16 +205,13 @@ public class CustomerService {
             throw new BusinessException("Cannot delete a company with linked inspections. Remove the inspections first.", "CUSTOMER_HAS_INSPECTIONS");
         }
 
-        // Exclusão definitiva: os campos de auditoria (createdBy/updatedBy) somem junto
-        // com o registro, então este log é o único rastro que resta de que a empresa
-        // existiu e de quem a excluiu (o usuário vem do MDC).
+        // Exclusão definitiva: este log é o único rastro de quem excluiu a empresa (usuário vem do MDC).
         customerRepository.delete(customer);
 
         log.info("Empresa EXCLUÍDA: '{}' (id={}, CNPJ {})",
                 customer.getLegalName(), id, customer.getCnpj());
     }
 
-    /* DTO to Entity converters */
 
     private Customer createEntityFromDto(CustomerCreateRequestDTO dto) {
         Customer customer = new Customer();
@@ -252,10 +240,7 @@ public class CustomerService {
         return customer;
     }
 
-    /**
-     * Só registra quando algo mudou de fato: salvar a tela sem alterar nada é comum na
-     * interface e não deve gerar linha de log.
-     */
+    /** Salvar sem alterar nada é comum na interface e não deve gerar log. */
     private void logChanges(String section, Customer customer, Long id, FieldChanges changes) {
         if (changes.hasChanges()) {
             log.info("{} da empresa '{}' (id={}) alterados: {}",

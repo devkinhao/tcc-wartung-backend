@@ -15,10 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Verifica que /permissions (restrito a ROLE_ADMIN via @PreAuthorize) rejeita
- * usuários sem o papel adequado, independente da cadeia de filtros JWT.
- */
+/** /permissions é restrito a ROLE_ADMIN. */
 @WebMvcTest(PermissionController.class)
 @Import(MethodSecurityTestConfig.class)
 class PermissionControllerSecurityTest {

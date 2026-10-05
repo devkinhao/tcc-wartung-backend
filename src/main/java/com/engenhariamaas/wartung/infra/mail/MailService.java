@@ -23,10 +23,8 @@ public class MailService {
         long startedAt = System.currentTimeMillis();
         sender.send(buildMessage(to, subject, text));
 
-        // Confirma a entrega ao servidor SMTP (não a leitura pelo destinatário). O corpo
-        // da mensagem nunca é registrado: em e-mails de recuperação ele contém o token
-        // de redefinição de senha. A senha SMTP também fica fora do log, por isso
-        // buildSender() não registra nada.
+        // Confirma a entrega ao SMTP, não a leitura. Corpo e senha SMTP nunca são registrados
+        // (o corpo da recuperação contém o token de redefinição).
         log.info("E-mail '{}' enviado para {} via {} em {}ms",
                 subject, to, sender.getHost(), System.currentTimeMillis() - startedAt);
     }

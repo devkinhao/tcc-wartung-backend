@@ -9,7 +9,6 @@ public final class PreferenceNames {
     public static final String SHOW_NOTIFICATIONS = "SHOW_NOTIFICATIONS";
     public static final String CHATBOT_ENABLED = "CHATBOT_ENABLED";
 
-    /** Subconfiguração de SHOW_NOTIFICATIONS — só faz sentido (e só aparece habilitada
-     * na tela) com notificações ativadas; ver NotificationsPage. */
+    /** Subconfiguração de SHOW_NOTIFICATIONS: só vale com notificações ativadas. */
     public static final String NOTIFICATION_SOUND_ENABLED = "NOTIFICATION_SOUND_ENABLED";
 }

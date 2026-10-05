@@ -26,10 +26,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * GET /users/{id}/avatar deve ser acessível apenas pelo próprio usuário
- * (regra aplicada via @PreAuthorize("#id == authentication.principal.user.id")).
- */
+/** GET /users/{id}/avatar só é acessível pelo próprio usuário. */
 @WebMvcTest(UserController.class)
 @Import(MethodSecurityTestConfig.class)
 class UserControllerAvatarSecurityTest {
@@ -43,8 +40,7 @@ class UserControllerAvatarSecurityTest {
     @MockBean
     private UserPreferenceService userPreferenceService;
 
-    // JwtAuthenticationFilter é varrido automaticamente pelo @WebMvcTest (implementa Filter);
-    // suas dependências precisam existir como beans para o contexto subir.
+    // O @WebMvcTest varre o JwtAuthenticationFilter; suas dependências precisam existir como beans.
     @MockBean
     private JwtTokenUtil jwtTokenUtil;
     @MockBean

@@ -22,11 +22,7 @@ public record InspectionRenewRequestDTO(@NotNull LocalDate inspectionDate,
                                         @Positive Integer cylinderCount,
                                         @Positive Integer btu) {
 
-    /**
-     * Fabricante, modelo e observações são gravados sempre em caixa alta: são os
-     * campos de texto livre da inspeção, e padronizá-los aqui evita o mesmo
-     * equipamento cadastrado de formas diferentes ("Bosch", "bosch", "BOSCH").
-     */
+    /** Texto livre em caixa alta, para não cadastrar o mesmo equipamento de formas diferentes ("Bosch"/"BOSCH"). */
     public InspectionRenewRequestDTO {
         manufacturer = StringUtils.upperOrNull(manufacturer);
         model = StringUtils.upperOrNull(model);

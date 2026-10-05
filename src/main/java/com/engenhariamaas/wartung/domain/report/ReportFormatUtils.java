@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Formatação compartilhada pelos relatórios .jrxml de inspeções (chamada diretamente
- * das expressions via &lt;import&gt;). Os campos de equipamento são mutuamente
- * exclusivos por categoria de serviço (ver InspectionService#requireServiceFields),
- * então só os preenchidos para aquela inspeção aparecem na linha.
+ * Formatação compartilhada pelos .jrxml de inspeções. Os campos de equipamento variam por
+ * categoria de serviço (ver InspectionService#requireServiceFields); só os preenchidos aparecem.
  */
 public final class ReportFormatUtils {
 

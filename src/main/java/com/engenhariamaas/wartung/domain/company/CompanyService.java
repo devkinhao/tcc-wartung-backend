@@ -58,8 +58,7 @@ public class CompanyService {
         address.setZipCode(addrDto.zipCode());
         address.setCity(city);
 
-        // Dados da própria Engenharia Maas: aparecem no cabeçalho dos relatórios em PDF
-        // entregues aos clientes, por isso vale saber quando e o que mudou.
+        // Aparecem no cabeçalho dos relatórios PDF entregues aos clientes.
         FieldChanges changes = new FieldChanges()
                 .compare("nome fantasia", company.getFantasyName(), dto.fantasyName())
                 .compare("razão social", company.getLegalName(), dto.legalName())

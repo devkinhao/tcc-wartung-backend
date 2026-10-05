@@ -93,9 +93,7 @@ class NotificationSchedulerTest {
 
         notificationScheduler.generateReminderNotifications();
 
-        // Sem empresa vinculada: só 2 linhas (texto do lembrete + vencimento), sem a
-        // linha do meio. Título nunca leva nome de empresa — só "vencido"/"prestes a
-        // vencer", curto o bastante pra não truncar na prévia do menu.
+        // Sem empresa: só 2 linhas (texto e vencimento). O título nunca leva nome de empresa.
         String expectedDate = dueDate.format(DATE_FORMATTER);
         verify(notificationService).create(
                 eq(10L), eq(NotificationType.REMINDER_DUE_SOON), eq("Lembrete prestes a vencer"),
@@ -145,9 +143,7 @@ class NotificationSchedulerTest {
 
         notificationScheduler.generateReminderNotifications();
 
-        // "Empresa · Serviço" é o único jeito de saber, só pela notificação, a qual
-        // inspeção o lembrete se refere — sem isso o nome da empresa sozinho não diz
-        // nada sobre qual das inspeções dela está em jogo.
+        // "Empresa · Serviço" é o que identifica a inspeção a que o lembrete se refere.
         String expectedDate = dueDate.format(DATE_FORMATTER);
         verify(notificationService).create(
                 eq(10L), any(), any(),
@@ -216,10 +212,7 @@ class NotificationSchedulerTest {
 
         notificationScheduler.generateReminderNotifications();
 
-        // Tipo próprio (REMINDER_OVERDUE, não REMINDER_DUE_SOON) — é o que permite ao
-        // frontend colorir a bolinha de vermelho e, de quebra, permite notificar de novo
-        // se o lembrete passar de "prestes a vencer" para "vencido" sem ser concluído
-        // (ver teste generateReminderNotificationsShouldNotifyAgainWhenReminderTransitionsToOverdue).
+        // Tipo próprio (REMINDER_OVERDUE): o frontend colore a bolinha de vermelho e permite renotificar na transição.
         String expectedDate = dueDate.format(DATE_FORMATTER);
         verify(notificationService).create(
                 eq(10L), eq(NotificationType.REMINDER_OVERDUE), eq("Lembrete vencido"),
@@ -256,10 +249,7 @@ class NotificationSchedulerTest {
         when(reminderRepository.findDueForAlert(any())).thenReturn(List.of(reminder));
         when(userRepository.findAllByIsActiveTrue())
                 .thenReturn(List.of(activeUser(10L, today.minusYears(1))));
-        // O dedupe olha só o tipo da vez (REMINDER_OVERDUE, já que o lembrete está vencido)
-        // — nunca consulta se REMINDER_DUE_SOON já existia. É exatamente isso que permite
-        // notificar de novo quando um lembrete passa de "prestes a vencer" para "vencido":
-        // são chaves de dedupe independentes, uma por tipo.
+        // O dedupe é por tipo: REMINDER_DUE_SOON e REMINDER_OVERDUE são chaves independentes.
         when(notificationRepository.existsByReferenceIdAndTypeAndUserId(1L, NotificationType.REMINDER_OVERDUE, 10L))
                 .thenReturn(false);
 
@@ -290,8 +280,7 @@ class NotificationSchedulerTest {
     @Test
     void generateReminderNotificationsShouldSkipUserCreatedAfterReminderAlertWindowStarted() {
         LocalDate today = LocalDate.now();
-        // Alerta de 1 dia, lembrete vence em 1 dia -> janela começa hoje. Usuário criado
-        // amanhã (depois da janela começar) não deve ser inundado com o aviso.
+        // Janela começa hoje; usuário criado amanhã não deve receber o aviso retroativo.
         Reminder reminder = reminderDue(today.plusDays(1));
 
         when(configurationService.getIntValue(ConfigNames.REMINDER_ALERT_DAYS)).thenReturn(1);
@@ -345,9 +334,7 @@ class NotificationSchedulerTest {
 
         notificationScheduler.generateExpirationNotifications();
 
-        // Mesma estrutura do lembrete: "Empresa · Serviço" numa linha, "Vence em/Venceu
-        // em data" na outra — padronizado pra não truncar a data no meio de uma frase
-        // corrida quando o nome da empresa é longo (ver buildReminderMessage).
+        // Mesma estrutura de buildReminderMessage.
         String expectedDate = expirationDate.format(DATE_FORMATTER);
         verify(notificationService).create(
                 eq(10L), eq(NotificationType.INSPECTION_NEAR_EXPIRATION), eq("Inspeção próxima do vencimento"),

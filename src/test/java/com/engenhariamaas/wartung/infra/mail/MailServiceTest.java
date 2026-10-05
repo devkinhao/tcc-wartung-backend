@@ -14,9 +14,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-// O disparo em si (sender.send()) não é unit-testado: JavaMailSenderImpl é montado
-// com `new` a cada chamada por design (settings mudam em runtime). buildSender() e
-// buildMessage() são extraídos exatamente para poder testar a montagem sem rede.
+// sender.send() não é testado: o JavaMailSenderImpl é criado a cada chamada (settings mudam em runtime).
+// buildSender() e buildMessage() existem para testar a montagem sem rede.
 @ExtendWith(MockitoExtension.class)
 class MailServiceTest {
 

@@ -12,22 +12,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 /**
- * Reduz a foto de perfil antes de guardá-la no banco.
+ * Reduz a foto de perfil antes de guardá-la: fotos de celular (3 a 8 MB) seriam gravadas e
+ * trafegadas inteiras para um círculo de poucas dezenas de pixels.
  *
- * <p>Sem isso, a imagem é armazenada exatamente como enviada: uma foto de celular
- * (tipicamente de 3 a 8 MB) seria gravada inteira e trafegada inteira a cada
- * carregamento de tela, para ser exibida num círculo de poucas dezenas de pixels.
- * O limite de upload da aplicação é de dezenas de MB, então o cenário é real.
- *
- * <p>Imagens que já cabem no limite não são reprocessadas, para não perder qualidade
- * à toa. Formatos que o {@link ImageIO} não souber ler são mantidos como vieram —
- * a foto de perfil nunca deve impedir o usuário de salvar o próprio cadastro.
+ * <p>Imagens que já cabem no limite não são reprocessadas, e formatos que o {@link ImageIO}
+ * não lê são mantidos como vieram: a foto nunca deve impedir o usuário de salvar o cadastro.
  */
 @Slf4j
 @Component
 public class AvatarImageProcessor {
 
-    /** Lado máximo, em pixels. O avatar é exibido pequeno, em miniatura. */
+    /** Lado máximo, em pixels. */
     private static final int MAX_DIMENSION = 256;
 
     private static final String PNG_CONTENT_TYPE = "image/png";
@@ -65,8 +60,7 @@ public class AvatarImageProcessor {
             return new ProcessedImage(result, keepAlpha ? PNG_CONTENT_TYPE : "image/jpeg");
 
         } catch (IOException e) {
-            // Falhar aqui impediria o usuário de trocar a própria foto; preferimos
-            // gravar o original a interromper a operação.
+            // Prefere gravar o original a impedir o usuário de trocar a foto.
             log.warn("Falha ao redimensionar avatar; mantido o arquivo original", e);
             return new ProcessedImage(original, contentType);
         }
@@ -101,7 +95,6 @@ public class AvatarImageProcessor {
         return target;
     }
 
-    /** Resultado do processamento: o conteúdo final e o tipo correspondente. */
     public record ProcessedImage(byte[] content, String contentType) {
     }
 }

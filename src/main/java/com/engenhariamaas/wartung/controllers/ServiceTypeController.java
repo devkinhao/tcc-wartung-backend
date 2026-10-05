@@ -13,11 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Consulta de tipos de serviço é liberada a qualquer usuário autenticado
- * (o formulário de nova inspeção precisa listá-los). A manutenção do cadastro
- * — criar, editar e excluir — é restrita a administradores.
- */
+/** Consulta liberada a qualquer usuário autenticado; criar, editar e excluir são só para administradores. */
 @RestController
 @RequestMapping("/service-types")
 @RequiredArgsConstructor

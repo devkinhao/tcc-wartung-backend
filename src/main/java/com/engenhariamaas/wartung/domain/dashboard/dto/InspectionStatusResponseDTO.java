@@ -1,13 +1,6 @@
 package com.engenhariamaas.wartung.domain.dashboard.dto;
 
-/**
- * Contagem de inspeções agrupadas por status de vencimento:
- * <ul>
- *   <li>{@code expired}        – vencimento anterior a hoje</li>
- *   <li>{@code nearExpiration} – vence dentro do prazo de alerta configurado (ver {@code EXPIRATION_ALERT_DAYS})</li>
- *   <li>{@code onTrack}        – vencimento após o prazo de alerta configurado</li>
- * </ul>
- */
+/** {@code nearExpiration} usa o prazo de alerta configurado ({@code EXPIRATION_ALERT_DAYS}). */
 public record InspectionStatusResponseDTO(
         long expired,
         long nearExpiration,

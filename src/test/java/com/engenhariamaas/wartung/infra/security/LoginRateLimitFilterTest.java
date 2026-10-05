@@ -120,8 +120,7 @@ class LoginRateLimitFilterTest {
         filter.evictStaleBuckets();
 
         Map<String, ?> buckets = (Map<String, ?>) ReflectionTestUtils.getField(filter, "bucketsByIp");
-        // A chave do bucket é composta por IP + caminho, para que o limite de /login e
-        // o de /forgot-password sejam contados separadamente para a mesma origem.
+        // Chave IP + caminho: /login e /forgot-password são contados separadamente.
         assertThat(buckets).containsKey("10.0.0.7:/api/auth/login");
     }
 }

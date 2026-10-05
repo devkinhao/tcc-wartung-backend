@@ -60,10 +60,7 @@ public class InspectionDocumentService {
 
         documentRepository.delete(document);
 
-        // Documentos de inspeção guardam as ARTs e comprovantes: a exclusão de um
-        // anexo precisa ficar registrada, já que o arquivo em si não é recuperável.
-        // Mesmo cuidado dos demais logs: nunca desreferenciar associação sem checar,
-        // para que o registro não vire uma nova causa de falha da própria exclusão.
+        // O arquivo não é recuperável, então a exclusão fica registrada (sem desreferenciar associação nula).
         Inspection inspection = document.getInspection();
         log.info("Documento de inspeção EXCLUÍDO: '{}' (id={}, inspeção id={})",
                 document.getName(), id, inspection != null ? inspection.getId() : null);

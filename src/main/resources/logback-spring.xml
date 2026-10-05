@@ -2,8 +2,7 @@
 
     <!--
         Diretorio dos logs. Relativo ao diretorio de trabalho do processo, para nao
-        hardcodar caminho absoluto (ja ficou desatualizado uma vez: apontava para
-        "C:/CompressorApplication", nome anterior do sistema).
+        hardcodar caminho absoluto.
 
         - Em desenvolvimento: "<repo>/logs" (ja ignorado pelo .gitignore).
         - Em producao (servico WinSW com workingdirectory=%BASE%): "C:\WartungApplication\logs".
@@ -25,20 +24,14 @@
     <property name="LOG_PATTERN"
               value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] [%X{user:-}] %logger{36} - %msg%n"/>
 
-    <!-- ===================== Appenders ===================== -->
-
-    <!-- Log principal: tudo a partir do nivel configurado. -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_PATH}/wartung.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <fileNamePattern>${LOG_PATH}/wartung-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <!-- Rotaciona por dia E por tamanho, para um dia muito movimentado nao gerar
-                 um arquivo unico gigante e dificil de abrir. -->
+            <!-- Rotaciona por dia e por tamanho, para um dia movimentado nao gerar um arquivo gigante. -->
             <maxFileSize>10MB</maxFileSize>
             <maxHistory>30</maxHistory>
-            <!-- Teto absoluto de espaco: a maquina do cliente roda sem ninguem monitorando,
-                 entao o log nunca pode encher o disco. Ao passar disso, os arquivos mais
-                 antigos sao descartados automaticamente. -->
+            <!-- Teto de espaco: a maquina do cliente roda sem monitoramento; os arquivos mais antigos sao descartados. -->
             <totalSizeCap>500MB</totalSizeCap>
         </rollingPolicy>
         <encoder>
@@ -46,11 +39,7 @@
         </encoder>
     </appender>
 
-    <!--
-        Log separado so de erros. Quando algo der errado na maquina do cliente, este
-        arquivo costuma ser pequeno e responde "o que quebrou?" sem precisar garimpar
-        o log principal.
-    -->
+    <!-- Log separado so de erros: pequeno, responde "o que quebrou?" sem garimpar o principal. -->
     <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_PATH}/wartung-error.log</file>
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
@@ -70,14 +59,8 @@
     </appender>
 
     <!--
-        Escrita em disco de forma assincrona: a thread que atende a requisicao entrega a
-        linha para uma fila e segue, em vez de esperar o I/O do arquivo.
-
-        - discardingThreshold=0: nunca descarta eventos (o padrao descartaria INFO/DEBUG
-          com a fila em 80%). O volume desta aplicacao e baixo, entao preferimos nao
-          perder log a ganhar desempenho.
-        - includeCallerData=false (padrao): capturar numero da linha/classe chamadora e
-          caro, pois exige montar o stack trace a cada evento.
+        Escrita assincrona. discardingThreshold=0 nunca descarta eventos (o padrao descartaria
+        INFO/DEBUG com a fila em 80%): o volume e baixo, melhor nao perder log.
     -->
     <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
         <queueSize>512</queueSize>
@@ -91,16 +74,9 @@
         <appender-ref ref="ERROR_FILE"/>
     </appender>
 
-    <!-- ===================== Niveis ===================== -->
-
-    <!-- Codigo da aplicacao: nivel ajustavel por variavel de ambiente. -->
     <logger name="com.engenhariamaas.wartung" level="${LOG_LEVEL_APP}"/>
 
-    <!--
-        Frameworks em WARN: no nivel INFO eles produzem muito ruido de inicializacao e
-        de rotina que nao ajuda a diagnosticar problemas do sistema, e so faz o arquivo
-        crescer. Erros e avisos continuam aparecendo normalmente.
-    -->
+    <!-- Frameworks em WARN: em INFO so geram ruido de inicializacao e rotina. -->
     <logger name="org.springframework" level="WARN"/>
     <logger name="org.hibernate" level="WARN"/>
     <logger name="com.zaxxer.hikari" level="WARN"/>
@@ -108,18 +84,11 @@
     <logger name="org.apache.coyote" level="WARN"/>
     <logger name="org.flywaydb" level="INFO"/>
 
-    <!-- Startup/shutdown do Tomcat e do proprio Spring Boot: mantidos em INFO porque
-         sao a confirmacao de que o servico subiu e em qual porta. -->
+    <!-- Startup do Tomcat e do Spring Boot em INFO: confirmam que o servico subiu e em qual porta. -->
     <logger name="org.springframework.boot.web.embedded.tomcat" level="INFO"/>
     <logger name="org.springframework.boot.StartupInfoLogger" level="INFO"/>
 
-    <!-- ===================== Root ===================== -->
-
-    <!--
-        Producao: apenas arquivos. A aplicacao roda como servico do Windows com
-        <log mode="none"/> no WinSW, entao nada le o console - escrever nele seria
-        I/O desperdicado.
-    -->
+    <!-- Producao: so arquivos; o servico WinSW roda com <log mode="none"/>, ninguem le o console. -->
     <springProfile name="prod">
         <root level="INFO">
             <appender-ref ref="ASYNC_FILE"/>
@@ -128,11 +97,9 @@
     </springProfile>
 
     <!--
-        Desenvolvimento (IDE / mvn spring-boot:run): tambem no console, para acompanhar
-        em tempo real. O appender CONSOLE e declarado aqui dentro, e nao junto dos
-        demais, de proposito: um appender declarado e nao referenciado faz o Logback
-        emitir um WARN, e qualquer WARN o leva a despejar todo o seu status interno
-        (~100 linhas) na saida padrao a cada inicializacao em producao.
+        Desenvolvimento: tambem no console. O CONSOLE e declarado aqui dentro de proposito: appender
+        declarado e nao referenciado gera um WARN, que faz o Logback despejar todo o seu status
+        interno na saida padrao a cada inicializacao em producao.
     -->
     <springProfile name="!prod">
         <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">

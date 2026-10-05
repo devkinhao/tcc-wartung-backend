@@ -1,9 +1,6 @@
 package com.engenhariamaas.wartung.domain.dashboard.dto;
 
-/**
- * Total de inspeções com vencimento em um determinado mês/ano.
- * Cobre os próximos 12 meses a partir da data atual.
- */
+/** Inspeções com vencimento no mês/ano, nos próximos 12 meses. */
 public record ExpirationByMonthResponseDTO(
         int year,
         int month,

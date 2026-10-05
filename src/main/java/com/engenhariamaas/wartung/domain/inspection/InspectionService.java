@@ -128,7 +128,6 @@ public class InspectionService {
         requireServiceFields(inspection.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
                 dto.cylinderCount(), dto.btu());
 
-        // Capturado antes da aplicação do DTO.
         FieldChanges changes = new FieldChanges()
                 .compare("data da inspeção", inspection.getInspectionDate(), dto.inspectionDate())
                 .compare("vencimento", inspection.getExpirationDate(), dto.expirationDate())
@@ -331,7 +330,6 @@ public class InspectionService {
         }
     }
 
-    /** Empresa desativada (LOG_ATIVO = false) não pode receber novas inspeções nem alterações. */
     private void requireCustomerActive(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsActive())) {
             throw new BusinessException("Cannot edit inspections of a deactivated company", "CUSTOMER_INACTIVE");

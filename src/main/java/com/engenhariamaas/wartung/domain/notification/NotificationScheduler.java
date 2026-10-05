@@ -205,7 +205,6 @@ public class NotificationScheduler {
 
         String title = overdue ? "Inspeção vencida" : "Inspeção próxima do vencimento";
 
-        // Mesma estrutura de buildReminderMessage.
         String message = "%s · %s\n%s %s".formatted(
                 inspection.getCustomer().getLegalName(),
                 inspection.getServiceType().getName(),

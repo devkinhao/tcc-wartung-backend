@@ -17,7 +17,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** GET /configurations é liberado a qualquer autenticado; PUT exige ROLE_ADMIN. */
 @WebMvcTest(ConfigurationController.class)
 @Import(MethodSecurityTestConfig.class)
 class ConfigurationControllerSecurityTest {

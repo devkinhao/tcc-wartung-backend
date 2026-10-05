@@ -89,7 +89,6 @@ public class CustomerService {
 
         requireCnpjAvailable(dto.cnpj(), customer);
 
-        // Capturadas antes de aplicar o DTO, depois os valores antigos se perdem.
         FieldChanges changes = new FieldChanges()
                 .compare("nome fantasia", customer.getFantasyName(), dto.fantasyName())
                 .compare("razão social", customer.getLegalName(), dto.legalName())
@@ -256,14 +255,12 @@ public class CustomerService {
         customer.setAbvtexSeal(dto.abvtexSeal());
     }
 
-    /** Empresa desativada (LOG_ATIVO = false) é somente leitura. */
     private void requireCustomerActive(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsActive())) {
             throw new BusinessException("Cannot edit a deactivated company", "CUSTOMER_INACTIVE");
         }
     }
 
-    /** O CNPJ só pode mudar para um valor ainda não usado por outra empresa. */
     private void requireCnpjAvailable(String cnpj, Customer customer) {
         if (!cnpj.equals(customer.getCnpj()) && customerRepository.existsByCnpj(cnpj)) {
             throw new BusinessException("CNPJ already exists", "CNPJ_ALREADY_EXISTS");

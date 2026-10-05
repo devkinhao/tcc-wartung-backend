@@ -95,7 +95,6 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        // Relevante para segurança: acesso negado a usuário autenticado.
         log.warn("Acesso negado a {} {}", request.getMethod(), request.getRequestURI());
         return problem(HttpStatus.FORBIDDEN, "Access denied",
                 "You do not have permission to access this resource", request);

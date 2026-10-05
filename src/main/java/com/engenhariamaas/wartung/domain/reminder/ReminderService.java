@@ -127,14 +127,12 @@ public class ReminderService {
         reminderRepository.delete(findOrThrow(id));
     }
 
-    /** Empresa desativada (LOG_ATIVO = false) não pode receber novos lembretes nem alterações. */
     private void requireCustomerActive(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsActive())) {
             throw new BusinessException("Cannot edit reminders of a deactivated company", "CUSTOMER_INACTIVE");
         }
     }
 
-    /** Inspeção desativada (LOG_ATIVO = false) não pode receber novos lembretes nem alterações. */
     private void requireInspectionActive(Inspection inspection) {
         if (!Boolean.TRUE.equals(inspection.getIsActive())) {
             throw new BusinessException(

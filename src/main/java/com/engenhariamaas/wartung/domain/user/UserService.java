@@ -274,7 +274,6 @@ public class UserService {
         log.info("Usuário '{}' (id={}) inativado", user.getUsername(), id);
     }
 
-    /** True se a operação deixaria o sistema sem nenhum administrador ativo. */
     private boolean wouldLeaveSystemWithoutAdmin(User user, boolean keepsAdmin) {
         if (keepsAdmin) {
             return false;

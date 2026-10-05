@@ -26,7 +26,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** GET /users/{id}/avatar só é acessível pelo próprio usuário. */
 @WebMvcTest(UserController.class)
 @Import(MethodSecurityTestConfig.class)
 class UserControllerAvatarSecurityTest {

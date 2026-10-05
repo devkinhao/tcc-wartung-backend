@@ -87,8 +87,7 @@ public class ReportService {
         try {
             JasperReport jasperReport = compiledReportsCache.computeIfAbsent(jrxmlFile, this::compileReport);
 
-            JRBeanCollectionDataSource dataSource =
-                    new JRBeanCollectionDataSource(data.isEmpty() ? List.of(new Object()) : data);
+            JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(data);
 
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource);
 

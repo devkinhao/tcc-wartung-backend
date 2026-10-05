@@ -35,6 +35,23 @@ class ReportServiceTest {
     private ReportService reportService;
 
     @Test
+    void reportsShouldProducePdfWhenThereIsNoData() {
+        Company company = new Company();
+        company.setId(1L);
+        company.setLegalName("Wartung");
+        company.setCnpj("00.000.000/0001-00");
+
+        when(companyService.getCompanyEntity()).thenReturn(company);
+        when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of());
+        when(reportRepository.findExpiringInspectionsReport(any(), any())).thenReturn(List.of());
+        when(reportRepository.findOverdueInspectionsReport()).thenReturn(List.of());
+
+        assertThat(new String(reportService.generateCompanyReport(null, null, null), 0, 4)).isEqualTo("%PDF");
+        assertThat(new String(reportService.generateExpiringInspectionsReport(), 0, 4)).isEqualTo("%PDF");
+        assertThat(new String(reportService.generateOverdueInspectionsReport(), 0, 4)).isEqualTo("%PDF");
+    }
+
+    @Test
     void generateCompanyReportShouldThrowWhenCompanyNotFound() {
         when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of());
         when(companyService.getCompanyEntity()).thenThrow(new EntityNotFoundException("Company not found"));

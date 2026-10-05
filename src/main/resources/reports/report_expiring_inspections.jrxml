@@ -1,5 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
-<jasperReport name="report_expiring_inspections" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+<jasperReport name="report_expiring_inspections" language="java" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
 	<import>com.engenhariamaas.wartung.domain.report.ReportFormatUtils</import>
 	<style name="Default" default="true" forecolor="#333333" fontName="DejaVu Sans" fontSize="8.0"/>
 	<style name="Title" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="16.0" bold="true"/>
@@ -149,4 +149,15 @@
 			<expression><![CDATA[$V{TOTAL_COUNT}]]></expression>
 		</element>
 	</summary>
+	<noData height="90">
+		<element kind="staticText" uuid="dd000000-0000-0000-0000-000000000001" x="56" y="20" width="408" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center">
+			<text><![CDATA[RELAÇÃO DE VENCIMENTOS POR MÊS E CLIENTE (PRÓXIMOS 12 MESES)]]></text>
+		</element>
+		<element kind="textField" uuid="dd000000-0000-0000-0000-000000000002" x="56" y="36" width="408" height="10" forecolor="#666666" fontSize="8.0" blankWhenNull="true" hTextAlign="Center">
+			<expression><![CDATA["Gerado em: " +  $P{GENERATED_AT}]]></expression>
+		</element>
+		<element kind="staticText" uuid="dd000000-0000-0000-0000-000000000003" x="56" y="62" width="408" height="14" forecolor="#666666" fontSize="9.0" italic="true" hTextAlign="Center">
+			<text><![CDATA[Nenhum vencimento nos próximos 12 meses.]]></text>
+		</element>
+	</noData>
 </jasperReport>

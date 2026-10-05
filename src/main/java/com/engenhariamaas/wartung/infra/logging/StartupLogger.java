@@ -29,13 +29,13 @@ public class StartupLogger {
         Path logPath = Paths.get(System.getProperty("LOG_PATH",
                 System.getenv().getOrDefault("LOG_PATH", "logs"))).toAbsolutePath();
 
-        log.info("================ Wartung iniciado ================");
-        log.info("Versão      : {}", version);
-        log.info("Porta       : {}", port);
-        log.info("Perfil      : {}", profiles.isBlank() ? "(padrão)" : profiles);
-        log.info("Banco       : {}", maskCredentials(environment.getProperty("spring.datasource.url")));
-        log.info("Logs em     : {}", logPath);
-        log.info("=================================================");
+        log.info("================ Wartung started ================");
+        log.info("Version     : {}", version);
+        log.info("Port        : {}", port);
+        log.info("Profile     : {}", profiles.isBlank() ? "(default)" : profiles);
+        log.info("Database    : {}", maskCredentials(environment.getProperty("spring.datasource.url")));
+        log.info("Log path    : {}", logPath);
+        log.info("================================================");
     }
 
     private String versionFromManifest() {
@@ -47,7 +47,7 @@ public class StartupLogger {
     /** Remove {@code ?password=...} da URL para a senha não ir em texto puro ao log. */
     private String maskCredentials(String datasourceUrl) {
         if (datasourceUrl == null) {
-            return "(não configurado)";
+            return "(not configured)";
         }
         return datasourceUrl.replaceAll("(?i)(password=)[^&;]*", "$1***");
     }

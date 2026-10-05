@@ -49,13 +49,13 @@ public class AuthenticationController {
 
             String token = jwtTokenUtil.generateToken((UserDetailsImpl) authentication.getPrincipal());
 
-            log.info("Login bem-sucedido do usuário '{}'", request.username());
+            log.info("Successful login for user '{}'", request.username());
 
             return ResponseEntity.ok(new LoginResponseDTO(token));
 
         } catch (BadCredentialsException ex) {
             // WARN com o IP: tentativas repetidas indicam adivinhação de senha. A senha nunca é registrada.
-            log.warn("Tentativa de login rejeitada para o usuário '{}' (origem {})",
+            log.warn("Login attempt rejected for user '{}' (origin {})",
                     request.username(), httpRequest.getRemoteAddr());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -63,7 +63,7 @@ public class AuthenticationController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO request) {
-        log.info("Solicitação de redefinição de senha recebida");
+        log.info("Password reset request received");
         passwordResetService.requestReset(request.email());
         return ResponseEntity.accepted().build();
     }
@@ -72,7 +72,7 @@ public class AuthenticationController {
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO request) {
         // O token não é registrado: permite redefinir a senha enquanto não expirar.
         passwordResetService.resetPassword(request.token(), request.newPassword());
-        log.info("Senha redefinida com sucesso via token de recuperação");
+        log.info("Password successfully reset via recovery token");
         return ResponseEntity.noContent().build();
     }
 }

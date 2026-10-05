@@ -33,7 +33,7 @@ public class AvatarImageProcessor {
             BufferedImage source = ImageIO.read(new ByteArrayInputStream(original));
 
             if (source == null) {
-                log.warn("Formato de imagem não reconhecido ({}); avatar mantido sem redimensionar",
+                log.warn("Unrecognized image format ({}); avatar kept without resizing",
                         contentType);
                 return new ProcessedImage(original, contentType);
             }
@@ -48,12 +48,12 @@ public class AvatarImageProcessor {
             String outputFormat = keepAlpha ? "png" : "jpg";
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             if (!ImageIO.write(resized, outputFormat, out)) {
-                log.warn("Não foi possível reescrever o avatar como {}; mantido o original", outputFormat);
+                log.warn("Could not rewrite the avatar as {}; original kept", outputFormat);
                 return new ProcessedImage(original, contentType);
             }
 
             byte[] result = out.toByteArray();
-            log.info("Avatar redimensionado de {}x{} para {}x{} ({} KB -> {} KB)",
+            log.info("Avatar resized from {}x{} to {}x{} ({} KB -> {} KB)",
                     source.getWidth(), source.getHeight(), resized.getWidth(), resized.getHeight(),
                     original.length / 1024, result.length / 1024);
 
@@ -61,7 +61,7 @@ public class AvatarImageProcessor {
 
         } catch (IOException e) {
             // Prefere gravar o original a impedir o usuário de trocar a foto.
-            log.warn("Falha ao redimensionar avatar; mantido o arquivo original", e);
+            log.warn("Failed to resize avatar; original file kept", e);
             return new ProcessedImage(original, contentType);
         }
     }

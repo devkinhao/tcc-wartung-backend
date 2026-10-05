@@ -117,7 +117,7 @@ public class UserService {
             );
         });
 
-        log.info("Usuário criado: '{}' (id={}, nome '{}')",
+        log.info("User created: '{}' (id={}, name '{}')",
                 user.getUsername(), user.getId(), user.getFullName());
 
         return new UserResponseDTO(user);
@@ -138,7 +138,7 @@ public class UserService {
         user.setProfession(dto.profession());
 
         if (changes.hasChanges()) {
-            log.info("Usuário '{}' (id={}) alterado: {}", user.getUsername(), id, changes);
+            log.info("User '{}' (id={}) changed: {}", user.getUsername(), id, changes);
         }
 
         return new UserResponseDTO(user);
@@ -156,7 +156,7 @@ public class UserService {
 
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
 
-        log.info("Usuário '{}' alterou a própria senha", username);
+        log.info("User '{}' changed their own password", username);
     }
 
     @Transactional
@@ -168,7 +168,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
 
         // Operação sensível: sempre registrada (o executor vem do MDC).
-        log.warn("Senha do usuário '{}' (id={}) redefinida por um administrador",
+        log.warn("Password of user '{}' (id={}) reset by an administrator",
                 user.getUsername(), userId);
     }
 
@@ -187,18 +187,18 @@ public class UserService {
         user.setProfession(dto.profession());
 
         if (changes.hasChanges()) {
-            log.info("Usuário '{}' alterou o próprio perfil: {}", username, changes);
+            log.info("User '{}' changed their own profile: {}", username, changes);
         }
     }
 
     /** Campos comuns à edição por administrador e à edição do próprio perfil. */
     private static FieldChanges userChanges(User user, UserUpdateRequestDTO dto) {
         return new FieldChanges()
-                .compare("nome", user.getFullName(), dto.fullName())
+                .compare("name", user.getFullName(), dto.fullName())
                 .compare("CPF", user.getCpf(), dto.cpf())
-                .compare("e-mail", user.getEmail(), dto.email())
+                .compare("email", user.getEmail(), dto.email())
                 .compare("CREA", user.getCreaNumber(), dto.creaNumber())
-                .compare("profissão", user.getProfession(), dto.profession());
+                .compare("profession", user.getProfession(), dto.profession());
     }
 
     @Transactional
@@ -257,7 +257,7 @@ public class UserService {
 
         user.setPermissions(permissions);
 
-        log.warn("Permissões do usuário '{}' (id={}) alteradas para {}",
+        log.warn("Permissions of user '{}' (id={}) changed to {}",
                 user.getUsername(), userId, permissionNames);
     }
 
@@ -271,7 +271,7 @@ public class UserService {
 
         user.setIsActive(false);
 
-        log.info("Usuário '{}' (id={}) inativado", user.getUsername(), id);
+        log.info("User '{}' (id={}) deactivated", user.getUsername(), id);
     }
 
     private boolean wouldLeaveSystemWithoutAdmin(User user, boolean keepsAdmin) {

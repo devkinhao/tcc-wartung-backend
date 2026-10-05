@@ -3,6 +3,9 @@ package com.engenhariamaas.wartung.domain.user.passwordreset;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
+import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
 import com.engenhariamaas.wartung.infra.mail.MailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +27,7 @@ public class PasswordResetService {
     private static final Duration TOKEN_VALIDITY = Duration.ofMinutes(30);
 
     private final UserRepository userRepository;
+    private final UserPreferenceRepository userPreferenceRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
@@ -48,17 +52,13 @@ public class PasswordResetService {
             String link = frontendUrl + "/reset-password?token=" + token;
             String recipientName = user.getFullName() != null ? user.getFullName() : user.getUsername();
 
+            String language = userPreferenceRepository.findByUserIdAndName(user.getId(), PreferenceNames.LANGUAGE)
+                    .map(UserPreference::getValue)
+                    .orElse(null);
+            PasswordResetEmail message = PasswordResetEmail.of(language, recipientName, link, TOKEN_VALIDITY.toMinutes());
+
             try {
-                mailService.send(
-                        user.getEmail(),
-                        "Redefinição de senha - Wartung",
-                        "Olá, " + recipientName + "!\n\n"
-                                + "Recebemos uma solicitação para redefinir a senha da sua conta.\n"
-                                + "Clique no link abaixo para criar uma nova senha:\n\n"
-                                + link + "\n\n"
-                                + "Esse link expira em 30 minutos. Se você não solicitou essa alteração, "
-                                + "ignore este e-mail."
-                );
+                mailService.send(user.getEmail(), message.subject(), message.body());
             } catch (Exception ex) {
                 log.error("Failed to send password reset email to user {}", user.getId(), ex);
             }

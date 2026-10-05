@@ -52,7 +52,7 @@ public class NotificationScheduler {
 
         if (inspections.isEmpty()) {
             // DEBUG: caso mais comum (roda de hora em hora), não vale poluir o INFO.
-            log.debug("Rotina de notificações: nenhuma inspeção dentro do alerta de {} dias", alertDays);
+            log.debug("Notification job: no inspections within the {}-day alert window", alertDays);
             return;
         }
 
@@ -81,12 +81,12 @@ public class NotificationScheduler {
         }
 
         if (created > 0) {
-            log.info("Rotina de notificações: {} notificaç{} criada(s) a partir de {} inspeção(ões) "
-                            + "e {} usuário(s) ativo(s) em {}ms",
-                    created, created == 1 ? "ão" : "ões", inspections.size(), recipients.size(),
+            log.info("Notification job: {} notification(s) created from {} inspection(s) "
+                            + "and {} active user(s) in {}ms",
+                    created, inspections.size(), recipients.size(),
                     System.currentTimeMillis() - startedAt);
         } else {
-            log.debug("Rotina de notificações: {} inspeção(ões) avaliada(s), nenhuma notificação nova",
+            log.debug("Notification job: {} inspection(s) evaluated, no new notifications",
                     inspections.size());
         }
     }
@@ -104,7 +104,7 @@ public class NotificationScheduler {
         List<Reminder> reminders = reminderRepository.findDueForAlert(alertThreshold);
 
         if (reminders.isEmpty()) {
-            log.debug("Rotina de notificações: nenhum lembrete dentro do alerta de {} dias", alertDays);
+            log.debug("Notification job: no reminders within the {}-day alert window", alertDays);
             return;
         }
 
@@ -130,12 +130,12 @@ public class NotificationScheduler {
         }
 
         if (created > 0) {
-            log.info("Rotina de notificações: {} notificaç{} de lembrete criada(s) a partir de {} lembrete(s) "
-                            + "e {} usuário(s) ativo(s) em {}ms",
-                    created, created == 1 ? "ão" : "ões", reminders.size(), recipients.size(),
+            log.info("Notification job: {} reminder notification(s) created from {} reminder(s) "
+                            + "and {} active user(s) in {}ms",
+                    created, reminders.size(), recipients.size(),
                     System.currentTimeMillis() - startedAt);
         } else {
-            log.debug("Rotina de notificações: {} lembrete(s) avaliado(s), nenhuma notificação nova",
+            log.debug("Notification job: {} reminder(s) evaluated, no new notifications",
                     reminders.size());
         }
     }

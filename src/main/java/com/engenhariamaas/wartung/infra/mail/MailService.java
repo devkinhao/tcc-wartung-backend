@@ -25,7 +25,7 @@ public class MailService {
 
         // Confirma a entrega ao SMTP, não a leitura. Corpo e senha SMTP nunca são registrados
         // (o corpo da recuperação contém o token de redefinição).
-        log.info("E-mail '{}' enviado para {} via {} em {}ms",
+        log.info("Email '{}' sent to {} via {} in {}ms",
                 subject, to, sender.getHost(), System.currentTimeMillis() - startedAt);
     }
 

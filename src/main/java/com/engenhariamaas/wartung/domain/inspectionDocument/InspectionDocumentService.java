@@ -62,7 +62,7 @@ public class InspectionDocumentService {
 
         // O arquivo não é recuperável, então a exclusão fica registrada (sem desreferenciar associação nula).
         Inspection inspection = document.getInspection();
-        log.info("Documento de inspeção EXCLUÍDO: '{}' (id={}, inspeção id={})",
+        log.info("Inspection document DELETED: '{}' (id={}, inspection id={})",
                 document.getName(), id, inspection != null ? inspection.getId() : null);
     }
 

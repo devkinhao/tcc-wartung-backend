@@ -27,13 +27,13 @@ public class ApiExceptionHandler {
     @ExceptionHandler(EntityNotFoundException.class)
     public ProblemDetail handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
         // Exceções previstas: só a mensagem, sem stack trace.
-        log.warn("Recurso não encontrado: {}", ex.getMessage());
+        log.warn("Resource not found: {}", ex.getMessage());
         return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        log.debug("Requisição inválida: {} campo(s) com erro", ex.getFieldErrors().size());
+        log.debug("Invalid request: {} field(s) with errors", ex.getFieldErrors().size());
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Validation error", "Invalid request fields", request);
 
         var errors = ex.getFieldErrors().stream()
@@ -50,7 +50,7 @@ public class ApiExceptionHandler {
     /** Corpo ilegível é erro do cliente: 400, não 500. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        log.warn("Corpo de requisição ilegível em {} {}: {}",
+        log.warn("Unreadable request body at {} {}: {}",
                 request.getMethod(), request.getRequestURI(), ex.getMostSpecificCause().getMessage());
         return problem(HttpStatus.BAD_REQUEST, "Malformed request",
                 "Request body is missing or malformed", request);
@@ -59,7 +59,7 @@ public class ApiExceptionHandler {
     /** Parâmetro com tipo inválido (ex.: "?page=abc"): 400. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
-        log.warn("Parâmetro '{}' com valor inválido em {} {}",
+        log.warn("Parameter '{}' has an invalid value at {} {}",
                 ex.getName(), request.getMethod(), request.getRequestURI());
         return problem(HttpStatus.BAD_REQUEST, "Invalid parameter",
                 "Parameter '%s' has an invalid value".formatted(ex.getName()), request);
@@ -67,7 +67,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusinessRule(BusinessException ex, HttpServletRequest request) {
-        log.warn("Regra de negócio violada [{}]: {}", ex.getCode(), ex.getMessage());
+        log.warn("Business rule violated [{}]: {}", ex.getCode(), ex.getMessage());
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Business rule violation", ex.getMessage(), request);
         if (ex.getCode() != null) {
             problem.setProperty("code", ex.getCode());
@@ -77,7 +77,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ProblemDetail handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        log.warn("Upload rejeitado por exceder o tamanho máximo permitido");
+        log.warn("Upload rejected for exceeding the maximum allowed size");
         ProblemDetail problem = problem(HttpStatus.PAYLOAD_TOO_LARGE, "File too large",
                 "Uploaded file exceeds the maximum allowed size", request);
         problem.setProperty("code", "FILE_TOO_LARGE");
@@ -87,7 +87,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
         // Resposta genérica de propósito (não expõe o banco); o log guarda a causa raiz.
-        log.warn("Violação de integridade no banco: {}",
+        log.warn("Database integrity violation: {}",
                 ex.getMostSpecificCause().getMessage());
         return problem(HttpStatus.CONFLICT, "Data integrity violation",
                 "Operation violates database constraints", request);
@@ -95,14 +95,14 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        log.warn("Acesso negado a {} {}", request.getMethod(), request.getRequestURI());
+        log.warn("Access denied to {} {}", request.getMethod(), request.getRequestURI());
         return problem(HttpStatus.FORBIDDEN, "Access denied",
                 "You do not have permission to access this resource", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
-        log.warn("Falha de autenticação em {} {}: {}",
+        log.warn("Authentication failure at {} {}: {}",
                 request.getMethod(), request.getRequestURI(), ex.getMessage());
         return problem(HttpStatus.UNAUTHORIZED, "Authentication failed",
                 "Invalid credentials or authentication required", request);
@@ -112,7 +112,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ProblemDetail handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
         // DEBUG: caminho inexistente é rotina (favicon, bots, link antigo).
-        log.debug("Caminho sem recurso correspondente: {}", request.getRequestURI());
+        log.debug("No resource matches the path: {}", request.getRequestURI());
         return problem(HttpStatus.NOT_FOUND, "Resource not found",
                 "No resource found for this path", request);
     }
@@ -120,7 +120,7 @@ public class ApiExceptionHandler {
     /** Rede de segurança: único ponto que registra o stack trace completo. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request) {
-        log.error("Exceção não tratada em {} {}", request.getMethod(), request.getRequestURI(), ex);
+        log.error("Unhandled exception at {} {}", request.getMethod(), request.getRequestURI(), ex);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error",
                 "An unexpected error occurred", request);
     }

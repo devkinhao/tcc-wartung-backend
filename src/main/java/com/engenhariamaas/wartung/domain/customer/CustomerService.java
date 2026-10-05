@@ -72,7 +72,7 @@ public class CustomerService {
         Customer customer = createEntityFromDto(dto);
         customerRepository.save(customer);
 
-        log.info("Empresa cadastrada: '{}' (id={}, CNPJ {})",
+        log.info("Company registered: '{}' (id={}, CNPJ {})",
                 customer.getLegalName(), customer.getId(), customer.getCnpj());
 
         return toDetailDTO(customer);
@@ -90,11 +90,11 @@ public class CustomerService {
         requireCnpjAvailable(dto.cnpj(), customer);
 
         FieldChanges changes = new FieldChanges()
-                .compare("nome fantasia", customer.getFantasyName(), dto.fantasyName())
-                .compare("razão social", customer.getLegalName(), dto.legalName())
+                .compare("trade name", customer.getFantasyName(), dto.fantasyName())
+                .compare("legal name", customer.getLegalName(), dto.legalName())
                 .compare("CNPJ", customer.getCnpj(), dto.cnpj())
-                .compare("é cliente", customer.getIsCustomer(), dto.isCustomer())
-                .compare("selo ABVTEX", customer.getAbvtexSeal(), dto.abvtexSeal());
+                .compare("is customer", customer.getIsCustomer(), dto.isCustomer())
+                .compare("ABVTEX seal", customer.getAbvtexSeal(), dto.abvtexSeal());
 
         applyGeneralUpdate(dto, customer);
 
@@ -104,7 +104,7 @@ public class CustomerService {
 
         customerRepository.saveAndFlush(customer);
 
-        logChanges("Dados gerais", customer, id, changes);
+        logChanges("General data", customer, id, changes);
 
         return toDetailDTO(customer);
     }
@@ -117,15 +117,15 @@ public class CustomerService {
         requireCustomerActive(customer);
 
         FieldChanges changes = new FieldChanges()
-                .compare("telefone", customer.getPhone(), dto.phone())
-                .compare("celular", customer.getMobilePhone(), dto.mobilePhone())
-                .compare("e-mail", customer.getEmail(), dto.email());
+                .compare("phone", customer.getPhone(), dto.phone())
+                .compare("mobile phone", customer.getMobilePhone(), dto.mobilePhone())
+                .compare("email", customer.getEmail(), dto.email());
 
         applyContactsUpdate(dto, customer);
 
         customerRepository.saveAndFlush(customer);
 
-        logChanges("Contatos", customer, id, changes);
+        logChanges("Contacts", customer, id, changes);
 
         return toDetailDTO(customer);
     }
@@ -139,11 +139,11 @@ public class CustomerService {
 
         Address previousAddress = customer.getAddress();
         FieldChanges changes = new FieldChanges()
-                .compare("logradouro", previousAddress != null ? previousAddress.getStreet() : null, dto.street())
-                .compare("número", previousAddress != null ? previousAddress.getNumber() : null, dto.number())
-                .compare("complemento", previousAddress != null ? previousAddress.getComplement() : null, dto.complement())
-                .compare("bairro", previousAddress != null ? previousAddress.getNeighborhood() : null, dto.neighborhood())
-                .compare("CEP", previousAddress != null ? previousAddress.getZipCode() : null, dto.zipCode());
+                .compare("street", previousAddress != null ? previousAddress.getStreet() : null, dto.street())
+                .compare("number", previousAddress != null ? previousAddress.getNumber() : null, dto.number())
+                .compare("complement", previousAddress != null ? previousAddress.getComplement() : null, dto.complement())
+                .compare("neighborhood", previousAddress != null ? previousAddress.getNeighborhood() : null, dto.neighborhood())
+                .compare("zip code", previousAddress != null ? previousAddress.getZipCode() : null, dto.zipCode());
 
         applyAddressUpdate(dto, customer);
 
@@ -151,7 +151,7 @@ public class CustomerService {
                 .orElseThrow(() -> new EntityNotFoundException("City not found"));
 
         City previousCity = previousAddress != null ? previousAddress.getCity() : null;
-        changes.compare("cidade",
+        changes.compare("city",
                 previousCity != null ? previousCity.getName() : null,
                 city.getName());
 
@@ -159,7 +159,7 @@ public class CustomerService {
 
         customerRepository.saveAndFlush(customer);
 
-        logChanges("Endereço", customer, id, changes);
+        logChanges("Address", customer, id, changes);
 
         return toDetailDTO(customer);
     }
@@ -176,7 +176,7 @@ public class CustomerService {
 
         inspectionService.deactivateAllByCustomerId(id, InspectionDeactivationReason.COMPANY_CLOSED);
 
-        log.info("Empresa inativada: '{}' (id={}) - as inspeções vinculadas também foram inativadas",
+        log.info("Company deactivated: '{}' (id={}) - linked inspections were also deactivated",
                 customer.getLegalName(), id);
 
         return toDetailDTO(customer);
@@ -207,7 +207,7 @@ public class CustomerService {
         // Exclusão definitiva: este log é o único rastro de quem excluiu a empresa (usuário vem do MDC).
         customerRepository.delete(customer);
 
-        log.info("Empresa EXCLUÍDA: '{}' (id={}, CNPJ {})",
+        log.info("Company DELETED: '{}' (id={}, CNPJ {})",
                 customer.getLegalName(), id, customer.getCnpj());
     }
 
@@ -242,7 +242,7 @@ public class CustomerService {
     /** Salvar sem alterar nada é comum na interface e não deve gerar log. */
     private void logChanges(String section, Customer customer, Long id, FieldChanges changes) {
         if (changes.hasChanges()) {
-            log.info("{} da empresa '{}' (id={}) alterados: {}",
+            log.info("{} of company '{}' (id={}) changed: {}",
                     section, customer.getLegalName(), id, changes);
         }
     }

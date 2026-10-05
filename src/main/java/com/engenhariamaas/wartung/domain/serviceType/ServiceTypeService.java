@@ -47,7 +47,7 @@ public class ServiceTypeService {
 
         serviceTypeRepository.save(serviceType);
 
-        log.info("Tipo de serviço criado: '{}' (id={})", serviceType.getName(), serviceType.getId());
+        log.info("Service type created: '{}' (id={})", serviceType.getName(), serviceType.getId());
 
         return new ServiceTypeResponseDTO(serviceType);
     }
@@ -67,7 +67,7 @@ public class ServiceTypeService {
         serviceTypeRepository.saveAndFlush(serviceType);
 
         if (!previousName.equals(dto.name())) {
-            log.info("Tipo de serviço id={} renomeado: '{}' -> '{}'", id, previousName, dto.name());
+            log.info("Service type id={} renamed: '{}' -> '{}'", id, previousName, dto.name());
         }
 
         return new ServiceTypeResponseDTO(serviceType);
@@ -84,6 +84,6 @@ public class ServiceTypeService {
 
         serviceTypeRepository.delete(serviceType);
 
-        log.info("Tipo de serviço EXCLUÍDO: '{}' (id={})", serviceType.getName(), id);
+        log.info("Service type DELETED: '{}' (id={})", serviceType.getName(), id);
     }
 }

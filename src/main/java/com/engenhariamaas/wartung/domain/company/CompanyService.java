@@ -60,12 +60,12 @@ public class CompanyService {
 
         // Aparecem no cabeçalho dos relatórios PDF entregues aos clientes.
         FieldChanges changes = new FieldChanges()
-                .compare("nome fantasia", company.getFantasyName(), dto.fantasyName())
-                .compare("razão social", company.getLegalName(), dto.legalName())
+                .compare("trade name", company.getFantasyName(), dto.fantasyName())
+                .compare("legal name", company.getLegalName(), dto.legalName())
                 .compare("CNPJ", company.getCnpj(), dto.cnpj())
-                .compare("telefone", company.getPhone(), dto.phone())
-                .compare("celular", company.getMobilePhone(), dto.mobilePhone())
-                .compare("e-mail", company.getEmail(), dto.email());
+                .compare("phone", company.getPhone(), dto.phone())
+                .compare("mobile phone", company.getMobilePhone(), dto.mobilePhone())
+                .compare("email", company.getEmail(), dto.email());
 
         company.setFantasyName(dto.fantasyName());
         company.setLegalName(dto.legalName());
@@ -76,7 +76,7 @@ public class CompanyService {
         company.setAddress(address);
 
         if (changes.hasChanges()) {
-            log.info("Dados da empresa alterados: {}", changes);
+            log.info("Company data changed: {}", changes);
         }
     }
 }

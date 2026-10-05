@@ -59,7 +59,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
 
         // Sem este registro, o bloqueio seria invisível (força bruta ou usuário legítimo travado).
-        log.warn("Limite de tentativas atingido em {} para a origem {} - liberado em {}s",
+        log.warn("Attempt limit reached at {} for origin {} - released in {}s",
                 request.getRequestURI(), request.getRemoteAddr(), retryAfterSeconds);
 
         JsonErrorResponseWriter.write(response, 429, "Too Many Requests",

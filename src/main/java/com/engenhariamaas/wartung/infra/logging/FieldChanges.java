@@ -33,11 +33,11 @@ public class FieldChanges {
 
     private static String format(Object value) {
         if (value == null) {
-            return "(vazio)";
+            return "(empty)";
         }
         String text = value.toString();
         if (text.isBlank()) {
-            return "(vazio)";
+            return "(empty)";
         }
         return text.length() > MAX_VALUE_LENGTH
                 ? text.substring(0, MAX_VALUE_LENGTH) + "..."

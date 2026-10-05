@@ -54,7 +54,7 @@ public class ConfigurationService {
         for (Configuration config : configs) {
             String newValue = values.get(config.getName());
             // Parâmetros alteram o comportamento das rotinas automáticas; o antes/depois explica mudanças.
-            log.info("Configuração '{}' alterada de '{}' para '{}'",
+            log.info("Configuration '{}' changed from '{}' to '{}'",
                     config.getName(), config.getValue(), newValue);
             config.setValue(newValue);
         }
@@ -93,10 +93,10 @@ public class ConfigurationService {
         }
 
         // A senha SMTP nunca é registrada - apenas o fato de ter sido trocada.
-        log.info("Configuração de e-mail alterada: servidor {}:{}, usuário '{}', remetente '{}', "
-                        + "senha {}",
+        log.info("Email configuration changed: server {}:{}, user '{}', sender '{}', "
+                        + "password {}",
                 dto.host(), dto.port(), dto.username(), dto.fromAddress(),
-                passwordChanged ? "alterada" : "mantida");
+                passwordChanged ? "changed" : "kept");
     }
 
 }

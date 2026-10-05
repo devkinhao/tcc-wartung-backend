@@ -82,7 +82,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         } else if (status >= 400) {
             log.warn("{} {} -> {} ({}ms)", method, path, status, durationMs);
         } else if (durationMs >= SLOW_REQUEST_THRESHOLD_MS) {
-            log.warn("{} {} -> {} ({}ms) - requisição lenta", method, path, status, durationMs);
+            log.warn("{} {} -> {} ({}ms) - slow request", method, path, status, durationMs);
         } else if (POLLING_PATHS.contains(path)) {
             log.debug("{} {} -> {} ({}ms)", method, path, status, durationMs);
         } else {

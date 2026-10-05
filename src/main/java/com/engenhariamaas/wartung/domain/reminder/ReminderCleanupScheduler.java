@@ -28,11 +28,11 @@ public class ReminderCleanupScheduler {
 
         // Exclusão automática e definitiva: sempre em INFO, com quantidade e critério.
         if (deleted > 0) {
-            log.info("Limpeza de lembretes: {} lembrete(s) vencido(s) e não concluído(s) removido(s) "
-                            + "(vencimento até {}, retenção de {} dias)",
+            log.info("Reminder cleanup: {} overdue, uncompleted reminder(s) removed "
+                            + "(due until {}, retention of {} days)",
                     deleted, cutoffDate, deleteAfterDays);
         } else {
-            log.debug("Limpeza de lembretes: nada a remover (vencimento até {})", cutoffDate);
+            log.debug("Reminder cleanup: nothing to remove (due until {})", cutoffDate);
         }
     }
 

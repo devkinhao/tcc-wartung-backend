@@ -104,7 +104,7 @@ public class InspectionService {
 
         inspectionRepository.save(inspection);
 
-        log.info("Inspeção criada: id={}, cliente '{}' (id={}), serviço '{}', vencimento {}",
+        log.info("Inspection created: id={}, customer '{}' (id={}), service '{}', expiration {}",
                 inspection.getId(), customer.getLegalName(), customer.getId(),
                 serviceType.getName(), inspection.getExpirationDate());
 
@@ -129,16 +129,16 @@ public class InspectionService {
                 dto.cylinderCount(), dto.btu());
 
         FieldChanges changes = new FieldChanges()
-                .compare("data da inspeção", inspection.getInspectionDate(), dto.inspectionDate())
-                .compare("vencimento", inspection.getExpirationDate(), dto.expirationDate())
+                .compare("inspection date", inspection.getInspectionDate(), dto.inspectionDate())
+                .compare("expiration date", inspection.getExpirationDate(), dto.expirationDate())
                 .compare("ART", inspection.getArtNumber(), dto.artNumber())
-                .compare("fabricante", inspection.getManufacturer(), dto.manufacturer())
-                .compare("modelo", inspection.getModel(), dto.model())
-                .compare("capacidade", inspection.getCapacity(), dto.capacity())
-                .compare("nº de cilindros", inspection.getCylinderCount(), dto.cylinderCount())
+                .compare("manufacturer", inspection.getManufacturer(), dto.manufacturer())
+                .compare("model", inspection.getModel(), dto.model())
+                .compare("capacity", inspection.getCapacity(), dto.capacity())
+                .compare("cylinder count", inspection.getCylinderCount(), dto.cylinderCount())
                 .compare("BTU", inspection.getBtu(), dto.btu())
-                .compare("ativa", inspection.getIsActive(), dto.isActive())
-                .compare("observações", inspection.getNotes(), dto.notes());
+                .compare("active", inspection.getIsActive(), dto.isActive())
+                .compare("notes", inspection.getNotes(), dto.notes());
 
         inspection.setInspectionDate(dto.inspectionDate());
         inspection.setExpirationDate(dto.expirationDate());
@@ -159,7 +159,7 @@ public class InspectionService {
         inspectionRepository.saveAndFlush(inspection);
 
         if (changes.hasChanges()) {
-            log.info("Inspeção id={} (cliente '{}') alterada: {}",
+            log.info("Inspection id={} (customer '{}') changed: {}",
                     id, customerNameOf(inspection), changes);
         }
 
@@ -206,8 +206,8 @@ public class InspectionService {
 
         inspectionRepository.saveAndFlush(renewed);
 
-        log.info("Inspeção renovada: id={} substitui a id={}, cliente '{}', novo vencimento {} "
-                        + "(anterior {})",
+        log.info("Inspection renewed: id={} replaces id={}, customer '{}', new expiration {} "
+                        + "(previous {})",
                 renewed.getId(), previous.getId(), customerNameOf(previous),
                 renewed.getExpirationDate(), previous.getExpirationDate());
 
@@ -227,7 +227,7 @@ public class InspectionService {
             applyCompanyLevelDeactivation(inspection.getCustomer(), reason);
         }
 
-        log.info("Inspeção inativada: id={}, cliente '{}', motivo {}",
+        log.info("Inspection deactivated: id={}, customer '{}', reason {}",
                 id, customerNameOf(inspection), reason);
 
         return toDetailDTO(inspection);
@@ -268,7 +268,7 @@ public class InspectionService {
         // Exclusão definitiva: este log é o único rastro que sobra.
         inspectionRepository.delete(inspection);
 
-        log.info("Inspeção EXCLUÍDA: id={}, cliente '{}', serviço '{}', vencimento {}",
+        log.info("Inspection DELETED: id={}, customer '{}', service '{}', expiration {}",
                 id, customerNameOf(inspection), serviceNameOf(inspection),
                 inspection.getExpirationDate());
     }
@@ -277,12 +277,12 @@ public class InspectionService {
 
     private static String customerNameOf(Inspection inspection) {
         Customer customer = inspection.getCustomer();
-        return customer != null ? customer.getLegalName() : "(sem cliente)";
+        return customer != null ? customer.getLegalName() : "(no customer)";
     }
 
     private static String serviceNameOf(Inspection inspection) {
         ServiceType serviceType = inspection.getServiceType();
-        return serviceType != null ? serviceType.getName() : "(sem serviço)";
+        return serviceType != null ? serviceType.getName() : "(no service)";
     }
 
     private Inspection findOrThrow(Long id) {

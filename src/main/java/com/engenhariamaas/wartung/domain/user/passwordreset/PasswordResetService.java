@@ -49,12 +49,14 @@ public class PasswordResetService {
             resetToken.setExpiresAt(LocalDateTime.now().plus(TOKEN_VALIDITY));
             tokenRepository.save(resetToken);
 
-            String link = frontendUrl + "/reset-password?token=" + token;
             String recipientName = user.getFullName() != null ? user.getFullName() : user.getUsername();
 
             String language = userPreferenceRepository.findByUserIdAndName(user.getId(), PreferenceNames.LANGUAGE)
                     .map(UserPreference::getValue)
                     .orElse(null);
+            // O usuário ainda não está autenticado: o idioma vai no link para a tela abrir igual ao e-mail.
+            String link = frontendUrl + "/reset-password?token=" + token
+                    + (language != null ? "&lang=" + language : "");
             PasswordResetEmail message = PasswordResetEmail.of(language, recipientName, link, TOKEN_VALIDITY.toMinutes());
 
             try {

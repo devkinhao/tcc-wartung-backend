@@ -57,6 +57,24 @@ class PasswordResetServiceTest {
         assertThat(sentSubject()).isEqualTo("Redefinição de senha - Wartung");
     }
 
+    @Test
+    void requestResetShouldPutTheUserLanguageInTheLink() {
+        givenUserWithLanguage("en_US");
+
+        service.requestReset("ana@example.com");
+
+        assertThat(sentBody()).contains("/reset-password?token=").contains("&lang=en_US");
+    }
+
+    @Test
+    void requestResetShouldOmitLanguageFromTheLinkWhenUserHasNoPreference() {
+        givenUserWithLanguage(null);
+
+        service.requestReset("ana@example.com");
+
+        assertThat(sentBody()).doesNotContain("&lang=");
+    }
+
     private void givenUserWithLanguage(String language) {
         ReflectionTestUtils.setField(service, "frontendUrl", "http://localhost");
 
@@ -69,6 +87,13 @@ class PasswordResetServiceTest {
         when(userPreferenceRepository.findByUserIdAndName(1L, PreferenceNames.LANGUAGE)).thenReturn(
                 language == null ? Optional.empty()
                         : Optional.of(new UserPreference(1L, PreferenceNames.LANGUAGE, language, user)));
+    }
+
+    private String sentBody() {
+        ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
+        verify(mailService).send(org.mockito.ArgumentMatchers.eq("ana@example.com"),
+                org.mockito.ArgumentMatchers.anyString(), body.capture());
+        return body.getValue();
     }
 
     private String sentSubject() {

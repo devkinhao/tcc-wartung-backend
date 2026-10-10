@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.domain.inspection.dto.response;
 import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 
 import java.time.LocalDate;
 
@@ -13,6 +14,7 @@ public record InspectionListResponseDTO(Long id,
                                         String customerCity,
                                         LocalDate inspectionDate,
                                         String serviceTypeName,
+                                        ServiceCategory serviceCategory,
                                         String manufacturer,
                                         String model,
                                         String capacity,
@@ -32,6 +34,7 @@ public record InspectionListResponseDTO(Long id,
                 cityNameOf(inspection.getCustomer()),
                 inspection.getInspectionDate(),
                 inspection.getServiceType().getName(),
+                inspection.getServiceType().getCategory(),
                 inspection.getManufacturer(),
                 inspection.getModel(),
                 inspection.getCapacity(),

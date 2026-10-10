@@ -5,6 +5,7 @@ import com.engenhariamaas.wartung.domain.company.CompanyService;
 import com.engenhariamaas.wartung.domain.report.dto.CompanyReportItemDTO;
 import com.engenhariamaas.wartung.domain.report.dto.InspectionExpiringReportItemDTO;
 import com.engenhariamaas.wartung.domain.report.dto.InspectionOverdueReportItemDTO;
+import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 import jakarta.persistence.EntityNotFoundException;
 import net.sf.jasperreports.engine.JasperReport;
 import org.junit.jupiter.api.Test;
@@ -102,12 +103,13 @@ class ReportServiceTest {
         withEquipment.setCustomerName("Acme Ltda");
         withEquipment.setInspectionDate(LocalDate.of(2026, 1, 10));
         withEquipment.setServiceName("Compressor");
+        withEquipment.setServiceCategory(ServiceCategory.COMPRESSOR);
         withEquipment.setNotes("Revisão anual");
         withEquipment.setExpirationDate(LocalDate.of(2026, 3, 10));
         withEquipment.setArtNumber("ART-12345");
         withEquipment.setManufacturer("Atlas Copco");
         withEquipment.setModel("GA 55");
-        withEquipment.setCapacity("55 kW");
+        withEquipment.setCapacity("200");
         withEquipment.setCylinderCount(null);
         withEquipment.setBtu(null);
 
@@ -141,6 +143,7 @@ class ReportServiceTest {
         withEquipment.setCustomerName("Acme Ltda");
         withEquipment.setInspectionDate(LocalDate.of(2025, 1, 10));
         withEquipment.setServiceName("Gás");
+        withEquipment.setServiceCategory(ServiceCategory.GAS);
         withEquipment.setExpirationDate(LocalDate.of(2025, 3, 10));
         withEquipment.setArtNumber("ART-99999");
         withEquipment.setCylinderCount(4);

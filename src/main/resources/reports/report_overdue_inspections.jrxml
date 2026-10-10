@@ -18,6 +18,7 @@
 	<field name="customerName" class="java.lang.String"/>
 	<field name="inspectionDate" class="java.time.LocalDate"/>
 	<field name="serviceName" class="java.lang.String"/>
+	<field name="serviceCategory" class="com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory"/>
 	<field name="notes" class="java.lang.String"/>
 	<field name="expirationDate" class="java.time.LocalDate"/>
 	<field name="artNumber" class="java.lang.String"/>
@@ -91,7 +92,7 @@
 				<expression><![CDATA[$F{expirationDate} != null ? $F{expirationDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
 			</element>
 			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000006" x="96" y="12" width="330" height="9" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
-				<expression><![CDATA[ReportFormatUtils.formatEquipmentDetails($F{artNumber}, $F{manufacturer}, $F{model}, $F{capacity}, $F{cylinderCount}, $F{btu})]]></expression>
+				<expression><![CDATA[ReportFormatUtils.formatEquipmentDetails($F{serviceCategory}, $F{artNumber}, $F{manufacturer}, $F{model}, $F{capacity}, $F{cylinderCount}, $F{btu})]]></expression>
 			</element>
 			<element kind="line" uuid="bb000007-0000-0000-0000-000000000005" x="0" y="23" width="515" height="1" forecolor="#EEEEEE"/>
 		</band>

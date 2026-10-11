@@ -32,25 +32,28 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
             """)
     List<Inspection> findActiveForExpirationAlert(@Param("alertThreshold") LocalDate alertThreshold);
 
-    // Comparação normalizada (fn_normalizar_busca, V45): "nsg" acha "N.S.G.Facção Ltda".
-    // Busca vazia após normalizar é tratada como sem filtro.
+    // Um campo só procura na empresa e no equipamento. Comparação normalizada (fn_normalizar_busca,
+    // V11): "nsg" acha "N.S.G.Facção Ltda". Fabricante e modelo são comparados juntos, então
+    // "schulz msv" acha SCHULZ / MSV 20 MAX. As observações entram porque nas inspeções vindas do
+    // sistema antigo o equipamento está escrito ali ("Schulz msv 20/320"), não nos campos próprios
+    // — e a lista as exibe ao lado do serviço. Busca vazia após normalizar é tratada como sem filtro.
+    // Situação: vencidas/próximas/em dia valem só para as ativas; "inactive" são as renovadas ou
+    // encerradas.
     @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
             SELECT i FROM Inspection i
             WHERE (:search IS NULL
                    OR CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string) = ''
                    OR CAST(function('fn_normalizar_busca', i.customer.legalName) AS string)
+                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string), '%')
+                   OR CAST(function('fn_normalizar_busca',
+                               CONCAT(COALESCE(i.manufacturer, ''), COALESCE(i.model, ''))) AS string)
+                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string), '%')
+                   OR CAST(function('fn_normalizar_busca', i.notes) AS string)
                       LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string), '%'))
               AND (:serviceTypeId IS NULL OR i.serviceType.id = :serviceTypeId)
-              AND (:manufacturer IS NULL
-                   OR CAST(function('fn_normalizar_busca', CAST(:manufacturer AS string)) AS string) = ''
-                   OR CAST(function('fn_normalizar_busca', i.manufacturer) AS string)
-                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:manufacturer AS string)) AS string), '%'))
-              AND (:model IS NULL
-                   OR CAST(function('fn_normalizar_busca', CAST(:model AS string)) AS string) = ''
-                   OR CAST(function('fn_normalizar_busca', i.model) AS string)
-                      LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:model AS string)) AS string), '%'))
               AND (:status IS NULL
+                   OR (:status = 'inactive' AND i.isActive = false)
                    OR (i.isActive = true
                        AND ((:status = 'expired' AND i.expirationDate < :today)
                             OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :alertThreshold)
@@ -58,8 +61,6 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
             """)
     Page<Inspection> search(@Param("search") String search,
                             @Param("serviceTypeId") Long serviceTypeId,
-                            @Param("manufacturer") String manufacturer,
-                            @Param("model") String model,
                             @Param("status") String status,
                             @Param("today") LocalDate today,
                             @Param("alertThreshold") LocalDate alertThreshold,

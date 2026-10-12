@@ -70,52 +70,77 @@ class UserServiceTest {
         assertThat(user.getPassword()).isEqualTo("encoded-new-password");
     }
 
-    private static User activeAdmin() {
+    private static User activeAdmin(String username) {
         User user = new User();
         user.setId(1L);
+        user.setUsername(username);
         user.setIsActive(true);
         user.setPermissions(new HashSet<>(Set.of(new Permission(10L, "ROLE_ADMIN", "Administrador"))));
         return user;
     }
 
     @Test
-    void updatePermissionsShouldRejectRemovingRoleFromTheLastAdmin() {
-        User user = activeAdmin();
+    void updatePermissionsShouldRejectRemovingAdminRoleFromTheSystemAdmin() {
+        User user = activeAdmin("admin");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(permissionRepository.findByNameIn(Set.of())).thenReturn(Set.of());
-        when(userRepository.countActiveUsersWithPermissionExcluding("ROLE_ADMIN", 1L)).thenReturn(0L);
 
-        assertThatThrownBy(() -> userService.updatePermissions(1L, Set.of()))
+        assertThatThrownBy(() -> userService.updatePermissions(1L, Set.of(), "maria"))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("last administrator");
+                .hasMessageContaining("system administrator");
 
         assertThat(user.getPermissions()).extracting(Permission::getName).containsExactly("ROLE_ADMIN");
     }
 
     @Test
-    void updatePermissionsShouldAllowRemovingAdminRoleWhenAnotherActiveAdminExists() {
-        User user = activeAdmin();
+    void updatePermissionsShouldAllowRemovingAdminRoleFromOtherUsers() {
+        User user = activeAdmin("maria");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(permissionRepository.findByNameIn(Set.of())).thenReturn(Set.of());
-        when(userRepository.countActiveUsersWithPermissionExcluding("ROLE_ADMIN", 1L)).thenReturn(1L);
 
-        userService.updatePermissions(1L, Set.of());
+        userService.updatePermissions(1L, Set.of(), "outro");
 
         assertThat(user.getPermissions()).isEmpty();
     }
 
     @Test
-    void deleteShouldRejectDeactivatingTheLastAdmin() {
-        User user = activeAdmin();
+    void updatePermissionsShouldRejectRemovingYourOwnAdminRole() {
+        User user = activeAdmin("maria");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(userRepository.countActiveUsersWithPermissionExcluding("ROLE_ADMIN", 1L)).thenReturn(0L);
+        when(permissionRepository.findByNameIn(Set.of())).thenReturn(Set.of());
 
-        assertThatThrownBy(() -> userService.delete(1L))
+        assertThatThrownBy(() -> userService.updatePermissions(1L, Set.of(), "maria"))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("last administrator");
+                .hasMessageContaining("your own administrator permission");
+
+        assertThat(user.getPermissions()).extracting(Permission::getName).containsExactly("ROLE_ADMIN");
+    }
+
+    @Test
+    void deleteShouldRejectDeletingTheSystemAdmin() {
+        User user = activeAdmin("admin");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> userService.delete(1L, "maria"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("system administrator");
+
+        assertThat(user.getIsActive()).isTrue();
+    }
+
+    @Test
+    void deleteShouldRejectDeletingTheLoggedInUser() {
+        User user = activeAdmin("maria");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> userService.delete(1L, "maria"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("your own user");
 
         assertThat(user.getIsActive()).isTrue();
     }

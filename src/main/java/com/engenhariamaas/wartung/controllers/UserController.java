@@ -100,15 +100,16 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/permissions")
-    public ResponseEntity<Void> updatePermissions(@PathVariable Long id, @RequestBody @Valid UserPermissionUpdateRequestDTO request) {
-        userService.updatePermissions(id, request.permissions());
+    public ResponseEntity<Void> updatePermissions(@PathVariable Long id, @RequestBody @Valid UserPermissionUpdateRequestDTO request,
+                                                  Authentication authentication) {
+        userService.updatePermissions(id, request.permissions(), authentication.getName());
         return ResponseEntity.noContent().build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        userService.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id, Authentication authentication) {
+        userService.delete(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 

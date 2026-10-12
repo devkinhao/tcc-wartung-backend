@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -42,6 +43,8 @@ public class UserService {
     private final AvatarImageProcessor avatarImageProcessor;
 
     private static final String ROLE_ADMIN = "ROLE_ADMIN";
+    /** Usuário criado na migração inicial; não pode ser excluído nem perder o perfil de administrador, garantindo que o sistema sempre tenha um. */
+    private static final String SYSTEM_ADMIN_USERNAME = "admin";
 
     private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
             PreferenceNames.LANGUAGE, "pt_BR",
@@ -239,7 +242,7 @@ public class UserService {
     }
 
     @Transactional
-    public void updatePermissions(Long userId, Set<String> permissionNames) {
+    public void updatePermissions(Long userId, Set<String> permissionNames, String currentUsername) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
@@ -251,8 +254,14 @@ public class UserService {
             throw new BusinessException("One or more permissions are invalid", "INVALID_PERMISSIONS");
         }
 
-        if (wouldLeaveSystemWithoutAdmin(user, permissionNames.contains(ROLE_ADMIN))) {
-            throw new BusinessException("Cannot remove the last administrator", "LAST_ADMIN");
+        if (!permissionNames.contains(ROLE_ADMIN)) {
+            if (SYSTEM_ADMIN_USERNAME.equals(user.getUsername())) {
+                throw new BusinessException("The system administrator must keep the administrator permission", "SYSTEM_ADMIN_PROTECTED");
+            }
+            // Só um administrador altera permissões; se ninguém pode tirar o próprio perfil, sempre sobra quem agiu.
+            if (Objects.equals(user.getUsername(), currentUsername)) {
+                throw new BusinessException("Cannot remove your own administrator permission", "CANNOT_REMOVE_OWN_ADMIN");
+            }
         }
 
         user.setPermissions(permissions);
@@ -262,30 +271,20 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, String currentUsername) {
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        if (wouldLeaveSystemWithoutAdmin(user, false)) {
-            throw new BusinessException("Cannot deactivate the last administrator", "LAST_ADMIN");
+        if (Objects.equals(user.getUsername(), currentUsername)) {
+            throw new BusinessException("Cannot delete your own user", "CANNOT_DELETE_SELF");
+        }
+
+        if (SYSTEM_ADMIN_USERNAME.equals(user.getUsername())) {
+            throw new BusinessException("The system administrator cannot be deleted", "SYSTEM_ADMIN_PROTECTED");
         }
 
         user.setIsActive(false);
 
         log.info("User '{}' (id={}) deactivated", user.getUsername(), id);
-    }
-
-    private boolean wouldLeaveSystemWithoutAdmin(User user, boolean keepsAdmin) {
-        if (keepsAdmin) {
-            return false;
-        }
-
-        boolean isActiveAdmin = Boolean.TRUE.equals(user.getIsActive())
-                && user.getPermissions().stream().anyMatch(p -> ROLE_ADMIN.equals(p.getName()));
-        if (!isActiveAdmin) {
-            return false;
-        }
-
-        return userRepository.countActiveUsersWithPermissionExcluding(ROLE_ADMIN, user.getId()) == 0;
     }
 }
 

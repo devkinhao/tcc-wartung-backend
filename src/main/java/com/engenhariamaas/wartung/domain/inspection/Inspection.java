@@ -2,6 +2,7 @@ package com.engenhariamaas.wartung.domain.inspection;
 
 import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocument;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import jakarta.persistence.*;
@@ -68,6 +69,13 @@ public class Inspection {
     @Enumerated(EnumType.STRING)
     @Column(name = "TIP_MOTIVO_INATIVACAO", length = 30)
     private InspectionDeactivationReason deactivationReason;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "TIP_ACOMPANHAMENTO", length = 30, nullable = false)
+    private InspectionFollowUpStatus followUpStatus = InspectionFollowUpStatus.NO_FOLLOW_UP;
+
+    @Column(name = "DAT_CLIENTE_AVISADO")
+    private LocalDate customerNotifiedDate;
 
     @CreationTimestamp
     @Column(name = "DAT_INSERCAO")

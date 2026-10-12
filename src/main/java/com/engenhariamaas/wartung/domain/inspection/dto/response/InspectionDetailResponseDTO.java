@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.domain.inspection.dto.response;
 import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerSummaryResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
 import com.engenhariamaas.wartung.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 
@@ -25,6 +26,8 @@ public record InspectionDetailResponseDTO(Long id,
                                              Boolean isActive,
                                              Boolean isRenewed,
                                              InspectionDeactivationReason deactivationReason,
+                                             InspectionFollowUpStatus followUpStatus,
+                                             LocalDate customerNotifiedDate,
                                              Long createdById,
                                              String createdByUsername,
                                              LocalDateTime createdAt,
@@ -50,6 +53,8 @@ public record InspectionDetailResponseDTO(Long id,
                 inspection.getIsActive(),
                 inspection.getIsRenewed(),
                 inspection.getDeactivationReason(),
+                inspection.getFollowUpStatus(),
+                inspection.getCustomerNotifiedDate(),
                 inspection.getCreatedBy(),
                 createdByUsername,
                 inspection.getCreatedAt(),

@@ -7,9 +7,13 @@ import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionScheduleRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
+import com.engenhariamaas.wartung.domain.reminder.ReminderService;
+import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
@@ -25,6 +29,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,6 +59,8 @@ class InspectionServiceTest {
     private ConfigurationService configurationService;
     @Mock
     private InspectionDocumentRepository documentRepository;
+    @Mock
+    private ReminderService reminderService;
 
     @InjectMocks
     private InspectionService inspectionService;
@@ -679,6 +686,119 @@ class InspectionServiceTest {
         assertThat(captor.getValue().getModel()).isEqualTo("MODELO Y");
         assertThat(captor.getValue().getNotes()).isEqualTo("OBS");
         assertThat(captor.getValue().getCapacity()).isEqualTo("10cv");
+    }
+
+    private Inspection followableInspection() {
+        Customer customer = new Customer();
+        customer.setId(7L);
+        customer.setIsActive(true);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
+        return inspection;
+    }
+
+    @Test
+    void newInspectionShouldStartWithoutFollowUp() {
+        assertThat(new Inspection().getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.NO_FOLLOW_UP);
+        assertThat(new Inspection().getCustomerNotifiedDate()).isNull();
+    }
+
+    @Test
+    void notifyCustomerShouldMoveToCustomerNotifiedAndRecordToday() {
+        Inspection inspection = followableInspection();
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.notifyCustomer(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        assertThat(inspection.getCustomerNotifiedDate()).isEqualTo(LocalDate.now());
+    }
+
+    @Test
+    void notifyingAgainShouldRefreshTheNotificationDate() {
+        Inspection inspection = followableInspection();
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        inspection.setCustomerNotifiedDate(LocalDate.now().minusDays(9));
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.notifyCustomer(1L);
+
+        assertThat(inspection.getCustomerNotifiedDate()).isEqualTo(LocalDate.now());
+    }
+
+    @Test
+    void scheduleServiceShouldCreateReminderLinkedToInspectionAndCustomerAndMoveToScheduled() {
+        Inspection inspection = followableInspection();
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+        LocalDate date = LocalDate.now().plusDays(5);
+
+        inspectionService.scheduleService(1L, new InspectionScheduleRequestDTO(date, LocalTime.of(14, 0), "Fazer o serviço"));
+
+        ArgumentCaptor<ReminderCreateRequestDTO> captor = ArgumentCaptor.forClass(ReminderCreateRequestDTO.class);
+        verify(reminderService).create(captor.capture());
+        assertThat(captor.getValue().text()).isEqualTo("Fazer o serviço");
+        assertThat(captor.getValue().dueDate()).isEqualTo(date);
+        assertThat(captor.getValue().dueTime()).isEqualTo(LocalTime.of(14, 0));
+        assertThat(captor.getValue().customerId()).isEqualTo(7L);
+        assertThat(captor.getValue().inspectionId()).isEqualTo(1L);
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.SERVICE_SCHEDULED);
+    }
+
+    @Test
+    void scheduleServiceShouldKeepTheNotificationDate() {
+        Inspection inspection = followableInspection();
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        LocalDate notified = LocalDate.now().minusDays(3);
+        inspection.setCustomerNotifiedDate(notified);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.scheduleService(1L, new InspectionScheduleRequestDTO(LocalDate.now().plusDays(2), null, "x"));
+
+        assertThat(inspection.getCustomerNotifiedDate()).isEqualTo(notified);
+    }
+
+    @Test
+    void markServiceDoneShouldMoveToServiceDone() {
+        Inspection inspection = followableInspection();
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_SCHEDULED);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.markServiceDone(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.SERVICE_DONE);
+    }
+
+    @Test
+    void followUpActionsShouldRejectInactiveInspection() {
+        Inspection inspection = followableInspection();
+        inspection.setIsActive(false);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        assertThatThrownBy(() -> inspectionService.notifyCustomer(1L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("inactive");
+        assertThatThrownBy(() -> inspectionService.markServiceDone(1L))
+                .isInstanceOf(BusinessException.class);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.NO_FOLLOW_UP);
+        verifyNoInteractions(reminderService);
+    }
+
+    @Test
+    void followUpActionsShouldRejectInactiveCustomer() {
+        Inspection inspection = followableInspection();
+        inspection.getCustomer().setIsActive(false);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        assertThatThrownBy(() -> inspectionService.scheduleService(
+                1L, new InspectionScheduleRequestDTO(LocalDate.now(), null, "x")))
+                .isInstanceOf(BusinessException.class);
+
+        verifyNoInteractions(reminderService);
     }
 
     @Test

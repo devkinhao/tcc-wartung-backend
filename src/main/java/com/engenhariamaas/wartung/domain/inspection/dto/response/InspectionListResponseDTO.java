@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.domain.inspection.dto.response;
 import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
 
 import java.time.LocalDate;
@@ -24,7 +25,9 @@ public record InspectionListResponseDTO(Long id,
                                         LocalDate expirationDate,
                                         Boolean isActive,
                                         Boolean isRenewed,
-                                        InspectionDeactivationReason deactivationReason) {
+                                        InspectionDeactivationReason deactivationReason,
+                                        InspectionFollowUpStatus followUpStatus,
+                                        LocalDate customerNotifiedDate) {
 
     public InspectionListResponseDTO(Inspection inspection) {
         this(inspection.getId(),
@@ -44,7 +47,9 @@ public record InspectionListResponseDTO(Long id,
                 inspection.getExpirationDate(),
                 inspection.getIsActive(),
                 inspection.getIsRenewed(),
-                inspection.getDeactivationReason());
+                inspection.getDeactivationReason(),
+                inspection.getFollowUpStatus(),
+                inspection.getCustomerNotifiedDate());
     }
 
     private static String cityNameOf(Customer customer) {

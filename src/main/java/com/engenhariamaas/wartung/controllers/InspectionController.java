@@ -4,6 +4,7 @@ import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionScheduleRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
@@ -58,6 +59,21 @@ public class InspectionController {
     @PostMapping("/{id}/deactivate")
     public ResponseEntity<InspectionDetailResponseDTO> deactivate(@PathVariable Long id, @Valid @RequestBody InspectionDeactivateRequestDTO dto) {
         return ResponseEntity.ok(inspectionService.deactivate(id, dto));
+    }
+
+    @PostMapping("/{id}/follow-up/notify")
+    public ResponseEntity<InspectionDetailResponseDTO> notifyCustomer(@PathVariable Long id) {
+        return ResponseEntity.ok(inspectionService.notifyCustomer(id));
+    }
+
+    @PostMapping("/{id}/follow-up/schedule")
+    public ResponseEntity<InspectionDetailResponseDTO> scheduleService(@PathVariable Long id, @Valid @RequestBody InspectionScheduleRequestDTO dto) {
+        return ResponseEntity.ok(inspectionService.scheduleService(id, dto));
+    }
+
+    @PostMapping("/{id}/follow-up/service-done")
+    public ResponseEntity<InspectionDetailResponseDTO> markServiceDone(@PathVariable Long id) {
+        return ResponseEntity.ok(inspectionService.markServiceDone(id));
     }
 
     @DeleteMapping("/{id}")

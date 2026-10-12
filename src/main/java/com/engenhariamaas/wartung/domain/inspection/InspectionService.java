@@ -8,11 +8,15 @@ import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionScheduleRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
+import com.engenhariamaas.wartung.domain.reminder.ReminderService;
+import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
@@ -43,6 +47,7 @@ public class InspectionService {
     private final UserRepository userRepository;
     private final ConfigurationService configurationService;
     private final InspectionDocumentRepository documentRepository;
+    private final ReminderService reminderService;
 
     @Transactional(readOnly = true)
     public InspectionDetailResponseDTO findById(Long id) {
@@ -230,6 +235,50 @@ public class InspectionService {
         return toDetailDTO(inspection);
     }
 
+    // Acompanhamento da renovação. Nenhuma etapa é obrigatória: de qualquer uma se pode ir para outra,
+    // porque o contato com o cliente nem sempre passa pelo sistema.
+
+    @Transactional
+    public InspectionDetailResponseDTO notifyCustomer(Long id) {
+        Inspection inspection = findFollowableOrThrow(id);
+
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        inspection.setCustomerNotifiedDate(LocalDate.now());
+        inspectionRepository.saveAndFlush(inspection);
+
+        log.info("Inspection id={} follow-up: customer notified", id);
+
+        return toDetailDTO(inspection);
+    }
+
+    /** O agendamento é um lembrete ligado à inspeção e à empresa, na data e hora escolhidas. */
+    @Transactional
+    public InspectionDetailResponseDTO scheduleService(Long id, InspectionScheduleRequestDTO dto) {
+        Inspection inspection = findFollowableOrThrow(id);
+
+        reminderService.create(new ReminderCreateRequestDTO(
+                dto.reminderText(), dto.date(), dto.time(), inspection.getCustomer().getId(), id));
+
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_SCHEDULED);
+        inspectionRepository.saveAndFlush(inspection);
+
+        log.info("Inspection id={} follow-up: service scheduled for {}", id, dto.date());
+
+        return toDetailDTO(inspection);
+    }
+
+    @Transactional
+    public InspectionDetailResponseDTO markServiceDone(Long id) {
+        Inspection inspection = findFollowableOrThrow(id);
+
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_DONE);
+        inspectionRepository.saveAndFlush(inspection);
+
+        log.info("Inspection id={} follow-up: service done, renewal pending", id);
+
+        return toDetailDTO(inspection);
+    }
+
     @Transactional
     public void deactivateAllByCustomerId(Long customerId, InspectionDeactivationReason reason) {
         inspectionRepository.findByCustomerIdAndIsActiveTrue(customerId)
@@ -285,6 +334,18 @@ public class InspectionService {
     private Inspection findOrThrow(Long id) {
         return inspectionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
+    }
+
+    private Inspection findFollowableOrThrow(Long id) {
+        Inspection inspection = findOrThrow(id);
+
+        requireCustomerActive(inspection.getCustomer());
+
+        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
+            throw new BusinessException(
+                    "Cannot follow up an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
+        }
+        return inspection;
     }
 
     private void requireExpirationAfterInspection(LocalDate inspectionDate, LocalDate expirationDate) {

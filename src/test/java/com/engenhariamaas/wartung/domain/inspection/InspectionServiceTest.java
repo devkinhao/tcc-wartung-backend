@@ -68,28 +68,29 @@ class InspectionServiceTest {
     @Test
     void findAllShouldNormalizeBlankFiltersAndForwardTheRest() {
         when(configurationService.getIntValue(any())).thenReturn(15);
-        when(inspectionRepository.search(any(), any(), any(), any(), any(), any()))
+        when(inspectionRepository.search(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Page.empty());
 
-        inspectionService.findAll("  boiler ", 3L, "inactive", PageRequest.of(0, 20));
+        inspectionService.findAll("  boiler ", 3L, "inactive", 10, PageRequest.of(0, 20));
 
         verify(inspectionRepository).search(
                 eq("boiler"),      // search: trimmed
                 eq(3L),            // serviceTypeId: forwarded as-is
                 eq("inactive"),    // status: forwarded
+                eq(10),            // month: forwarded as-is
                 any(LocalDate.class), any(LocalDate.class), any());
     }
 
     @Test
     void findAllShouldTreatBlankSearchAndStatusAsNoFilter() {
         when(configurationService.getIntValue(any())).thenReturn(15);
-        when(inspectionRepository.search(any(), any(), any(), any(), any(), any()))
+        when(inspectionRepository.search(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(Page.empty());
 
-        inspectionService.findAll("   ", null, " ", PageRequest.of(0, 20));
+        inspectionService.findAll("   ", null, " ", null, PageRequest.of(0, 20));
 
         verify(inspectionRepository).search(
-                isNull(), isNull(), isNull(), any(LocalDate.class), any(LocalDate.class), any());
+                isNull(), isNull(), isNull(), isNull(), any(LocalDate.class), any(LocalDate.class), any());
     }
 
     @Test

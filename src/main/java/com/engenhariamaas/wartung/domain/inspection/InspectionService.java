@@ -56,7 +56,7 @@ public class InspectionService {
 
     @Transactional(readOnly = true)
     public Page<InspectionListResponseDTO> findAll(String search, Long serviceTypeId, String status,
-                                                   Pageable pageable) {
+                                                   Integer month, Pageable pageable) {
         String normalizedSearch = StringUtils.blankToNull(search);
         String normalizedStatus = StringUtils.blankToNull(status);
         LocalDate today = LocalDate.now();
@@ -69,7 +69,7 @@ public class InspectionService {
                 Sort.by(Sort.Order.desc("isActive")).and(pageable.getSort()));
 
         return inspectionRepository
-                .search(normalizedSearch, serviceTypeId, normalizedStatus, today, alertThreshold, archivedLast)
+                .search(normalizedSearch, serviceTypeId, normalizedStatus, month, today, alertThreshold, archivedLast)
                 .map(InspectionListResponseDTO::new);
     }
 

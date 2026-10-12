@@ -38,7 +38,7 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     // sistema antigo o equipamento está escrito ali ("Schulz msv 20/320"), não nos campos próprios
     // — e a lista as exibe ao lado do serviço. Busca vazia após normalizar é tratada como sem filtro.
     // Situação: vencidas/próximas/em dia valem só para as ativas; "inactive" são as renovadas ou
-    // encerradas.
+    // encerradas. Mês: vencimento naquele mês, de qualquer ano.
     @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
             SELECT i FROM Inspection i
@@ -58,10 +58,12 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
                        AND ((:status = 'expired' AND i.expirationDate < :today)
                             OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :alertThreshold)
                             OR (:status = 'ok' AND i.expirationDate > :alertThreshold))))
+              AND (:month IS NULL OR EXTRACT(MONTH FROM i.expirationDate) = :month)
             """)
     Page<Inspection> search(@Param("search") String search,
                             @Param("serviceTypeId") Long serviceTypeId,
                             @Param("status") String status,
+                            @Param("month") Integer month,
                             @Param("today") LocalDate today,
                             @Param("alertThreshold") LocalDate alertThreshold,
                             Pageable pageable);

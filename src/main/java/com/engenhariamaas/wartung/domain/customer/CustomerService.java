@@ -45,11 +45,11 @@ public class CustomerService {
         return toDetailDTO(customer);
     }
 
-    public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Boolean isActive, Integer month, Pageable pageable) {
+    public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Boolean isActive, Pageable pageable) {
         String searchParam = StringUtils.blankToNull(search);
         String cityParam = StringUtils.blankToNull(city);
 
-        return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, isActive, month, pageable)
+        return customerRepository.findCustomerListNative(searchParam, cityParam, isCustomer, isActive, pageable)
                 .map(p -> new CustomerListResponseDTO(
                         p.getId(),
                         p.getLegalName(),

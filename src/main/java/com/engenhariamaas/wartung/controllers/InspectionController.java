@@ -34,9 +34,10 @@ public class InspectionController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long serviceTypeId,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer month,
             @PageableDefault(size = 20, sort = "expirationDate") Pageable pageable) {
         return ResponseEntity.ok(
-                inspectionService.findAll(search, serviceTypeId, status, pageable));
+                inspectionService.findAll(search, serviceTypeId, status, month, pageable));
     }
 
     @PostMapping(path = "/customers/{customerId}")

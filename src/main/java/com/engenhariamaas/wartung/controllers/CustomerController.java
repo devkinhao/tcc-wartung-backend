@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,14 +36,14 @@ public class CustomerController {
             @RequestParam(required = false) String city,
             @RequestParam(required = false) Boolean isCustomer,
             @RequestParam(required = false) Boolean isActive,
-            @RequestParam(required = false) Integer month,
-            @PageableDefault(
-                    size = 20,
-                    sort = {"nextExpirationDate", "isCustomer"},
-                    direction = Sort.Direction.ASC
-            ) Pageable pageable) {
+            @PageableDefault(size = 20)
+            @SortDefault.SortDefaults({
+                    @SortDefault(sort = "activeInspections", direction = Sort.Direction.DESC),
+                    @SortDefault(sort = "isCustomer", direction = Sort.Direction.DESC),
+                    @SortDefault(sort = "legalName", direction = Sort.Direction.ASC)
+            }) Pageable pageable) {
 
-        return ResponseEntity.ok(customerService.findAll(search, city, isCustomer, isActive, month, pageable));
+        return ResponseEntity.ok(customerService.findAll(search, city, isCustomer, isActive, pageable));
     }
 
     @PostMapping

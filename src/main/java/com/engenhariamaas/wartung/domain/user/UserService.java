@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -268,6 +269,11 @@ public class UserService {
 
         log.warn("Permissions of user '{}' (id={}) changed to {}",
                 user.getUsername(), userId, permissionNames);
+    }
+
+    @Transactional
+    public void registerAccess(String username) {
+        userRepository.findByUsername(username).ifPresent(user -> user.setLastAccessAt(LocalDateTime.now()));
     }
 
     @Transactional

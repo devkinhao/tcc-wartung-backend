@@ -144,4 +144,15 @@ class UserServiceTest {
 
         assertThat(user.getIsActive()).isTrue();
     }
+
+    @Test
+    void registerAccessShouldStampTheLastAccessOfTheUser() {
+        User user = activeAdmin("maria");
+
+        when(userRepository.findByUsername("maria")).thenReturn(Optional.of(user));
+
+        userService.registerAccess("maria");
+
+        assertThat(user.getLastAccessAt()).isNotNull();
+    }
 }

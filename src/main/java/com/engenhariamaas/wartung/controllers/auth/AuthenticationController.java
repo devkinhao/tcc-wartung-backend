@@ -4,6 +4,7 @@ import com.engenhariamaas.wartung.controllers.auth.dto.ForgotPasswordRequestDTO;
 import com.engenhariamaas.wartung.controllers.auth.dto.LoginRequestDTO;
 import com.engenhariamaas.wartung.controllers.auth.dto.LoginResponseDTO;
 import com.engenhariamaas.wartung.controllers.auth.dto.ResetPasswordRequestDTO;
+import com.engenhariamaas.wartung.domain.user.UserService;
 import com.engenhariamaas.wartung.domain.user.passwordreset.PasswordResetService;
 import com.engenhariamaas.wartung.infra.security.JwtTokenUtil;
 import com.engenhariamaas.wartung.infra.security.UserDetailsImpl;
@@ -31,6 +32,7 @@ public class AuthenticationController {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
     private final PasswordResetService passwordResetService;
+    private final UserService userService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(
@@ -49,6 +51,7 @@ public class AuthenticationController {
 
             String token = jwtTokenUtil.generateToken((UserDetailsImpl) authentication.getPrincipal());
 
+            userService.registerAccess(authentication.getName());
             log.info("Successful login for user '{}'", request.username());
 
             return ResponseEntity.ok(new LoginResponseDTO(token));

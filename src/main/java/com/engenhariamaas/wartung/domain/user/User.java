@@ -57,6 +57,12 @@ public class User {
     @Column(name = "DAT_INSERCAO", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "DAT_ULTIMO_ACESSO")
+    private LocalDateTime lastAccessAt;
+
+    @Column(name = "DAT_AVISO_INATIVIDADE")
+    private LocalDateTime inactivityNoticeAt;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO",

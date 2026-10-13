@@ -18,10 +18,15 @@ public class MailService {
     private final ConfigurationService configurationService;
 
     public void send(String to, String subject, String text) {
+        send(to, subject, text, true);
+    }
+
+    /** {@code copyToSender} falso dispensa a cópia ao remetente, para avisos automáticos que a encheriam de cópias. */
+    public void send(String to, String subject, String text, boolean copyToSender) {
         JavaMailSenderImpl sender = buildSender();
 
         long startedAt = System.currentTimeMillis();
-        sender.send(buildMessage(to, subject, text));
+        sender.send(buildMessage(to, subject, text, copyToSender));
 
         // Confirma a entrega ao SMTP, não a leitura. Corpo e senha SMTP nunca são registrados
         // (o corpo da recuperação contém o token de redefinição).
@@ -30,6 +35,10 @@ public class MailService {
     }
 
     SimpleMailMessage buildMessage(String to, String subject, String text) {
+        return buildMessage(to, subject, text, true);
+    }
+
+    private SimpleMailMessage buildMessage(String to, String subject, String text, boolean copyToSender) {
         String from = configurationService.getValue(ConfigNames.MAIL_FROM);
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -38,7 +47,7 @@ public class MailService {
         message.setSubject(subject);
         message.setText(text);
 
-        if (configurationService.getBooleanValue(ConfigNames.MAIL_SEND_COPY_TO_SENDER)) {
+        if (copyToSender && configurationService.getBooleanValue(ConfigNames.MAIL_SEND_COPY_TO_SENDER)) {
             message.setBcc(from);
         }
 

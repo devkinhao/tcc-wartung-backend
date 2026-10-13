@@ -28,16 +28,12 @@ public record InspectionDetailResponseDTO(Long id,
                                              InspectionDeactivationReason deactivationReason,
                                              InspectionFollowUpStatus followUpStatus,
                                              LocalDate customerNotifiedDate,
-                                             Long createdById,
-                                             String createdByUsername,
                                              LocalDateTime createdAt,
-                                             Long updatedById,
-                                             String updatedByUsername,
                                              LocalDateTime updatedAt,
                                              List<InspectionDocumentResponseDTO> documents
 ) {
 
-    public InspectionDetailResponseDTO(Inspection inspection, String createdByUsername, String updatedByUsername) {
+    public InspectionDetailResponseDTO(Inspection inspection) {
         this(inspection.getId(),
                 new CustomerSummaryResponseDTO(inspection.getCustomer().getId(), inspection.getCustomer().getLegalName(), inspection.getCustomer().getCnpj()),
                 inspection.getInspectionDate(),
@@ -55,11 +51,7 @@ public record InspectionDetailResponseDTO(Long id,
                 inspection.getDeactivationReason(),
                 inspection.getFollowUpStatus(),
                 inspection.getCustomerNotifiedDate(),
-                inspection.getCreatedBy(),
-                createdByUsername,
                 inspection.getCreatedAt(),
-                inspection.getUpdatedBy(),
-                updatedByUsername,
                 inspection.getUpdatedAt(),
                 inspection.getDocuments().stream().map(InspectionDocumentResponseDTO::new).toList());
     }

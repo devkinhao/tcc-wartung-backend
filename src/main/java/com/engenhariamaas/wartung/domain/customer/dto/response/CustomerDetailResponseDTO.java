@@ -21,16 +21,12 @@ public record CustomerDetailResponseDTO(Long id,
                                         Boolean isActive,
                                         AbvtexSealType abvtexSeal,
                                         AddressResponseDTO address,
-                                        Long createdById,
-                                        String createdByUsername,
                                         LocalDateTime createdAt,
-                                        Long updatedById,
-                                        String updatedByUsername,
                                         LocalDateTime updatedAt,
                                         List<InspectionSummaryResponseDTO> inspections
                                         ) {
 
-    public CustomerDetailResponseDTO(Customer customer, String createdByUsername, String updatedByUsername) {
+    public CustomerDetailResponseDTO(Customer customer) {
         this(customer.getId(),
                 customer.getFantasyName(),
                 customer.getLegalName(),
@@ -42,11 +38,7 @@ public record CustomerDetailResponseDTO(Long id,
                 customer.getIsActive(),
                 customer.getAbvtexSeal(),
                 new AddressResponseDTO(customer.getAddress()),
-                customer.getCreatedBy(),
-                createdByUsername,
                 customer.getCreatedAt(),
-                customer.getUpdatedBy(),
-                updatedByUsername,
                 customer.getUpdatedAt(),
                 customer.getInspections().stream()
                         .sorted(Comparator.comparing(Inspection::getIsActive).reversed()

@@ -12,7 +12,6 @@ import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,8 +36,6 @@ class CustomerServiceTest {
     private CustomerRepository customerRepository;
     @Mock
     private CityRepository cityRepository;
-    @Mock
-    private UserRepository userRepository;
     @Mock
     private InspectionRepository inspectionRepository;
     @Mock

@@ -20,8 +20,6 @@ import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequ
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
-import com.engenhariamaas.wartung.domain.user.User;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
 import com.engenhariamaas.wartung.infra.logging.FieldChanges;
@@ -44,7 +42,6 @@ public class InspectionService {
     private final InspectionRepository inspectionRepository;
     private final CustomerRepository customerRepository;
     private final ServiceTypeRepository serviceTypeRepository;
-    private final UserRepository userRepository;
     private final ConfigurationService configurationService;
     private final InspectionDocumentRepository documentRepository;
     private final ReminderService reminderService;
@@ -402,15 +399,7 @@ public class InspectionService {
     }
 
     private InspectionDetailResponseDTO toDetailDTO(Inspection inspection) {
-        return new InspectionDetailResponseDTO(
-                inspection,
-                usernameOf(inspection.getCreatedBy()),
-                usernameOf(inspection.getUpdatedBy()));
-    }
-
-    private String usernameOf(Long userId) {
-        if (userId == null) return null;
-        return userRepository.findById(userId).map(User::getUsername).orElse(null);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
 }

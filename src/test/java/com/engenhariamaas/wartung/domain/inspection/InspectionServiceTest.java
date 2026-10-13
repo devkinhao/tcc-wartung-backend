@@ -17,7 +17,6 @@ import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequ
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceTypeRepository;
 import com.engenhariamaas.wartung.domain.serviceType.enums.ServiceCategory;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,8 +52,6 @@ class InspectionServiceTest {
     private CustomerRepository customerRepository;
     @Mock
     private ServiceTypeRepository serviceTypeRepository;
-    @Mock
-    private UserRepository userRepository;
     @Mock
     private ConfigurationService configurationService;
     @Mock

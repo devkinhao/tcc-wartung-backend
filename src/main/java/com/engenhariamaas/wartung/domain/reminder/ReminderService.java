@@ -8,8 +8,6 @@ import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.reminder.dto.response.ReminderResponseDTO;
-import com.engenhariamaas.wartung.domain.user.User;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,7 +23,6 @@ public class ReminderService {
     private final ReminderRepository reminderRepository;
     private final CustomerRepository customerRepository;
     private final InspectionRepository inspectionRepository;
-    private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public List<ReminderResponseDTO> findByCustomer(Long customerId) {
@@ -146,12 +143,7 @@ public class ReminderService {
     }
 
     private ReminderResponseDTO toDTO(Reminder reminder) {
-        return new ReminderResponseDTO(reminder, usernameOf(reminder.getCreatedBy()), usernameOf(reminder.getUpdatedBy()));
-    }
-
-    private String usernameOf(Long userId) {
-        if (userId == null) return null;
-        return userRepository.findById(userId).map(User::getUsername).orElse(null);
+        return new ReminderResponseDTO(reminder);
     }
 
 }

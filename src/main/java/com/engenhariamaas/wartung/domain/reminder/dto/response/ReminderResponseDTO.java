@@ -18,12 +18,10 @@ public record ReminderResponseDTO(
         Long inspectionId,
         String inspectionServiceName,
         LocalDateTime createdAt,
-        String createdByUsername,
-        LocalDateTime updatedAt,
-        String updatedByUsername
+        LocalDateTime updatedAt
 ) {
     // Com só a inspeção vinculada, o cliente é derivado dela.
-    public ReminderResponseDTO(Reminder r, String createdByUsername, String updatedByUsername) {
+    public ReminderResponseDTO(Reminder r) {
         this(
                 r.getId(),
                 r.getText(),
@@ -38,9 +36,7 @@ public record ReminderResponseDTO(
                 r.getInspection() != null ? r.getInspection().getId() : null,
                 r.getInspection() != null ? r.getInspection().getServiceType().getName() : null,
                 r.getCreatedAt(),
-                createdByUsername,
-                r.getUpdatedAt(),
-                updatedByUsername
+                r.getUpdatedAt()
         );
     }
 }

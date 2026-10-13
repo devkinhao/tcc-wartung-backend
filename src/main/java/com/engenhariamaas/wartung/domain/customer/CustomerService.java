@@ -14,8 +14,6 @@ import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
-import com.engenhariamaas.wartung.domain.user.User;
-import com.engenhariamaas.wartung.domain.user.UserRepository;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
 import com.engenhariamaas.wartung.infra.logging.FieldChanges;
@@ -33,7 +31,6 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final CityRepository cityRepository;
-    private final UserRepository userRepository;
     private final InspectionRepository inspectionRepository;
     private final InspectionService inspectionService;
 
@@ -288,15 +285,7 @@ public class CustomerService {
     }
 
     private CustomerDetailResponseDTO toDetailDTO(Customer customer) {
-        return new CustomerDetailResponseDTO(
-                customer,
-                usernameOf(customer.getCreatedBy()),
-                usernameOf(customer.getUpdatedBy()));
-    }
-
-    private String usernameOf(Long userId) {
-        if (userId == null) return null;
-        return userRepository.findById(userId).map(User::getUsername).orElse(null);
+        return new CustomerDetailResponseDTO(customer);
     }
 }
 

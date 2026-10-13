@@ -99,6 +99,9 @@ public class InspectionDocumentService {
         document.setUploadDate(LocalDateTime.now());
 
         documentRepository.save(document);
+
+        log.info("Inspection document uploaded: '{}' (id={}, inspection id={}, {} bytes)",
+                document.getName(), document.getId(), inspection.getId(), document.getSize());
         return new InspectionDocumentResponseDTO(document);
     }
 

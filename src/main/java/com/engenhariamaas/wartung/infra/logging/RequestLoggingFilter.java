@@ -13,13 +13,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Set;
 import java.util.UUID;
 
 /**
- * Registra uma linha por requisição de API e publica um {@code requestId} no MDC, para filtrar
- * o log por requisição. Roda antes do Spring Security (HIGHEST_PRECEDENCE) para que 401/403
- * também apareçam com o mesmo id.
+ * Publica um {@code requestId} no MDC, para filtrar o log por requisição, e registra o resultado de cada
+ * requisição de API: falhas (4xx/5xx) e requisições lentas sobem de nível, as bem-sucedidas ficam em DEBUG
+ * porque as alterações já são registradas pelos serviços. Roda antes do Spring Security
+ * (HIGHEST_PRECEDENCE) para que 401/403 também apareçam com o mesmo id.
  */
 @Slf4j
 @Component
@@ -34,11 +34,6 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
 
     /** Acima disso, a requisição é registrada como lenta, para investigação. */
     private static final long SLOW_REQUEST_THRESHOLD_MS = 2000;
-
-    /** Endpoints de polling (o contador de notificações roda a cada 30s): DEBUG quando ok, WARN/ERROR em falha. */
-    private static final Set<String> POLLING_PATHS = Set.of(
-            "/api/notifications/unread-count"
-    );
 
     @Override
     protected void doFilterInternal(
@@ -83,10 +78,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             log.warn("{} {} -> {} ({}ms)", method, path, status, durationMs);
         } else if (durationMs >= SLOW_REQUEST_THRESHOLD_MS) {
             log.warn("{} {} -> {} ({}ms) - slow request", method, path, status, durationMs);
-        } else if (POLLING_PATHS.contains(path)) {
-            log.debug("{} {} -> {} ({}ms)", method, path, status, durationMs);
         } else {
-            log.info("{} {} -> {} ({}ms)", method, path, status, durationMs);
+            log.debug("{} {} -> {} ({}ms)", method, path, status, durationMs);
         }
     }
 

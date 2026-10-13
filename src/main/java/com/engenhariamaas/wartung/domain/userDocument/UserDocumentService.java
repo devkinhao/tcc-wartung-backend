@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.userDocument.dto.response.UserDocumentR
 import com.engenhariamaas.wartung.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserDocumentService {
@@ -46,6 +48,9 @@ public class UserDocumentService {
         UserDocument document = findOwnedOrThrow(user, id);
 
         documentRepository.delete(document);
+
+        // O arquivo não é recuperável, então a exclusão fica registrada.
+        log.info("User document DELETED: '{}' (id={})", document.getName(), id);
     }
 
     @Transactional(readOnly = true)
@@ -95,6 +100,8 @@ public class UserDocumentService {
         document.setUploadDate(LocalDateTime.now());
 
         documentRepository.save(document);
+
+        log.info("User document uploaded: '{}' (id={}, {} bytes)", document.getName(), document.getId(), document.getSize());
         return new UserDocumentResponseDTO(document);
     }
 

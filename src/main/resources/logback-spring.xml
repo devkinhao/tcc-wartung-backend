@@ -17,6 +17,9 @@
     -->
     <property name="LOG_LEVEL_APP" value="${LOG_LEVEL_APP:-INFO}"/>
 
+    <!-- Dias anteriores a hoje que ficam guardados (um arquivo por dia). Com o de hoje, sao no maximo 5 arquivos. -->
+    <property name="LOG_HISTORY_DAYS" value="${LOG_HISTORY_DAYS:-4}"/>
+
     <!--
         requestId e user vem do MDC, preenchidos por RequestLoggingFilter/JwtAuthenticationFilter.
         Permitem seguir todas as linhas de uma mesma requisicao e saber quem a disparou.
@@ -24,34 +27,19 @@
     <property name="LOG_PATTERN"
               value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] [%X{user:-}] %logger{36} - %msg%n"/>
 
+    <!--
+        Um arquivo de texto por dia, wartung-AAAA-MM-DD.log, mantendo no maximo 5 (hoje e os 4 dias
+        anteriores). Erros ficam no mesmo arquivo, no nivel ERROR. Sem a tag <file>, o proprio arquivo do dia
+        ja nasce com a data no nome: a troca de dia nao depende de o servico estar ligado a meia-noite.
+        cleanHistoryOnStart apaga os mais antigos ao iniciar, pelo mesmo motivo.
+    -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/wartung.log</file>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_PATH}/wartung-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <!-- Rotaciona por dia e por tamanho, para um dia movimentado nao gerar um arquivo gigante. -->
-            <maxFileSize>10MB</maxFileSize>
-            <maxHistory>30</maxHistory>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/wartung-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>${LOG_HISTORY_DAYS}</maxHistory>
+            <cleanHistoryOnStart>true</cleanHistoryOnStart>
             <!-- Teto de espaco: a maquina do cliente roda sem monitoramento; os arquivos mais antigos sao descartados. -->
             <totalSizeCap>500MB</totalSizeCap>
-        </rollingPolicy>
-        <encoder>
-            <pattern>${LOG_PATTERN}</pattern>
-        </encoder>
-    </appender>
-
-    <!-- Log separado so de erros: pequeno, responde "o que quebrou?" sem garimpar o principal. -->
-    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/wartung-error.log</file>
-        <filter class="ch.qos.logback.classic.filter.LevelFilter">
-            <level>ERROR</level>
-            <onMatch>ACCEPT</onMatch>
-            <onMismatch>DENY</onMismatch>
-        </filter>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_PATH}/wartung-error-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxFileSize>10MB</maxFileSize>
-            <maxHistory>90</maxHistory>
-            <totalSizeCap>200MB</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>${LOG_PATTERN}</pattern>
@@ -66,12 +54,6 @@
         <queueSize>512</queueSize>
         <discardingThreshold>0</discardingThreshold>
         <appender-ref ref="FILE"/>
-    </appender>
-
-    <appender name="ASYNC_ERROR_FILE" class="ch.qos.logback.classic.AsyncAppender">
-        <queueSize>256</queueSize>
-        <discardingThreshold>0</discardingThreshold>
-        <appender-ref ref="ERROR_FILE"/>
     </appender>
 
     <logger name="com.engenhariamaas.wartung" level="${LOG_LEVEL_APP}"/>
@@ -92,7 +74,6 @@
     <springProfile name="prod">
         <root level="INFO">
             <appender-ref ref="ASYNC_FILE"/>
-            <appender-ref ref="ASYNC_ERROR_FILE"/>
         </root>
     </springProfile>
 
@@ -111,7 +92,6 @@
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
-            <appender-ref ref="ASYNC_ERROR_FILE"/>
         </root>
     </springProfile>
 

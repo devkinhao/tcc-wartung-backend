@@ -10,12 +10,14 @@ import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderUpdateRequ
 import com.engenhariamaas.wartung.domain.reminder.dto.response.ReminderResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReminderService {
@@ -80,6 +82,11 @@ public class ReminderService {
         reminder.setInspection(inspection);
 
         reminderRepository.save(reminder);
+
+        log.info("Reminder created: id={}, due {}{}, customer id={}, inspection id={}",
+                reminder.getId(), reminder.getDueDate(),
+                reminder.getDueTime() != null ? " " + reminder.getDueTime() : "",
+                customer != null ? customer.getId() : null, inspection != null ? inspection.getId() : null);
         return toDTO(reminder);
     }
 
@@ -108,6 +115,8 @@ public class ReminderService {
         Reminder reminder = findOrThrow(id);
         reminder.setDone(true);
         reminder.setCompletedAt(LocalDateTime.now());
+
+        log.info("Reminder id={} completed", id);
         return toDTO(reminder);
     }
 
@@ -121,7 +130,11 @@ public class ReminderService {
 
     @Transactional
     public void delete(Long id) {
-        reminderRepository.delete(findOrThrow(id));
+        Reminder reminder = findOrThrow(id);
+        reminderRepository.delete(reminder);
+
+        // O lembrete não é recuperável, então a exclusão fica registrada.
+        log.info("Reminder DELETED: id={}, due {}, done={}", id, reminder.getDueDate(), reminder.getDone());
     }
 
     private void requireCustomerActive(Customer customer) {

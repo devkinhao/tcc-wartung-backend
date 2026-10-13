@@ -9,12 +9,6 @@
 #   JWT_SECRET       (obrigatório, sem default - use uma string aleatória forte, ex: openssl rand -hex 32)
 #   JWT_EXPIRATION   (opcional, default: 28800000 = 8h, em milissegundos)
 #   CORS_ALLOWED_ORIGINS (opcional, default: http://localhost:5173 - lista separada por vírgula em produção)
-#   MAIL_HOST        (opcional - só usado para semear a configuração de e-mail no primeiro
-#                     deploy, ex: smtp.gmail.com; depois disso, edite em /configurations/email)
-#   MAIL_PORT        (opcional, default: 587 - mesmo uso de semente inicial acima)
-#   MAIL_USERNAME    (opcional, usuário SMTP - mesmo uso de semente inicial acima)
-#   MAIL_PASSWORD    (opcional, senha/app-password SMTP - mesmo uso de semente inicial acima)
-#   MAIL_FROM        (opcional, default: MAIL_USERNAME - mesmo uso de semente inicial acima)
 #   FRONTEND_URL     (opcional, default: http://localhost:5173 - usado para montar o link de redefinição de senha)
 #
 # Exemplo (PowerShell, sessão atual):

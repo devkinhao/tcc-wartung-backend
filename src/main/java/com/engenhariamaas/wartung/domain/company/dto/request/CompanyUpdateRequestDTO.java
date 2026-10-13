@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.company.dto.request;
 
 import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
+import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
@@ -35,5 +36,13 @@ public record CompanyUpdateRequestDTO(
         @Email @Size(max = 75)
         String email
 ) {
+
+    /** Campo opcional em branco é gravado como vazio, para não ficar apenas um espaço no banco. */
+    public CompanyUpdateRequestDTO {
+        fantasyName = StringUtils.blankToNull(fantasyName);
+        phone = StringUtils.blankToNull(phone);
+        mobilePhone = StringUtils.blankToNull(mobilePhone);
+        email = StringUtils.blankToNull(email);
+    }
 }
 

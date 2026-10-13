@@ -2,6 +2,7 @@ package com.engenhariamaas.wartung.domain.customer.dto.request;
 
 import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -30,4 +31,12 @@ public record CustomerCreateRequestDTO(String fantasyName,
                                        @NotNull AbvtexSealType abvtexSeal,
                                        @NotNull @Valid AddressRequestDTO address
                                  ) {
+
+    /** Campo opcional em branco é gravado como vazio, para não ficar apenas um espaço no banco. */
+    public CustomerCreateRequestDTO {
+        fantasyName = StringUtils.blankToNull(fantasyName);
+        phone = StringUtils.blankToNull(phone);
+        mobilePhone = StringUtils.blankToNull(mobilePhone);
+        email = StringUtils.blankToNull(email);
+    }
 }

@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.customer.dto.request;
 
+import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 
@@ -15,4 +16,11 @@ public record CustomerUpdateContactsRequestDTO(@Pattern(
                                                String mobilePhone,
                                                @Email String email
                                  ) {
+
+    /** Campo opcional em branco é gravado como vazio, para não ficar apenas um espaço no banco. */
+    public CustomerUpdateContactsRequestDTO {
+        phone = StringUtils.blankToNull(phone);
+        mobilePhone = StringUtils.blankToNull(mobilePhone);
+        email = StringUtils.blankToNull(email);
+    }
 }

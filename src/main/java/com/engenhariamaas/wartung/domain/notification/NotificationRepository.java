@@ -5,6 +5,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
@@ -15,4 +17,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     long countByUserIdAndReadFalse(Long userId);
 
     boolean existsByReferenceIdAndTypeAndUserId(Long referenceId, NotificationType type, Long userId);
+
+    boolean existsByReferenceIdAndTypeAndUserIdAndCreatedAtAfter(Long referenceId, NotificationType type, Long userId,
+                                                                 LocalDateTime createdAt);
 }

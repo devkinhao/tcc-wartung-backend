@@ -4,6 +4,7 @@ import com.engenhariamaas.wartung.domain.config.ConfigNames;
 import com.engenhariamaas.wartung.domain.config.ConfigurationService;
 import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
+import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.reminder.Reminder;
 import com.engenhariamaas.wartung.domain.reminder.ReminderRepository;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -29,6 +32,15 @@ public class NotificationScheduler {
 
     /** DES_MENSAGEM é varchar(500), mesmo limite do texto do lembrete. */
     private static final int MESSAGE_MAX_LENGTH = 500;
+
+    /** Dias antes do vencimento do aviso final, gerado só quando a janela de alerta é maior que isso. */
+    private static final int FINAL_WARNING_DAYS = 7;
+
+    /** Dias após avisar o cliente, sem agendar o serviço, para o acompanhamento ser considerado parado. */
+    private static final int FOLLOW_UP_STALLED_DAYS = 7;
+
+    /** Aviso de uma inspeção e o dia em que o evento correspondente ocorre. */
+    private record InspectionAlert(NotificationType type, LocalDate eventDate) {}
 
     private final InspectionRepository inspectionRepository;
     private final ReminderRepository reminderRepository;
@@ -61,21 +73,18 @@ public class NotificationScheduler {
 
         for (Inspection inspection : inspections) {
 
-            NotificationType type = inspection.getExpirationDate().isBefore(today)
-                    ? NotificationType.INSPECTION_EXPIRED
-                    : NotificationType.INSPECTION_NEAR_EXPIRATION;
+            for (InspectionAlert alert : alertsOf(inspection, today, alertDays)) {
 
-            LocalDate alertStart = inspection.getExpirationDate().minusDays(alertDays);
+                for (User user : recipients) {
 
-            for (User user : recipients) {
+                    // Quem entrou depois do evento não recebe o aviso retroativo.
+                    if (user.getCreatedAt().toLocalDate().isAfter(alert.eventDate())) {
+                        continue;
+                    }
 
-                // Quem entrou depois do início da janela de alerta não recebe o aviso retroativo.
-                if (user.getCreatedAt().toLocalDate().isAfter(alertStart)) {
-                    continue;
-                }
-
-                if (notifyIfNotDuplicated(inspection, type, user)) {
-                    created++;
+                    if (notifyIfNotDuplicated(inspection, alert.type(), user)) {
+                        created++;
+                    }
                 }
             }
         }
@@ -91,14 +100,16 @@ public class NotificationScheduler {
         }
     }
 
-    @Scheduled(cron = "0 0 * * * *")
+    /** Roda a cada minuto para avisar que o lembrete venceu no horário marcado; sem horário, vence no fim do dia. */
+    @Scheduled(cron = "0 * * * * *")
     @Transactional
     public void generateReminderNotifications() {
 
         long startedAt = System.currentTimeMillis();
 
         int alertDays = configurationService.getIntValue(ConfigNames.REMINDER_ALERT_DAYS);
-        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
         LocalDate alertThreshold = today.plusDays(alertDays);
 
         List<Reminder> reminders = reminderRepository.findDueForAlert(alertThreshold);
@@ -113,17 +124,14 @@ public class NotificationScheduler {
 
         for (Reminder reminder : reminders) {
 
-            // A consulta traz todos os vencidos; só notifica perto da data do lembrete.
-            LocalDate alertStart = reminder.getDueDate().minusDays(alertDays);
-
             for (User user : recipients) {
 
-                // Quem entrou depois do início da janela de alerta não recebe o aviso retroativo.
-                if (user.getCreatedAt().toLocalDate().isAfter(alertStart)) {
+                // Quem entrou depois da criação do lembrete não recebe o aviso retroativo.
+                if (user.getCreatedAt().isAfter(reminder.getCreatedAt())) {
                     continue;
                 }
 
-                if (notifyIfNotDuplicated(reminder, user, today)) {
+                if (notifyIfNotDuplicated(reminder, user, now)) {
                     created++;
                 }
             }
@@ -141,8 +149,8 @@ public class NotificationScheduler {
     }
 
     /** @return true se uma notificação foi criada; false se já existia. */
-    private boolean notifyIfNotDuplicated(Reminder reminder, User user, LocalDate today) {
-        boolean overdue = reminder.getDueDate().isBefore(today);
+    private boolean notifyIfNotDuplicated(Reminder reminder, User user, LocalDateTime now) {
+        boolean overdue = isOverdue(reminder, now);
         NotificationType type = overdue ? NotificationType.REMINDER_OVERDUE : NotificationType.REMINDER_DUE_SOON;
 
         boolean alreadyNotified = notificationRepository
@@ -157,6 +165,16 @@ public class NotificationScheduler {
 
         notificationService.create(user.getId(), type, title, message, reminder.getId());
         return true;
+    }
+
+    /** Vencido no horário marcado, ou no dia seguinte quando não há horário. */
+    private static boolean isOverdue(Reminder reminder, LocalDateTime now) {
+        if (reminder.getDueDate().isBefore(now.toLocalDate())) {
+            return true;
+        }
+        return reminder.getDueDate().isEqual(now.toLocalDate())
+                && reminder.getDueTime() != null
+                && !reminder.getDueTime().isAfter(now.toLocalTime());
     }
 
     /** Até 3 linhas (texto, empresa/serviço, vencimento) para caber na prévia do menu; o texto é cortado para respeitar a coluna. */
@@ -192,24 +210,66 @@ public class NotificationScheduler {
         return serviceTypeName != null ? customer.getLegalName() + " · " + serviceTypeName : customer.getLegalName();
     }
 
+    /**
+     * Avisos que a inspeção merece hoje, cada um com o dia do seu evento: o início da janela de alerta,
+     * o aviso final, o vencimento e o dia em que o acompanhamento passou a ser considerado parado.
+     */
+    private static List<InspectionAlert> alertsOf(Inspection inspection, LocalDate today, int alertDays) {
+        LocalDate expirationDate = inspection.getExpirationDate();
+        List<InspectionAlert> alerts = new ArrayList<>();
+
+        if (expirationDate.isBefore(today)) {
+            alerts.add(new InspectionAlert(NotificationType.INSPECTION_EXPIRED, expirationDate));
+        } else {
+            alerts.add(new InspectionAlert(
+                    NotificationType.INSPECTION_NEAR_EXPIRATION, expirationDate.minusDays(alertDays)));
+
+            if (FINAL_WARNING_DAYS < alertDays && !expirationDate.isAfter(today.plusDays(FINAL_WARNING_DAYS))) {
+                alerts.add(new InspectionAlert(
+                        NotificationType.INSPECTION_FINAL_WARNING, expirationDate.minusDays(FINAL_WARNING_DAYS)));
+            }
+        }
+
+        LocalDate notifiedDate = inspection.getCustomerNotifiedDate();
+        if (inspection.getFollowUpStatus() == InspectionFollowUpStatus.CUSTOMER_NOTIFIED && notifiedDate != null) {
+            LocalDate stalledDate = notifiedDate.plusDays(FOLLOW_UP_STALLED_DAYS);
+            if (!stalledDate.isAfter(today)) {
+                alerts.add(new InspectionAlert(NotificationType.INSPECTION_FOLLOW_UP_STALLED, stalledDate));
+            }
+        }
+
+        return alerts;
+    }
+
     /** @return true se uma notificação foi criada; false se já existia. */
     private boolean notifyIfNotDuplicated(Inspection inspection, NotificationType type, User user) {
-        boolean alreadyNotified = notificationRepository
-                .existsByReferenceIdAndTypeAndUserId(inspection.getId(), type, user.getId());
+        // O acompanhamento parado pode se repetir se o cliente for avisado de novo; vale o aviso feito após o último contato.
+        boolean alreadyNotified = type == NotificationType.INSPECTION_FOLLOW_UP_STALLED
+                ? notificationRepository.existsByReferenceIdAndTypeAndUserIdAndCreatedAtAfter(
+                        inspection.getId(), type, user.getId(), inspection.getCustomerNotifiedDate().atStartOfDay())
+                : notificationRepository.existsByReferenceIdAndTypeAndUserId(inspection.getId(), type, user.getId());
 
         if (alreadyNotified) {
             return false;
         }
 
-        boolean overdue = type == NotificationType.INSPECTION_EXPIRED;
+        String company = "%s · %s".formatted(
+                inspection.getCustomer().getLegalName(), inspection.getServiceType().getName());
+        String expiration = inspection.getExpirationDate().format(DATE_FORMATTER);
 
-        String title = overdue ? "Inspeção vencida" : "Inspeção próxima do vencimento";
+        String title = switch (type) {
+            case INSPECTION_EXPIRED -> "Inspeção vencida";
+            case INSPECTION_FINAL_WARNING -> "Inspeção vence em até %d dias".formatted(FINAL_WARNING_DAYS);
+            case INSPECTION_FOLLOW_UP_STALLED -> "Acompanhamento parado";
+            default -> "Inspeção próxima do vencimento";
+        };
 
-        String message = "%s · %s\n%s %s".formatted(
-                inspection.getCustomer().getLegalName(),
-                inspection.getServiceType().getName(),
-                overdue ? "Venceu em" : "Vence em",
-                inspection.getExpirationDate().format(DATE_FORMATTER));
+        String message = switch (type) {
+            case INSPECTION_EXPIRED -> "%s\nVenceu em %s".formatted(company, expiration);
+            case INSPECTION_FOLLOW_UP_STALLED -> "%s\nCliente avisado em %s, sem agendamento".formatted(
+                    company, inspection.getCustomerNotifiedDate().format(DATE_FORMATTER));
+            default -> "%s\nVence em %s".formatted(company, expiration);
+        };
 
         notificationService.create(user.getId(), type, title, message, inspection.getId());
         return true;

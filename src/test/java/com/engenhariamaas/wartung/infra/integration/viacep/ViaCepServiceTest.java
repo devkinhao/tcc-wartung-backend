@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.infra.integration.viacep;
 import com.engenhariamaas.wartung.controllers.integration.viacep.dto.ViaCepResponseDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.infra.integration.viacep.dto.ViaCepApiResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,20 @@ class ViaCepServiceTest {
         assertThatThrownBy(() -> viaCepService.findAddressByCep("00000000"))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("CEP not found");
+    }
+
+    @Test
+    void findAddressByCepShouldRejectACepOfACityThatIsNotRegistered() {
+        ViaCepApiResponseDTO viaCep = new ViaCepApiResponseDTO(
+                "88801-000", "Street", "Complement", "Neighborhood", "Criciuma", "SC", "4204608", false
+        );
+
+        when(viaCepClient.findByCep("88801000")).thenReturn(viaCep);
+        when(cityRepository.findByIbgeCode(4204608)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> viaCepService.findAddressByCep("88801000"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("not registered");
     }
 
     @Test

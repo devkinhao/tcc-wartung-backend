@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.infra.integration.viacep;
 import com.engenhariamaas.wartung.controllers.integration.viacep.dto.ViaCepResponseDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.infra.integration.viacep.dto.ViaCepApiResponseDTO;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -26,11 +27,9 @@ public class ViaCepService {
         int ibgeCode = Integer.parseInt(viaCep.ibgeCode());
 
         City city = cityRepository.findByIbgeCode(ibgeCode)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "City not found for IBGE code " + ibgeCode
-                        )
-                );
+                .orElseThrow(() -> new BusinessException(
+                        "The ZIP code belongs to a city that is not registered (IBGE code " + ibgeCode + ")",
+                        "CEP_CITY_NOT_REGISTERED"));
 
         return new ViaCepResponseDTO(viaCep.street(), viaCep.complement(), viaCep.neighborhood(), viaCep.cep(), city.getId());
     }

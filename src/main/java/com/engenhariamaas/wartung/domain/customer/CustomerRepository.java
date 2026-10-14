@@ -7,10 +7,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     boolean existsByCnpj(String cnpj);
+
+    @Query("SELECT c.id AS id, c.cnpj AS cnpj, c.legalName AS legalName, c.abvtexSeal AS abvtexSeal FROM Customer c")
+    List<CustomerSealProjection> findAllSeals();
 
     @Query(
             value = """

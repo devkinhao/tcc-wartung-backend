@@ -159,6 +159,13 @@
 			<version>8.10.1</version>
 		</dependency>
 
+		<!-- Leitura do PDF da lista de empresas da ABVTEX -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.4</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>

@@ -1,0 +1,342 @@
+package com.engenhariamaas.wartung.domain.abvtex;
+
+import com.engenhariamaas.wartung.controllers.integration.receitaws.dto.ReceitaWsResponseDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO.NewCompany;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO.SealChange;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.FailedCompany;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.FailureReason;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.ImportedCompany;
+import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
+import com.engenhariamaas.wartung.domain.city.City;
+import com.engenhariamaas.wartung.domain.city.CityRepository;
+import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
+import com.engenhariamaas.wartung.domain.customer.CustomerSealProjection;
+import com.engenhariamaas.wartung.domain.customer.CustomerService;
+import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerDetailResponseDTO;
+import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
+import com.engenhariamaas.wartung.domain.notification.NotificationService;
+import com.engenhariamaas.wartung.domain.notification.NotificationType;
+import com.engenhariamaas.wartung.infra.integration.abvtex.AbvtexEntry;
+import com.engenhariamaas.wartung.infra.integration.abvtex.AbvtexListClient;
+import com.engenhariamaas.wartung.infra.integration.abvtex.AbvtexListParser;
+import com.engenhariamaas.wartung.infra.integration.receitaws.ReceitaWsService;
+import jakarta.annotation.PreDestroy;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+
+import java.text.Normalizer;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * Mantém as empresas do sistema alinhadas à lista da ABVTEX: atualiza o selo de quem já está cadastrado, zera o
+ * selo de quem saiu da lista e cadastra, como não cliente, as empresas novas das cidades que o sistema atende.
+ * Os dados das empresas novas vêm da ReceitaWS, que aceita poucas consultas por minuto, então o cadastro
+ * acontece em segundo plano e o andamento fica disponível em {@link #status()}.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AbvtexImportService {
+
+    /** O PDF tem milhares de empresas; bem abaixo disso a leitura falhou e nada deve ser alterado. */
+    private static final int MIN_ENTRIES = 1000;
+
+    /** A ReceitaWS gratuita aceita 3 consultas por minuto. */
+    private static final Duration REQUEST_INTERVAL = Duration.ofSeconds(21);
+
+    private static final Duration RATE_LIMIT_WAIT = Duration.ofMinutes(1);
+
+    private final AbvtexListClient listClient;
+    private final AbvtexListParser listParser;
+    private final CustomerRepository customerRepository;
+    private final CityRepository cityRepository;
+    private final CustomerService customerService;
+    private final ReceitaWsService receitaWsService;
+    private final NotificationService notificationService;
+
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private final AtomicReference<AbvtexImportStatusDTO> status = new AtomicReference<>(AbvtexImportStatusDTO.idle());
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "abvtex-import");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    @PreDestroy
+    void shutdown() {
+        executor.shutdownNow();
+    }
+
+    public AbvtexImportStatusDTO status() {
+        return status.get();
+    }
+
+    /** Compara a lista atual com o banco, sem alterar nada. */
+    public AbvtexImportPreviewDTO preview() {
+        List<AbvtexEntry> entries = readList();
+        List<CustomerSealProjection> customers = customerRepository.findAllSeals();
+        Map<String, AbvtexEntry> byCnpj = new HashMap<>();
+        entries.forEach(entry -> byCnpj.put(entry.cnpj(), entry));
+
+        List<SealChange> sealUpdates = customers.stream()
+                .filter(customer -> byCnpj.containsKey(digitsOf(customer.getCnpj())))
+                .filter(customer -> byCnpj.get(digitsOf(customer.getCnpj())).seal() != null)
+                .filter(customer -> currentSealOf(customer) != byCnpj.get(digitsOf(customer.getCnpj())).seal())
+                .map(customer -> sealChange(customer, byCnpj.get(digitsOf(customer.getCnpj())).seal()))
+                .toList();
+
+        List<SealChange> removedFromList = customers.stream()
+                .filter(customer -> !byCnpj.containsKey(digitsOf(customer.getCnpj())))
+                .filter(customer -> currentSealOf(customer) != AbvtexSealType.NAO_POSSUI)
+                .map(customer -> sealChange(customer, AbvtexSealType.NAO_POSSUI))
+                .toList();
+
+        return new AbvtexImportPreviewDTO(sealUpdates, removedFromList,
+                newCompaniesOf(entries, customers));
+    }
+
+    /**
+     * Atualiza os selos de imediato e cadastra as empresas novas em segundo plano. O plano é refeito aqui, em vez de
+     * confiar no que o usuário viu, para que ele reflita a lista e o banco deste momento.
+     */
+    public AbvtexImportStatusDTO start(Long userId) {
+        if (!running.compareAndSet(false, true)) {
+            throw new BusinessException("An ABVTEX import is already running", "ABVTEX_IMPORT_RUNNING");
+        }
+
+        try {
+            AbvtexImportPreviewDTO plan = preview();
+
+            Map<Long, AbvtexSealType> seals = new HashMap<>();
+            plan.sealUpdates().forEach(change -> seals.put(change.customerId(), change.to()));
+            plan.removedFromList().forEach(change -> seals.put(change.customerId(), change.to()));
+            customerService.updateAbvtexSeals(seals);
+
+            status.set(AbvtexImportStatusDTO.running(
+                    plan.newCompanies().size(), plan.sealUpdates().size(), plan.removedFromList().size()));
+
+            SecurityContext context = SecurityContextHolder.getContext();
+            executor.submit(() -> importNewCompanies(plan.newCompanies(), userId, context));
+        } catch (RuntimeException ex) {
+            running.set(false);
+            throw ex;
+        }
+
+        return status.get();
+    }
+
+    private List<AbvtexEntry> readList() {
+        List<AbvtexEntry> entries;
+        try {
+            entries = listParser.parse(listClient.download());
+        } catch (Exception ex) {
+            log.error("Could not download or read the ABVTEX list", ex);
+            throw new BusinessException("The ABVTEX list could not be read", "ABVTEX_LIST_UNAVAILABLE");
+        }
+
+        if (entries.size() < MIN_ENTRIES) {
+            log.error("ABVTEX list read with only {} entries; the PDF layout may have changed", entries.size());
+            throw new BusinessException("The ABVTEX list could not be read", "ABVTEX_LIST_UNREADABLE");
+        }
+
+        return entries;
+    }
+
+    /** Empresas ainda não cadastradas cujo endereço termina em uma cidade do sistema, do mesmo estado. */
+    private List<NewCompany> newCompaniesOf(List<AbvtexEntry> entries, List<CustomerSealProjection> customers) {
+        java.util.Set<String> registered = new java.util.HashSet<>();
+        customers.forEach(customer -> registered.add(digitsOf(customer.getCnpj())));
+
+        List<City> cities = cityRepository.findAll();
+
+        return entries.stream()
+                .filter(entry -> entry.seal() != null && entry.state() != null)
+                .filter(entry -> !registered.contains(entry.cnpj()))
+                .map(entry -> cityOf(entry, cities)
+                        .map(city -> new NewCompany(formatCnpj(entry.cnpj()), entry.legalName(), city.getName(), city.getId(), entry.seal()))
+                        .orElse(null))
+                .filter(java.util.Objects::nonNull)
+                .toList();
+    }
+
+    private java.util.Optional<City> cityOf(AbvtexEntry entry, List<City> cities) {
+        String address = " " + normalize(entry.address());
+        return cities.stream()
+                .filter(city -> city.getStateAbbreviation().equals(entry.state()))
+                .filter(city -> address.endsWith(" " + normalize(city.getName())))
+                .findFirst();
+    }
+
+    private void importNewCompanies(List<NewCompany> companies, Long userId, SecurityContext context) {
+        SecurityContextHolder.setContext(context);
+        try {
+            for (int i = 0; i < companies.size(); i++) {
+                if (i > 0) {
+                    Thread.sleep(REQUEST_INTERVAL);
+                }
+                importOne(companies.get(i));
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            log.warn("ABVTEX import interrupted");
+        } finally {
+            AbvtexImportStatusDTO result = status.updateAndGet(AbvtexImportStatusDTO::finished);
+            log.info("ABVTEX import finished: {} company(ies) registered, {} failed, {} seal(s) updated, {} removed from the list",
+                    result.imported().size(), result.failed().size(), result.sealsUpdated(), result.sealsRemoved());
+            notifyResult(userId, result);
+            SecurityContextHolder.clearContext();
+            running.set(false);
+        }
+    }
+
+    /** Cadastra a empresa ou registra o motivo de não ter sido possível, sem interromper as demais. */
+    private void importOne(NewCompany company) {
+        try {
+            ReceitaWsResponseDTO data = fetchFromReceita(company.cnpj());
+            CustomerDetailResponseDTO created = customerService.createNonCustomer(requestOf(data, company));
+            status.updateAndGet(current -> current.withImported(new ImportedCompany(
+                    created.id(), created.legalName(), created.cnpj(), company.city())));
+        } catch (ImportFailure ex) {
+            fail(company, ex.reason);
+        } catch (EntityNotFoundException ex) {
+            fail(company, FailureReason.NOT_FOUND_ON_RECEITA);
+        } catch (Exception ex) {
+            log.warn("ABVTEX import could not register {}", company.cnpj(), ex);
+            fail(company, FailureReason.UNAVAILABLE);
+        }
+    }
+
+    private void fail(NewCompany company, FailureReason reason) {
+        log.warn("ABVTEX import skipped {}: {}", company.cnpj(), reason);
+        status.updateAndGet(current -> current.withFailed(
+                new FailedCompany(company.cnpj(), company.legalName(), company.city(), reason)));
+    }
+
+    /** Ao bater no limite da ReceitaWS, espera um minuto e tenta uma vez mais. */
+    private ReceitaWsResponseDTO fetchFromReceita(String cnpj) throws InterruptedException {
+        try {
+            return receitaWsService.findByCnpj(cnpj);
+        } catch (HttpClientErrorException.TooManyRequests ex) {
+            log.warn("ReceitaWS rate limit reached; waiting before retrying {}", cnpj);
+            Thread.sleep(RATE_LIMIT_WAIT);
+            return receitaWsService.findByCnpj(cnpj);
+        }
+    }
+
+    /** Quando o CEP da Receita não resolve a cidade, vale a cidade do endereço da lista, que já é uma cidade do sistema. */
+    private CustomerCreateRequestDTO requestOf(ReceitaWsResponseDTO data, NewCompany company) {
+        String zipCode = formatZipCode(data.zipCode());
+
+        if (data.street() == null || data.street().isBlank()) {
+            throw new ImportFailure(FailureReason.MISSING_STREET);
+        }
+        if (zipCode == null) {
+            throw new ImportFailure(FailureReason.INVALID_ZIP_CODE);
+        }
+
+        String phoneDigits = withNinthDigit(digitsOf(firstPhoneOf(data.phone())));
+
+        return new CustomerCreateRequestDTO(
+                data.fantasyName(),
+                data.legalName() != null && !data.legalName().isBlank() ? data.legalName() : company.legalName(),
+                company.cnpj(),
+                phoneDigits.length() == 10 ? formatPhone(phoneDigits) : null,
+                phoneDigits.length() == 11 ? formatMobile(phoneDigits) : null,
+                data.email(),
+                company.seal(),
+                new AddressRequestDTO(data.street(), data.complement(), data.neighborhood(), data.number(),
+                        zipCode, data.cityId() != null ? data.cityId() : company.cityId()));
+    }
+
+    private void notifyResult(Long userId, AbvtexImportStatusDTO result) {
+        try {
+            notificationService.create(userId, NotificationType.ABVTEX_IMPORT_FINISHED,
+                    "Importação da ABVTEX concluída",
+                    "%d empresa(s) cadastrada(s), %d selo(s) atualizado(s) e %d fora da lista; %d falha(s)."
+                            .formatted(result.imported().size(), result.sealsUpdated(), result.sealsRemoved(),
+                                    result.failed().size()),
+                    null);
+        } catch (Exception ex) {
+            log.error("Failed to notify user {} about the ABVTEX import", userId, ex);
+        }
+    }
+
+    /** Empresa que a Receita devolveu sem o que o cadastro exige, com o motivo para o resumo. */
+    private static class ImportFailure extends RuntimeException {
+
+        private final FailureReason reason;
+
+        ImportFailure(FailureReason reason) {
+            super(reason.name());
+            this.reason = reason;
+        }
+    }
+
+    private static SealChange sealChange(CustomerSealProjection customer, AbvtexSealType to) {
+        return new SealChange(customer.getId(), customer.getLegalName(), customer.getCnpj(),
+                currentSealOf(customer), to);
+    }
+
+    /** Empresa sem selo gravado conta como NAO_POSSUI, como a listagem já faz. */
+    private static AbvtexSealType currentSealOf(CustomerSealProjection customer) {
+        return customer.getAbvtexSeal() != null ? customer.getAbvtexSeal() : AbvtexSealType.NAO_POSSUI;
+    }
+
+    private static String firstPhoneOf(String phones) {
+        return phones == null ? "" : phones.split("/")[0];
+    }
+
+    /** Celular antigo, de 8 dígitos (começa em 6 a 9), ganha o nono dígito; telefone fixo começa em 2 a 5. */
+    private static String withNinthDigit(String digits) {
+        return digits.length() == 10 && digits.charAt(2) >= '6'
+                ? digits.substring(0, 2) + "9" + digits.substring(2)
+                : digits;
+    }
+
+    private static String digitsOf(String text) {
+        return text == null ? "" : text.replaceAll("\\D", "");
+    }
+
+    private static String formatCnpj(String digits) {
+        return "%s.%s.%s/%s-%s".formatted(digits.substring(0, 2), digits.substring(2, 5), digits.substring(5, 8),
+                digits.substring(8, 12), digits.substring(12));
+    }
+
+    private static String formatZipCode(String zipCode) {
+        String digits = digitsOf(zipCode);
+        return digits.length() == 8 ? digits.substring(0, 5) + "-" + digits.substring(5) : null;
+    }
+
+    private static String formatPhone(String digits) {
+        return "(%s) %s-%s".formatted(digits.substring(0, 2), digits.substring(2, 6), digits.substring(6));
+    }
+
+    private static String formatMobile(String digits) {
+        return "(%s) %s-%s".formatted(digits.substring(0, 2), digits.substring(2, 7), digits.substring(7));
+    }
+
+    /** Minúsculas, sem acento e sem pontuação, para comparar a cidade do PDF (sem acento) com a do banco. */
+    private static String normalize(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .replaceAll("[^a-z0-9]+", " ")
+                .strip();
+    }
+}

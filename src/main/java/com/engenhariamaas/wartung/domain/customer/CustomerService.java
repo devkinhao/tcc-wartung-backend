@@ -24,6 +24,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -62,11 +64,30 @@ public class CustomerService {
 
     @Transactional
     public CustomerDetailResponseDTO create(CustomerCreateRequestDTO dto) {
+        return register(dto, true);
+    }
+
+    /** Cadastra uma empresa que ainda não é cliente, como as que vêm da lista da ABVTEX. */
+    @Transactional
+    public CustomerDetailResponseDTO createNonCustomer(CustomerCreateRequestDTO dto) {
+        return register(dto, false);
+    }
+
+    @Transactional
+    public void updateAbvtexSeals(Map<Long, AbvtexSealType> sealsById) {
+        customerRepository.findAllById(sealsById.keySet())
+                .forEach(customer -> customer.setAbvtexSeal(sealsById.get(customer.getId())));
+
+        log.info("ABVTEX seal updated for {} company(ies)", sealsById.size());
+    }
+
+    private CustomerDetailResponseDTO register(CustomerCreateRequestDTO dto, boolean isCustomer) {
         if (customerRepository.existsByCnpj(dto.cnpj())) {
             throw new BusinessException("CNPJ already exists", "CNPJ_ALREADY_EXISTS");
         }
 
         Customer customer = createEntityFromDto(dto);
+        customer.setIsCustomer(isCustomer);
         customerRepository.save(customer);
 
         log.info("Company registered: '{}' (id={}, CNPJ {})",

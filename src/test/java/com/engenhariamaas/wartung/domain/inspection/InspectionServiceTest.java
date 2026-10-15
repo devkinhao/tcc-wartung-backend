@@ -12,6 +12,7 @@ import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionUpdate
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
@@ -544,6 +545,8 @@ class InspectionServiceTest {
         assertThat(first.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
         assertThat(second.getIsActive()).isFalse();
         assertThat(second.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CUSTOMER_INACTIVATED);
+        verify(reminderService).deletePendingByInspectionId(1L);
+        verify(reminderService).deletePendingByInspectionId(2L);
     }
 
     @Test
@@ -567,6 +570,7 @@ class InspectionServiceTest {
         assertThat(inspection.getDeactivationReason()).isEqualTo(InspectionDeactivationReason.CLIENT_DECLINED);
         assertThat(customer.getIsCustomer()).isTrue();
         assertThat(customer.getIsActive()).isTrue();
+        verify(reminderService).deletePendingByInspectionId(1L);
         verify(inspectionRepository, never()).findByCustomerIdAndIsActiveTrue(anyLong());
         verify(customerRepository, never()).save(any());
     }
@@ -684,6 +688,7 @@ class InspectionServiceTest {
         assertThat(captor.getValue().getModel()).isEqualTo("MODELO Y");
         assertThat(captor.getValue().getNotes()).isEqualTo("OBS");
         assertThat(captor.getValue().getCapacity()).isEqualTo("10cv");
+        verify(reminderService).deletePendingByInspectionId(1L);
     }
 
     private Inspection followableInspection() {
@@ -714,6 +719,7 @@ class InspectionServiceTest {
 
         assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
         assertThat(inspection.getCustomerNotifiedDate()).isEqualTo(LocalDate.now());
+        verify(reminderService).completeDueContactByInspectionId(1L);
     }
 
     @Test
@@ -743,6 +749,8 @@ class InspectionServiceTest {
         assertThat(captor.getValue().dueTime()).isEqualTo(LocalTime.of(14, 0));
         assertThat(captor.getValue().customerId()).isEqualTo(7L);
         assertThat(captor.getValue().inspectionId()).isEqualTo(1L);
+        assertThat(captor.getValue().kind()).isEqualTo(ReminderKind.SERVICE);
+        verify(reminderService).deletePendingByInspectionIdAndKinds(1L, List.of(ReminderKind.CONTACT));
         assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.SERVICE_SCHEDULED);
     }
 
@@ -768,6 +776,8 @@ class InspectionServiceTest {
         inspectionService.markServiceDone(1L);
 
         assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.SERVICE_DONE);
+        verify(reminderService).deletePendingByInspectionIdAndKinds(
+                1L, List.of(ReminderKind.SERVICE, ReminderKind.CONTACT));
     }
 
     @Test
@@ -799,6 +809,86 @@ class InspectionServiceTest {
         verifyNoInteractions(reminderService);
     }
 
+    private Inspection scheduledInspection(LocalDate notifiedDate) {
+        Customer customer = new Customer();
+        customer.setId(7L);
+        customer.setIsActive(true);
+
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(true);
+        inspection.setCustomer(customer);
+        inspection.setServiceType(new ServiceType(1L, "Service", null));
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_SCHEDULED);
+        inspection.setCustomerNotifiedDate(notifiedDate);
+        return inspection;
+    }
+
+    @Test
+    void cancelScheduleShouldDeleteTheServiceReminderAndGoBackToCustomerNotified() {
+        Inspection inspection = scheduledInspection(LocalDate.now().minusDays(2));
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.cancelSchedule(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        verify(reminderService).deleteServiceReminderByInspectionId(1L);
+    }
+
+    @Test
+    void cancelScheduleShouldGoBackToNoFollowUpWhenTheCustomerWasNeverNotified() {
+        Inspection inspection = scheduledInspection(null);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.cancelSchedule(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.NO_FOLLOW_UP);
+    }
+
+    @Test
+    void undoServiceDoneShouldGoBackToCustomerNotifiedWhenTheCustomerWasNotified() {
+        Inspection inspection = scheduledInspection(LocalDate.now().minusDays(3));
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_DONE);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.undoServiceDone(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+    }
+
+    @Test
+    void undoServiceDoneShouldGoBackToNoFollowUpWhenTheCustomerWasNeverNotified() {
+        Inspection inspection = scheduledInspection(null);
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_DONE);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.undoServiceDone(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.NO_FOLLOW_UP);
+    }
+
+    @Test
+    void undoServiceDoneShouldDoNothingWhenTheServiceIsNotDone() {
+        Inspection inspection = scheduledInspection(null);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.undoServiceDone(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.SERVICE_SCHEDULED);
+    }
+
+    @Test
+    void cancelScheduleShouldDoNothingWhenTheServiceIsNotScheduled() {
+        Inspection inspection = scheduledInspection(null);
+        inspection.setFollowUpStatus(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+
+        inspectionService.cancelSchedule(1L);
+
+        assertThat(inspection.getFollowUpStatus()).isEqualTo(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
+        verifyNoInteractions(reminderService);
+    }
+
     @Test
     void deleteShouldRemoveInspectionWhenNoDocumentsLinked() {
         Inspection inspection = new Inspection();
@@ -810,6 +900,36 @@ class InspectionServiceTest {
         inspectionService.delete(1L);
 
         verify(inspectionRepository).delete(inspection);
+    }
+
+    @Test
+    void deleteShouldRemoveTheCompletedRemindersTogetherWithTheInspection() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+        when(reminderService.hasPendingByInspectionId(1L)).thenReturn(false);
+
+        inspectionService.delete(1L);
+
+        verify(reminderService).deleteByInspectionId(1L);
+        verify(inspectionRepository).delete(inspection);
+    }
+
+    @Test
+    void deleteShouldThrowWhenInspectionHasPendingReminders() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(inspection));
+        when(reminderService.hasPendingByInspectionId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> inspectionService.delete(1L))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("INSPECTION_HAS_ACTIVE_REMINDERS");
+
+        verify(reminderService, never()).deleteByInspectionId(anyLong());
+        verify(inspectionRepository, never()).delete(inspection);
     }
 
     @Test

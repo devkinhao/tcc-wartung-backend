@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.reminder.Reminder;
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 import com.engenhariamaas.wartung.domain.reminder.ReminderRepository;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
@@ -212,9 +213,10 @@ public class NotificationScheduler {
 
     /**
      * Avisos que a inspeção merece hoje, cada um com o dia do seu evento: o início da janela de alerta,
-     * o aviso final, o vencimento e o dia em que o acompanhamento passou a ser considerado parado.
+     * o aviso final, o vencimento e o dia em que o acompanhamento passou a ser considerado parado,
+     * que não vale quando já existe um lembrete futuro para retomar o contato com o cliente.
      */
-    private static List<InspectionAlert> alertsOf(Inspection inspection, LocalDate today, int alertDays) {
+    private List<InspectionAlert> alertsOf(Inspection inspection, LocalDate today, int alertDays) {
         LocalDate expirationDate = inspection.getExpirationDate();
         List<InspectionAlert> alerts = new ArrayList<>();
 
@@ -233,7 +235,9 @@ public class NotificationScheduler {
         LocalDate notifiedDate = inspection.getCustomerNotifiedDate();
         if (inspection.getFollowUpStatus() == InspectionFollowUpStatus.CUSTOMER_NOTIFIED && notifiedDate != null) {
             LocalDate stalledDate = notifiedDate.plusDays(FOLLOW_UP_STALLED_DAYS);
-            if (!stalledDate.isAfter(today)) {
+            if (!stalledDate.isAfter(today) && !reminderRepository
+                    .existsByInspectionIdAndKindAndDoneFalseAndDueDateGreaterThanEqual(
+                            inspection.getId(), ReminderKind.CONTACT, today)) {
                 alerts.add(new InspectionAlert(NotificationType.INSPECTION_FOLLOW_UP_STALLED, stalledDate));
             }
         }

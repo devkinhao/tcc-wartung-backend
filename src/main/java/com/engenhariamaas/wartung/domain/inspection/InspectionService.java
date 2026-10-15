@@ -15,6 +15,7 @@ import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStat
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionDetailResponseDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.response.InspectionListResponseDTO;
 import com.engenhariamaas.wartung.domain.inspectionDocument.InspectionDocumentRepository;
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import com.engenhariamaas.wartung.domain.reminder.dto.request.ReminderCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
@@ -33,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -202,6 +204,7 @@ public class InspectionService {
         // e do dashboard sem perder o histórico.
         previous.setIsRenewed(true);
         previous.setIsActive(false);
+        reminderService.deletePendingByInspectionId(previous.getId());
 
         inspectionRepository.saveAndFlush(renewed);
 
@@ -221,6 +224,7 @@ public class InspectionService {
         inspection.setIsActive(false);
         inspection.setDeactivationReason(reason);
         inspectionRepository.saveAndFlush(inspection);
+        reminderService.deletePendingByInspectionId(id);
 
         if (isCompanyLevel(reason)) {
             applyCompanyLevelDeactivation(inspection.getCustomer(), reason);
@@ -239,6 +243,7 @@ public class InspectionService {
     public InspectionDetailResponseDTO notifyCustomer(Long id) {
         Inspection inspection = findFollowableOrThrow(id);
 
+        reminderService.completeDueContactByInspectionId(id);
         inspection.setFollowUpStatus(InspectionFollowUpStatus.CUSTOMER_NOTIFIED);
         inspection.setCustomerNotifiedDate(LocalDate.now());
         inspectionRepository.saveAndFlush(inspection);
@@ -253,8 +258,10 @@ public class InspectionService {
     public InspectionDetailResponseDTO scheduleService(Long id, InspectionScheduleRequestDTO dto) {
         Inspection inspection = findFollowableOrThrow(id);
 
+        // Com o serviço combinado, o lembrete de falar com o cliente mais tarde perde o sentido.
+        reminderService.deletePendingByInspectionIdAndKinds(id, List.of(ReminderKind.CONTACT));
         reminderService.create(new ReminderCreateRequestDTO(
-                dto.reminderText(), dto.date(), dto.time(), inspection.getCustomer().getId(), id));
+                dto.reminderText(), dto.date(), dto.time(), inspection.getCustomer().getId(), id, ReminderKind.SERVICE));
 
         inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_SCHEDULED);
         inspectionRepository.saveAndFlush(inspection);
@@ -264,10 +271,56 @@ public class InspectionService {
         return toDetailDTO(inspection);
     }
 
+    /**
+     * Desfaz o agendamento: o lembrete do serviço é excluído e a inspeção volta para a etapa anterior,
+     * que é cliente avisado quando houve aviso. Fora da etapa de agendado não há o que desfazer.
+     */
+    @Transactional
+    public InspectionDetailResponseDTO cancelSchedule(Long id) {
+        Inspection inspection = findFollowableOrThrow(id);
+
+        if (inspection.getFollowUpStatus() == InspectionFollowUpStatus.SERVICE_SCHEDULED) {
+            reminderService.deleteServiceReminderByInspectionId(id);
+            inspection.setFollowUpStatus(stageBeforeService(inspection));
+            inspectionRepository.saveAndFlush(inspection);
+
+            log.info("Inspection id={} follow-up: schedule cancelled", id);
+        }
+
+        return toDetailDTO(inspection);
+    }
+
+    /**
+     * Desfaz o serviço marcado como feito por engano: a inspeção volta para a etapa anterior ao serviço.
+     * Os lembretes que o "feito" excluiu não voltam, então o agendamento se refaz se for preciso.
+     */
+    @Transactional
+    public InspectionDetailResponseDTO undoServiceDone(Long id) {
+        Inspection inspection = findFollowableOrThrow(id);
+
+        if (inspection.getFollowUpStatus() == InspectionFollowUpStatus.SERVICE_DONE) {
+            inspection.setFollowUpStatus(stageBeforeService(inspection));
+            inspectionRepository.saveAndFlush(inspection);
+
+            log.info("Inspection id={} follow-up: service done undone", id);
+        }
+
+        return toDetailDTO(inspection);
+    }
+
+    /** A etapa anterior ao serviço é cliente avisado quando houve aviso, e sem acompanhamento quando não houve. */
+    private static InspectionFollowUpStatus stageBeforeService(Inspection inspection) {
+        return inspection.getCustomerNotifiedDate() != null
+                ? InspectionFollowUpStatus.CUSTOMER_NOTIFIED
+                : InspectionFollowUpStatus.NO_FOLLOW_UP;
+    }
+
     @Transactional
     public InspectionDetailResponseDTO markServiceDone(Long id) {
         Inspection inspection = findFollowableOrThrow(id);
 
+        // Feito o serviço, o que ainda restava de combinado com o cliente deixa de valer.
+        reminderService.deletePendingByInspectionIdAndKinds(id, List.of(ReminderKind.SERVICE, ReminderKind.CONTACT));
         inspection.setFollowUpStatus(InspectionFollowUpStatus.SERVICE_DONE);
         inspectionRepository.saveAndFlush(inspection);
 
@@ -282,6 +335,7 @@ public class InspectionService {
                 .forEach(inspection -> {
                     inspection.setIsActive(false);
                     inspection.setDeactivationReason(reason);
+                    reminderService.deletePendingByInspectionId(inspection.getId());
                 });
     }
 
@@ -307,6 +361,13 @@ public class InspectionService {
         if (documentRepository.existsByInspectionId(id)) {
             throw new BusinessException("Cannot delete an inspection with linked documents. Remove the documents first.", "INSPECTION_HAS_DOCUMENTS");
         }
+
+        if (reminderService.hasPendingByInspectionId(id)) {
+            throw new BusinessException("Cannot delete an inspection with pending reminders. Complete or delete them first.", "INSPECTION_HAS_ACTIVE_REMINDERS");
+        }
+
+        // Os lembretes concluídos são só histórico e saem com a inspeção.
+        reminderService.deleteByInspectionId(id);
 
         // Exclusão definitiva: este log é o único rastro que sobra.
         inspectionRepository.delete(inspection);

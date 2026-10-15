@@ -8,6 +8,7 @@ import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -38,6 +39,11 @@ public class Inspection {
 
     @Column(name = "DAT_VENCIMENTO", nullable = false)
     private LocalDate expirationDate;
+
+    /** Em espera: o cliente deixou a renovação para depois e há lembrete de contato marcado para um dia futuro. */
+    @Formula("EXISTS (SELECT 1 FROM LEMBRETE r WHERE r.COD_INSPECAO = COD_INSPECAO AND r.LOG_CONCLUIDO = false "
+            + "AND r.TIP_LEMBRETE = 'CONTACT' AND r.DAT_LEMBRETE > CURRENT_DATE)")
+    private Boolean onHold;
 
     @Column(name = "DES_OBSERVACOES", length = 255)
     private String notes;

@@ -12,6 +12,7 @@ import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -40,6 +42,8 @@ class CustomerServiceTest {
     private InspectionRepository inspectionRepository;
     @Mock
     private InspectionService inspectionService;
+    @Mock
+    private ReminderService reminderService;
 
     @InjectMocks
     private CustomerService customerService;
@@ -287,6 +291,36 @@ class CustomerServiceTest {
         customerService.delete(1L);
 
         verify(customerRepository).delete(customer);
+    }
+
+    @Test
+    void deleteShouldRemoveTheCompletedRemindersTogetherWithTheCustomer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(reminderService.hasPendingByCustomerId(1L)).thenReturn(false);
+
+        customerService.delete(1L);
+
+        verify(reminderService).deleteByCustomerId(1L);
+        verify(customerRepository).delete(customer);
+    }
+
+    @Test
+    void deleteShouldThrowWhenCustomerHasPendingReminders() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(reminderService.hasPendingByCustomerId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> customerService.delete(1L))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("CUSTOMER_HAS_ACTIVE_REMINDERS");
+
+        verify(reminderService, never()).deleteByCustomerId(anyLong());
+        verify(customerRepository, never()).delete(customer);
     }
 
     @Test

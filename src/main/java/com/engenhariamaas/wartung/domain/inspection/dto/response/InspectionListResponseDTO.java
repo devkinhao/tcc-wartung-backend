@@ -27,7 +27,8 @@ public record InspectionListResponseDTO(Long id,
                                         Boolean isRenewed,
                                         InspectionDeactivationReason deactivationReason,
                                         InspectionFollowUpStatus followUpStatus,
-                                        LocalDate customerNotifiedDate) {
+                                        LocalDate customerNotifiedDate,
+                                        boolean onHold) {
 
     public InspectionListResponseDTO(Inspection inspection) {
         this(inspection.getId(),
@@ -49,7 +50,8 @@ public record InspectionListResponseDTO(Long id,
                 inspection.getIsRenewed(),
                 inspection.getDeactivationReason(),
                 inspection.getFollowUpStatus(),
-                inspection.getCustomerNotifiedDate());
+                inspection.getCustomerNotifiedDate(),
+                Boolean.TRUE.equals(inspection.getOnHold()));
     }
 
     private static String cityNameOf(Customer customer) {

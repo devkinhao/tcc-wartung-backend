@@ -13,6 +13,7 @@ import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
+import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -35,6 +36,7 @@ public class CustomerService {
     private final CityRepository cityRepository;
     private final InspectionRepository inspectionRepository;
     private final InspectionService inspectionService;
+    private final ReminderService reminderService;
 
     @Transactional(readOnly = true)
     public CustomerDetailResponseDTO findById(Long id) {
@@ -221,6 +223,13 @@ public class CustomerService {
         if (inspectionRepository.existsByCustomerId(id)) {
             throw new BusinessException("Cannot delete a company with linked inspections. Remove the inspections first.", "CUSTOMER_HAS_INSPECTIONS");
         }
+
+        if (reminderService.hasPendingByCustomerId(id)) {
+            throw new BusinessException("Cannot delete a company with pending reminders. Complete or delete them first.", "CUSTOMER_HAS_ACTIVE_REMINDERS");
+        }
+
+        // Os lembretes concluídos são só histórico e saem com a empresa.
+        reminderService.deleteByCustomerId(id);
 
         // Exclusão definitiva: este log é o único rastro de quem excluiu a empresa (usuário vem do MDC).
         customerRepository.delete(customer);

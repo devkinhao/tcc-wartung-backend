@@ -38,6 +38,10 @@ public class Reminder {
     @Column(name = "HOR_LEMBRETE")
     private LocalTime dueTime;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "TIP_LEMBRETE", length = 20, nullable = false)
+    private ReminderKind kind = ReminderKind.GENERAL;
+
     @Column(name = "LOG_CONCLUIDO", nullable = false)
     private Boolean done = false;
 

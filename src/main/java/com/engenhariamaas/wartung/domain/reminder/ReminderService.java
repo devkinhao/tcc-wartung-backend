@@ -14,7 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Slf4j
@@ -45,6 +47,58 @@ public class ReminderService {
         return reminderRepository.findDue().stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    /** Lembrete ainda não concluído ligado à inspeção. */
+    @Transactional(readOnly = true)
+    public boolean hasPendingByInspectionId(Long inspectionId) {
+        return reminderRepository.existsByInspectionIdAndDoneFalse(inspectionId);
+    }
+
+    /** Todos os lembretes da inspeção, concluídos ou não, que saem junto com ela. */
+    @Transactional
+    public void deleteByInspectionId(Long inspectionId) {
+        reminderRepository.deleteAllByInspection(inspectionId);
+    }
+
+    /** O lembrete pendente do serviço agendado da inspeção, que sai quando o agendamento é cancelado. */
+    @Transactional
+    public void deleteServiceReminderByInspectionId(Long inspectionId) {
+        reminderRepository.findFirstByInspectionIdAndKindAndDoneFalseOrderByIdDesc(inspectionId, ReminderKind.SERVICE)
+                .ifPresent(reminder -> delete(reminder.getId()));
+    }
+
+    /** Lembretes pendentes dos tipos dados que perderam o sentido, como o de contato depois do serviço agendado. */
+    @Transactional
+    public void deletePendingByInspectionIdAndKinds(Long inspectionId, Collection<ReminderKind> kinds) {
+        reminderRepository.deletePendingByInspectionAndKinds(inspectionId, kinds);
+    }
+
+    /** O cliente foi contatado, então os lembretes de contato que já chegaram ao dia são dados como cumpridos. */
+    @Transactional
+    public void completeDueContactByInspectionId(Long inspectionId) {
+        reminderRepository
+                .findByInspectionIdAndKindAndDoneFalseAndDueDateLessThanEqual(
+                        inspectionId, ReminderKind.CONTACT, LocalDate.now())
+                .forEach(reminder -> complete(reminder.getId()));
+    }
+
+    /** Lembrete ainda não concluído ligado à empresa. */
+    @Transactional(readOnly = true)
+    public boolean hasPendingByCustomerId(Long customerId) {
+        return reminderRepository.existsByCustomerIdAndDoneFalse(customerId);
+    }
+
+    /** Todos os lembretes da empresa, concluídos ou não, que saem junto com ela. */
+    @Transactional
+    public void deleteByCustomerId(Long customerId) {
+        reminderRepository.deleteAllByCustomer(customerId);
+    }
+
+    /** Inspeção desativada não precisa mais de alarme, então só os lembretes pendentes saem. */
+    @Transactional
+    public void deletePendingByInspectionId(Long inspectionId) {
+        reminderRepository.deletePendingByInspection(inspectionId);
     }
 
     @Transactional
@@ -78,6 +132,7 @@ public class ReminderService {
         reminder.setDueDate(dto.dueDate());
         reminder.setDueTime(dto.dueTime());
         reminder.setDone(false);
+        reminder.setKind(dto.kind() != null ? dto.kind() : ReminderKind.GENERAL);
         reminder.setCustomer(customer);
         reminder.setInspection(inspection);
 

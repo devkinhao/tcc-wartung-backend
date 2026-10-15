@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.reminder.dto.request;
 
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +14,8 @@ public record ReminderCreateRequestDTO(
         @NotNull @FutureOrPresent LocalDate dueDate,
         LocalTime dueTime,
         Long customerId,
-        Long inspectionId
+        Long inspectionId,
+        /** Sem tipo, o lembrete é comum. */
+        ReminderKind kind
 ) {
 }

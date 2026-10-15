@@ -7,6 +7,7 @@ import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
 import com.engenhariamaas.wartung.domain.reminder.Reminder;
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 import com.engenhariamaas.wartung.domain.reminder.ReminderRepository;
 import com.engenhariamaas.wartung.domain.serviceType.ServiceType;
 import com.engenhariamaas.wartung.domain.user.User;
@@ -555,6 +556,20 @@ class NotificationSchedulerTest {
     void generateExpirationNotificationsShouldNotWarnWhenTheServiceIsAlreadyScheduled() {
         givenOneInspectionAndOneOldUser(
                 notifiedInspection(LocalDate.now().minusDays(10), InspectionFollowUpStatus.SERVICE_SCHEDULED), 30);
+
+        notificationScheduler.generateExpirationNotifications();
+
+        verify(notificationService, never()).create(
+                anyLong(), eq(NotificationType.INSPECTION_FOLLOW_UP_STALLED), any(), any(), anyLong());
+    }
+
+    @Test
+    void generateExpirationNotificationsShouldNotWarnWhenAReminderToContactTheCustomerIsPending() {
+        givenOneInspectionAndOneOldUser(
+                notifiedInspection(LocalDate.now().minusDays(8), InspectionFollowUpStatus.CUSTOMER_NOTIFIED), 30);
+        when(reminderRepository.existsByInspectionIdAndKindAndDoneFalseAndDueDateGreaterThanEqual(
+                eq(5L), eq(ReminderKind.CONTACT), any()))
+                .thenReturn(true);
 
         notificationScheduler.generateExpirationNotifications();
 

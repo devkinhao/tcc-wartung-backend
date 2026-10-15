@@ -62,7 +62,7 @@ class ReminderServiceTest {
     @Test
     void createShouldSaveStandaloneReminderWithoutCustomerOrInspection() {
         ReminderCreateRequestDTO dto =
-                new ReminderCreateRequestDTO("Cobrar pagamento", LocalDate.of(2027, 1, 1), null, null, null);
+                new ReminderCreateRequestDTO("Cobrar pagamento", LocalDate.of(2027, 1, 1), null, null, null, null);
 
         ReminderResponseDTO result = reminderService.create(dto);
 
@@ -73,12 +73,22 @@ class ReminderServiceTest {
     }
 
     @Test
+    void createShouldKeepTheGivenKindAndDefaultToGeneral() {
+        assertThat(reminderService.create(new ReminderCreateRequestDTO(
+                "Falar com o cliente", LocalDate.of(2027, 1, 1), null, null, null, ReminderKind.CONTACT)).kind())
+                .isEqualTo(ReminderKind.CONTACT);
+        assertThat(reminderService.create(new ReminderCreateRequestDTO(
+                "Comum", LocalDate.of(2027, 1, 1), null, null, null, null)).kind())
+                .isEqualTo(ReminderKind.GENERAL);
+    }
+
+    @Test
     void createShouldLinkCustomerWhenCustomerIdGiven() {
         Customer acme = customer(1L, "Acme Ltda");
         when(customerRepository.findById(1L)).thenReturn(Optional.of(acme));
 
         ReminderResponseDTO result = reminderService.create(new ReminderCreateRequestDTO(
-                "Retomar contato", LocalDate.of(2027, 1, 1), LocalTime.of(9, 0), 1L, null));
+                "Retomar contato", LocalDate.of(2027, 1, 1), LocalTime.of(9, 0), 1L, null, null));
 
         assertThat(result.customerId()).isEqualTo(1L);
         assertThat(result.customerName()).isEqualTo("Acme Ltda");
@@ -93,7 +103,7 @@ class ReminderServiceTest {
         when(inspectionRepository.findById(10L)).thenReturn(Optional.of(insp));
 
         ReminderResponseDTO result = reminderService.create(new ReminderCreateRequestDTO(
-                "Auditor não passou, refazer ano que vem", LocalDate.of(2027, 1, 1), null, null, 10L));
+                "Auditor não passou, refazer ano que vem", LocalDate.of(2027, 1, 1), null, null, 10L, null));
 
         assertThat(result.inspectionId()).isEqualTo(10L);
         assertThat(result.inspectionServiceName()).isEqualTo("Compressor");
@@ -111,7 +121,7 @@ class ReminderServiceTest {
         when(inspectionRepository.findById(10L)).thenReturn(Optional.of(insp));
 
         assertThatThrownBy(() -> reminderService.create(
-                new ReminderCreateRequestDTO("Texto", LocalDate.of(2027, 1, 1), null, 2L, 10L)))
+                new ReminderCreateRequestDTO("Texto", LocalDate.of(2027, 1, 1), null, 2L, 10L, null)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("does not belong");
     }
@@ -121,7 +131,7 @@ class ReminderServiceTest {
         when(customerRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> reminderService.create(
-                new ReminderCreateRequestDTO("Texto", LocalDate.of(2027, 1, 1), null, 99L, null)))
+                new ReminderCreateRequestDTO("Texto", LocalDate.of(2027, 1, 1), null, 99L, null, null)))
                 .isInstanceOf(EntityNotFoundException.class);
     }
 

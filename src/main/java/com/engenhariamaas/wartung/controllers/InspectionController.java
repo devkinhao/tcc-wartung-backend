@@ -72,6 +72,16 @@ public class InspectionController {
         return ResponseEntity.ok(inspectionService.scheduleService(id, dto));
     }
 
+    @PostMapping("/{id}/follow-up/cancel-schedule")
+    public ResponseEntity<InspectionDetailResponseDTO> cancelSchedule(@PathVariable Long id) {
+        return ResponseEntity.ok(inspectionService.cancelSchedule(id));
+    }
+
+    @PostMapping("/{id}/follow-up/undo-service-done")
+    public ResponseEntity<InspectionDetailResponseDTO> undoServiceDone(@PathVariable Long id) {
+        return ResponseEntity.ok(inspectionService.undoServiceDone(id));
+    }
+
     @PostMapping("/{id}/follow-up/service-done")
     public ResponseEntity<InspectionDetailResponseDTO> markServiceDone(@PathVariable Long id) {
         return ResponseEntity.ok(inspectionService.markServiceDone(id));

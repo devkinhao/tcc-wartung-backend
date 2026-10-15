@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.reminder.dto.response;
 
 import com.engenhariamaas.wartung.domain.reminder.Reminder;
+import com.engenhariamaas.wartung.domain.reminder.ReminderKind;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,6 +18,7 @@ public record ReminderResponseDTO(
         String customerName,
         Long inspectionId,
         String inspectionServiceName,
+        ReminderKind kind,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -35,6 +37,7 @@ public record ReminderResponseDTO(
                         : r.getInspection() != null ? r.getInspection().getCustomer().getLegalName() : null,
                 r.getInspection() != null ? r.getInspection().getId() : null,
                 r.getInspection() != null ? r.getInspection().getServiceType().getName() : null,
+                r.getKind(),
                 r.getCreatedAt(),
                 r.getUpdatedAt()
         );

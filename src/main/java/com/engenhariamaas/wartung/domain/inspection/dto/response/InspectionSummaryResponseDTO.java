@@ -27,6 +27,7 @@ public record InspectionSummaryResponseDTO(Long id,
                                            InspectionDeactivationReason deactivationReason,
                                            InspectionFollowUpStatus followUpStatus,
                                            LocalDate customerNotifiedDate,
+                                           boolean onHold,
                                            List<InspectionDocumentResponseDTO> documents
 ) {
 
@@ -47,6 +48,7 @@ public record InspectionSummaryResponseDTO(Long id,
                 inspection.getDeactivationReason(),
                 inspection.getFollowUpStatus(),
                 inspection.getCustomerNotifiedDate(),
+                Boolean.TRUE.equals(inspection.getOnHold()),
                 inspection.getDocuments().stream()
                         .sorted(Comparator.comparing(InspectionDocument::getUploadDate))
                         .map(InspectionDocumentResponseDTO::new).toList());

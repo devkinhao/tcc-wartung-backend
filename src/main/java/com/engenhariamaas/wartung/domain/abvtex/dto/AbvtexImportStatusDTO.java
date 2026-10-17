@@ -13,7 +13,7 @@ public record AbvtexImportStatusDTO(State state, int total, int sealsUpdated, in
     public enum State { IDLE, RUNNING, FINISHED }
 
     /** Por que uma empresa nova não foi cadastrada, para o usuário decidir se cadastra à mão. */
-    public enum FailureReason { MISSING_STREET, INVALID_ZIP_CODE, NOT_FOUND_ON_RECEITA, UNAVAILABLE }
+    public enum FailureReason { MISSING_STREET, INVALID_ZIP_CODE, INVALID_DATA, NOT_FOUND_ON_RECEITA, UNAVAILABLE }
 
     public record ImportedCompany(Long customerId, String legalName, String cnpj, String city) {
     }

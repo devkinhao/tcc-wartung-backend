@@ -6,6 +6,7 @@ import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionCreateRequestDTO;
+import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionData;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionDeactivateRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionRenewRequestDTO;
 import com.engenhariamaas.wartung.domain.inspection.dto.request.InspectionScheduleRequestDTO;
@@ -50,7 +51,7 @@ public class InspectionService {
 
     @Transactional(readOnly = true)
     public InspectionDetailResponseDTO findById(Long id) {
-        return toDetailDTO(findOrThrow(id));
+        return new InspectionDetailResponseDTO(findOrThrow(id));
     }
 
     @Transactional(readOnly = true)
@@ -75,33 +76,24 @@ public class InspectionService {
     @Transactional
     public InspectionDetailResponseDTO create(Long customerId, InspectionCreateRequestDTO dto) {
 
-        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
+        requireExpirationAfterInspection(dto);
 
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
-        requireCustomerActive(customer);
+        customer.requireActive();
 
         markAsCustomer(customer);
 
         ServiceType serviceType = serviceTypeRepository.findById(dto.serviceTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
 
-        requireServiceFields(serviceType, dto.manufacturer(), dto.model(), dto.capacity(),
-                dto.cylinderCount(), dto.btu());
+        requireServiceFields(serviceType, dto);
 
         Inspection inspection = new Inspection();
         inspection.setCustomer(customer);
         inspection.setServiceType(serviceType);
-        inspection.setInspectionDate(dto.inspectionDate());
-        inspection.setExpirationDate(dto.expirationDate());
-        inspection.setNotes(dto.notes());
-        inspection.setArtNumber(dto.artNumber());
-        inspection.setManufacturer(dto.manufacturer());
-        inspection.setModel(dto.model());
-        inspection.setCapacity(dto.capacity());
-        inspection.setCylinderCount(dto.cylinderCount());
-        inspection.setBtu(dto.btu());
+        applyData(inspection, dto);
 
         inspectionRepository.save(inspection);
 
@@ -109,25 +101,23 @@ public class InspectionService {
                 inspection.getId(), customer.getLegalName(), customer.getId(),
                 serviceType.getName(), inspection.getExpirationDate());
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     @Transactional
     public InspectionDetailResponseDTO update(Long id, InspectionUpdateRequestDTO dto) {
 
-        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
+        requireExpirationAfterInspection(dto);
 
         Inspection inspection = findOrThrow(id);
 
-        requireCustomerActive(inspection.getCustomer());
+        inspection.getCustomer().requireActive();
 
-        if (!Boolean.TRUE.equals(inspection.getIsActive()) && !Boolean.TRUE.equals(dto.isActive())) {
-            throw new BusinessException(
-                    "Cannot edit an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
+        if (!Boolean.TRUE.equals(dto.isActive())) {
+            inspection.requireActive();
         }
 
-        requireServiceFields(inspection.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
-                dto.cylinderCount(), dto.btu());
+        requireServiceFields(inspection.getServiceType(), dto);
 
         FieldChanges changes = new FieldChanges()
                 .compare("inspection date", inspection.getInspectionDate(), dto.inspectionDate())
@@ -141,15 +131,7 @@ public class InspectionService {
                 .compare("active", inspection.getIsActive(), dto.isActive())
                 .compare("notes", inspection.getNotes(), dto.notes());
 
-        inspection.setInspectionDate(dto.inspectionDate());
-        inspection.setExpirationDate(dto.expirationDate());
-        inspection.setNotes(dto.notes());
-        inspection.setArtNumber(dto.artNumber());
-        inspection.setManufacturer(dto.manufacturer());
-        inspection.setModel(dto.model());
-        inspection.setCapacity(dto.capacity());
-        inspection.setCylinderCount(dto.cylinderCount());
-        inspection.setBtu(dto.btu());
+        applyData(inspection, dto);
         inspection.setIsActive(dto.isActive());
 
         if (Boolean.TRUE.equals(dto.isActive())) {
@@ -164,41 +146,30 @@ public class InspectionService {
                     id, customerNameOf(inspection), changes);
         }
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     @Transactional
     public InspectionDetailResponseDTO renew(Long id, InspectionRenewRequestDTO dto) {
 
-        requireExpirationAfterInspection(dto.inspectionDate(), dto.expirationDate());
+        requireExpirationAfterInspection(dto);
 
         Inspection previous = findOrThrow(id);
 
-        requireCustomerActive(previous.getCustomer());
+        previous.getCustomer().requireActive();
 
         if (Boolean.TRUE.equals(previous.getIsRenewed())) {
             throw new BusinessException("This inspection has already been renewed", "INSPECTION_ALREADY_RENEWED");
         }
 
-        requireServiceFields(previous.getServiceType(), dto.manufacturer(), dto.model(), dto.capacity(),
-                dto.cylinderCount(), dto.btu());
+        requireServiceFields(previous.getServiceType(), dto);
 
         Inspection renewed = new Inspection();
         renewed.setCustomer(previous.getCustomer());
         renewed.setServiceType(previous.getServiceType());
-        renewed.setInspectionDate(dto.inspectionDate());
-        renewed.setExpirationDate(dto.expirationDate());
-        renewed.setNotes(dto.notes());
-        renewed.setArtNumber(dto.artNumber());
-        renewed.setManufacturer(dto.manufacturer());
-        renewed.setModel(dto.model());
-        renewed.setCapacity(dto.capacity());
-        renewed.setCylinderCount(dto.cylinderCount());
-        renewed.setBtu(dto.btu());
+        applyData(renewed, dto);
 
         markAsCustomer(previous.getCustomer());
-
-        inspectionRepository.save(renewed);
 
         // A anterior não é excluída: fica marcada como renovada e inativa, saindo dos alertas
         // e do dashboard sem perder o histórico.
@@ -213,7 +184,7 @@ public class InspectionService {
                 renewed.getId(), previous.getId(), customerNameOf(previous),
                 renewed.getExpirationDate(), previous.getExpirationDate());
 
-        return toDetailDTO(renewed);
+        return new InspectionDetailResponseDTO(renewed);
     }
 
     @Transactional
@@ -233,7 +204,7 @@ public class InspectionService {
         log.info("Inspection deactivated: id={}, customer '{}', reason {}",
                 id, customerNameOf(inspection), reason);
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     // Acompanhamento da renovação. Nenhuma etapa é obrigatória: de qualquer uma se pode ir para outra,
@@ -250,7 +221,7 @@ public class InspectionService {
 
         log.info("Inspection id={} follow-up: customer notified", id);
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     /** O agendamento é um lembrete ligado à inspeção e à empresa, na data e hora escolhidas. */
@@ -268,7 +239,7 @@ public class InspectionService {
 
         log.info("Inspection id={} follow-up: service scheduled for {}", id, dto.date());
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     /**
@@ -287,7 +258,7 @@ public class InspectionService {
             log.info("Inspection id={} follow-up: schedule cancelled", id);
         }
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     /**
@@ -305,7 +276,7 @@ public class InspectionService {
             log.info("Inspection id={} follow-up: service done undone", id);
         }
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     /** A etapa anterior ao serviço é cliente avisado quando houve aviso, e sem acompanhamento quando não houve. */
@@ -326,7 +297,7 @@ public class InspectionService {
 
         log.info("Inspection id={} follow-up: service done, renewal pending", id);
 
-        return toDetailDTO(inspection);
+        return new InspectionDetailResponseDTO(inspection);
     }
 
     @Transactional
@@ -397,36 +368,45 @@ public class InspectionService {
     private Inspection findFollowableOrThrow(Long id) {
         Inspection inspection = findOrThrow(id);
 
-        requireCustomerActive(inspection.getCustomer());
+        inspection.getCustomer().requireActive();
 
-        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
-            throw new BusinessException(
-                    "Cannot follow up an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
-        }
+        inspection.requireActive();
+
         return inspection;
     }
 
-    private void requireExpirationAfterInspection(LocalDate inspectionDate, LocalDate expirationDate) {
-        if (!expirationDate.isAfter(inspectionDate)) {
+    private void requireExpirationAfterInspection(InspectionData data) {
+        if (!data.expirationDate().isAfter(data.inspectionDate())) {
             throw new BusinessException("Expiration date must be after inspection date", "INVALID_EXPIRATION_DATE");
         }
     }
 
-    private void requireServiceFields(ServiceType serviceType, String manufacturer, String model, String capacity,
-                                      Integer cylinderCount, Integer btu) {
+    private void applyData(Inspection inspection, InspectionData data) {
+        inspection.setInspectionDate(data.inspectionDate());
+        inspection.setExpirationDate(data.expirationDate());
+        inspection.setNotes(data.notes());
+        inspection.setArtNumber(data.artNumber());
+        inspection.setManufacturer(data.manufacturer());
+        inspection.setModel(data.model());
+        inspection.setCapacity(data.capacity());
+        inspection.setCylinderCount(data.cylinderCount());
+        inspection.setBtu(data.btu());
+    }
+
+    private void requireServiceFields(ServiceType serviceType, InspectionData data) {
         ServiceCategory category = serviceType.getCategory();
         if (category == null) return;
 
         switch (category) {
             case CALDEIRA, COMPRESSOR -> {
-                requireField(manufacturer, "manufacturer");
-                requireField(model, "model");
-                requireField(capacity, "capacity");
+                requireField(data.manufacturer(), "manufacturer");
+                requireField(data.model(), "model");
+                requireField(data.capacity(), "capacity");
             }
-            case GAS -> requireField(cylinderCount, "cylinderCount");
+            case GAS -> requireField(data.cylinderCount(), "cylinderCount");
             case PMOC -> {
-                requireField(manufacturer, "manufacturer");
-                requireField(btu, "btu");
+                requireField(data.manufacturer(), "manufacturer");
+                requireField(data.btu(), "btu");
             }
             default -> { /* Elevador (opcional), Mangueira, Troca de Óleo, Cesto Suspenso: nada exigido. */ }
         }
@@ -446,21 +426,11 @@ public class InspectionService {
         }
     }
 
-    private void requireCustomerActive(Customer customer) {
-        if (!Boolean.TRUE.equals(customer.getIsActive())) {
-            throw new BusinessException("Cannot edit inspections of a deactivated company", "CUSTOMER_INACTIVE");
-        }
-    }
-
     // Registrar uma inspeção é o que converte um prospecto em cliente.
     private void markAsCustomer(Customer customer) {
         if (!Boolean.TRUE.equals(customer.getIsCustomer())) {
             customer.setIsCustomer(true);
         }
-    }
-
-    private InspectionDetailResponseDTO toDetailDTO(Inspection inspection) {
-        return new InspectionDetailResponseDTO(inspection);
     }
 
 }

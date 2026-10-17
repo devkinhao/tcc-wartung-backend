@@ -1,10 +1,10 @@
 package com.engenhariamaas.wartung.domain.customer;
 
 import com.engenhariamaas.wartung.domain.address.Address;
+import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
-import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerDetailResponseDTO;
@@ -13,11 +13,11 @@ import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.inspection.InspectionService;
-import com.engenhariamaas.wartung.domain.reminder.ReminderService;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
+import com.engenhariamaas.wartung.domain.reminder.ReminderService;
+import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
-import com.engenhariamaas.wartung.infra.logging.FieldChanges;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -40,12 +40,12 @@ public class CustomerService {
 
     @Transactional(readOnly = true)
     public CustomerDetailResponseDTO findById(Long id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
+    @Transactional(readOnly = true)
     public Page<CustomerListResponseDTO> findAll(String search, String city, Boolean isCustomer, Boolean isActive, Pageable pageable) {
         String searchParam = StringUtils.blankToNull(search);
         String cityParam = StringUtils.blankToNull(city);
@@ -95,15 +95,14 @@ public class CustomerService {
         log.info("Company registered: '{}' (id={}, CNPJ {})",
                 customer.getLegalName(), customer.getId(), customer.getCnpj());
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
     public CustomerDetailResponseDTO updateGeneral(Long id, CustomerUpdateGeneralRequestDTO dto) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
-        requireCustomerActive(customer);
+        customer.requireActive();
 
         boolean wasCustomer = Boolean.TRUE.equals(customer.getIsCustomer());
 
@@ -126,15 +125,14 @@ public class CustomerService {
 
         logChanges("General data", customer, id, changes);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
     public CustomerDetailResponseDTO updateContacts(Long id, CustomerUpdateContactsRequestDTO dto) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
-        requireCustomerActive(customer);
+        customer.requireActive();
 
         FieldChanges changes = new FieldChanges()
                 .compare("phone", customer.getPhone(), dto.phone())
@@ -147,15 +145,14 @@ public class CustomerService {
 
         logChanges("Contacts", customer, id, changes);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
-    public CustomerDetailResponseDTO updateAddress(Long id, CustomerUpdateAddressRequestDTO dto) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+    public CustomerDetailResponseDTO updateAddress(Long id, AddressRequestDTO dto) {
+        Customer customer = findOrThrow(id);
 
-        requireCustomerActive(customer);
+        customer.requireActive();
 
         Address previousAddress = customer.getAddress();
         FieldChanges changes = new FieldChanges()
@@ -165,30 +162,26 @@ public class CustomerService {
                 .compare("neighborhood", previousAddress != null ? previousAddress.getNeighborhood() : null, dto.neighborhood())
                 .compare("zip code", previousAddress != null ? previousAddress.getZipCode() : null, dto.zipCode());
 
-        applyAddressUpdate(dto, customer);
-
-        City city = cityRepository.findById(dto.cityId())
-                .orElseThrow(() -> new EntityNotFoundException("City not found"));
+        City city = findCityOrThrow(dto.cityId());
 
         City previousCity = previousAddress != null ? previousAddress.getCity() : null;
         changes.compare("city",
                 previousCity != null ? previousCity.getName() : null,
                 city.getName());
 
-        customer.getAddress().setCity(city);
+        customer.setAddress(Address.of(dto, city));
 
         customerRepository.saveAndFlush(customer);
 
         logChanges("Address", customer, id, changes);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     /** Desativa a empresa: deixa de ser cliente e todas as inspeções ativas dela são encerradas. */
     @Transactional
     public CustomerDetailResponseDTO deactivate(Long id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
         customer.setIsActive(false);
         customer.setIsCustomer(false);
@@ -199,26 +192,24 @@ public class CustomerService {
         log.info("Company deactivated: '{}' (id={}) - linked inspections were also deactivated",
                 customer.getLegalName(), id);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     /** Não reativa as inspeções encerradas junto; cada uma é reativada individualmente. */
     @Transactional
     public CustomerDetailResponseDTO reactivate(Long id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
         customer.setIsActive(true);
         customer.setIsCustomer(true);
         customerRepository.saveAndFlush(customer);
 
-        return toDetailDTO(customer);
+        return new CustomerDetailResponseDTO(customer);
     }
 
     @Transactional
     public void delete(Long id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+        Customer customer = findOrThrow(id);
 
         if (inspectionRepository.existsByCustomerId(id)) {
             throw new BusinessException("Cannot delete a company with linked inspections. Remove the inspections first.", "CUSTOMER_HAS_INSPECTIONS");
@@ -250,18 +241,9 @@ public class CustomerService {
         customer.setEmail(dto.email());
         customer.setAbvtexSeal(dto.abvtexSeal());
 
-        City city = cityRepository.findById(dto.address().cityId())
-                .orElseThrow(() -> new EntityNotFoundException("City not found"));
+        City city = findCityOrThrow(dto.address().cityId());
 
-        Address address = new Address();
-        address.setStreet(dto.address().street());
-        address.setComplement(dto.address().complement());
-        address.setNeighborhood(dto.address().neighborhood());
-        address.setNumber(dto.address().number());
-        address.setZipCode(dto.address().zipCode());
-        address.setCity(city);
-
-        customer.setAddress(address);
+        customer.setAddress(Address.of(dto.address(), city));
 
         return customer;
     }
@@ -282,12 +264,6 @@ public class CustomerService {
         customer.setAbvtexSeal(dto.abvtexSeal());
     }
 
-    private void requireCustomerActive(Customer customer) {
-        if (!Boolean.TRUE.equals(customer.getIsActive())) {
-            throw new BusinessException("Cannot edit a deactivated company", "CUSTOMER_INACTIVE");
-        }
-    }
-
     private void requireCnpjAvailable(String cnpj, Customer customer) {
         if (!cnpj.equals(customer.getCnpj()) && customerRepository.existsByCnpj(cnpj)) {
             throw new BusinessException("CNPJ already exists", "CNPJ_ALREADY_EXISTS");
@@ -300,22 +276,13 @@ public class CustomerService {
         customer.setEmail(dto.email());
     }
 
-    private void applyAddressUpdate(CustomerUpdateAddressRequestDTO dto, Customer customer) {
-        Address address = customer.getAddress();
-        if (address == null) {
-            address = new Address();
-            customer.setAddress(address);
-        }
-
-        address.setStreet(dto.street());
-        address.setComplement(dto.complement());
-        address.setNeighborhood(dto.neighborhood());
-        address.setNumber(dto.number());
-        address.setZipCode(dto.zipCode());
+    private Customer findOrThrow(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
     }
 
-    private CustomerDetailResponseDTO toDetailDTO(Customer customer) {
-        return new CustomerDetailResponseDTO(customer);
+    private City findCityOrThrow(Long id) {
+        return cityRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("City not found"));
     }
 }
-

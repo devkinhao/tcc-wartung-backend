@@ -14,13 +14,30 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FileUploadValidator {
 
+    /** Tamanho da coluna NOM_DOCUMENTO, onde o nome original do arquivo é gravado. */
+    private static final int FILE_NAME_MAX_LENGTH = 100;
+
     private final ConfigurationService configurationService;
+
+    public void validate(MultipartFile file) {
+        validateSize(file);
+        validateName(file);
+        validateExtension(file);
+    }
 
     public void validateSize(MultipartFile file) {
         long maxBytes = configurationService.getIntValue(ConfigNames.MAX_FILE_SIZE_MB) * 1024L * 1024L;
 
         if (file.getSize() > maxBytes) {
             throw new MaxUploadSizeExceededException(maxBytes);
+        }
+    }
+
+    public void validateName(MultipartFile file) {
+        String filename = file.getOriginalFilename();
+        if (filename != null && filename.length() > FILE_NAME_MAX_LENGTH) {
+            throw new BusinessException(
+                    "File name must have at most " + FILE_NAME_MAX_LENGTH + " characters", "FILE_NAME_TOO_LONG");
         }
     }
 

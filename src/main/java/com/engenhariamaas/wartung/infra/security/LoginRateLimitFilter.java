@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -75,7 +76,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     }
 
     // Bucket cheio = sem histórico recente; descartar evita o mapa crescer indefinidamente.
-    @Scheduled(fixedRate = 10, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
+    @Scheduled(fixedRate = 10, timeUnit = TimeUnit.MINUTES)
     void evictStaleBuckets() {
         bucketsByIpAndPath.values().removeIf(bucket -> bucket.getAvailableTokens() >= LIMIT);
     }

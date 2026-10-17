@@ -28,24 +28,42 @@ public class ReminderService {
     private final CustomerRepository customerRepository;
     private final InspectionRepository inspectionRepository;
 
+    /** Exige exatamente um filtro: a empresa, a inspeção ou os pendentes (due). */
+    @Transactional(readOnly = true)
+    public List<ReminderResponseDTO> find(Long customerId, Long inspectionId, Boolean due) {
+
+        int provided = (customerId != null ? 1 : 0)
+                + (inspectionId != null ? 1 : 0)
+                + (Boolean.TRUE.equals(due) ? 1 : 0);
+
+        if (provided != 1) {
+            throw new BusinessException(
+                    "Specify exactly one of customerId, inspectionId, or due=true", "REMINDER_FILTER_REQUIRED");
+        }
+
+        if (Boolean.TRUE.equals(due)) return findDue();
+        if (customerId != null) return findByCustomer(customerId);
+        return findByInspection(inspectionId);
+    }
+
     @Transactional(readOnly = true)
     public List<ReminderResponseDTO> findByCustomer(Long customerId) {
         return reminderRepository.findByCustomerIdOrderByDueDateAscDueTimeAscIdAsc(customerId).stream()
-                .map(this::toDTO)
+                .map(ReminderResponseDTO::new)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<ReminderResponseDTO> findByInspection(Long inspectionId) {
         return reminderRepository.findByInspectionIdOrderByDueDateAscDueTimeAscIdAsc(inspectionId).stream()
-                .map(this::toDTO)
+                .map(ReminderResponseDTO::new)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<ReminderResponseDTO> findDue() {
         return reminderRepository.findDue().stream()
-                .map(this::toDTO)
+                .map(ReminderResponseDTO::new)
                 .toList();
     }
 
@@ -121,10 +139,10 @@ public class ReminderService {
 
         Customer linkedCustomer = customer != null ? customer : inspection != null ? inspection.getCustomer() : null;
         if (linkedCustomer != null) {
-            requireCustomerActive(linkedCustomer);
+            linkedCustomer.requireActive();
         }
         if (inspection != null) {
-            requireInspectionActive(inspection);
+            inspection.requireActive();
         }
 
         Reminder reminder = new Reminder();
@@ -142,7 +160,7 @@ public class ReminderService {
                 reminder.getId(), reminder.getDueDate(),
                 reminder.getDueTime() != null ? " " + reminder.getDueTime() : "",
                 customer != null ? customer.getId() : null, inspection != null ? inspection.getId() : null);
-        return toDTO(reminder);
+        return new ReminderResponseDTO(reminder);
     }
 
     @Transactional
@@ -153,16 +171,16 @@ public class ReminderService {
                 ? reminder.getCustomer()
                 : reminder.getInspection() != null ? reminder.getInspection().getCustomer() : null;
         if (linkedCustomer != null) {
-            requireCustomerActive(linkedCustomer);
+            linkedCustomer.requireActive();
         }
         if (reminder.getInspection() != null) {
-            requireInspectionActive(reminder.getInspection());
+            reminder.getInspection().requireActive();
         }
 
         reminder.setText(dto.text().trim());
         reminder.setDueDate(dto.dueDate());
         reminder.setDueTime(dto.dueTime());
-        return toDTO(reminder);
+        return new ReminderResponseDTO(reminder);
     }
 
     @Transactional
@@ -172,7 +190,7 @@ public class ReminderService {
         reminder.setCompletedAt(LocalDateTime.now());
 
         log.info("Reminder id={} completed", id);
-        return toDTO(reminder);
+        return new ReminderResponseDTO(reminder);
     }
 
     @Transactional
@@ -180,7 +198,7 @@ public class ReminderService {
         Reminder reminder = findOrThrow(id);
         reminder.setDone(false);
         reminder.setCompletedAt(null);
-        return toDTO(reminder);
+        return new ReminderResponseDTO(reminder);
     }
 
     @Transactional
@@ -192,26 +210,9 @@ public class ReminderService {
         log.info("Reminder DELETED: id={}, due {}, done={}", id, reminder.getDueDate(), reminder.getDone());
     }
 
-    private void requireCustomerActive(Customer customer) {
-        if (!Boolean.TRUE.equals(customer.getIsActive())) {
-            throw new BusinessException("Cannot edit reminders of a deactivated company", "CUSTOMER_INACTIVE");
-        }
-    }
-
-    private void requireInspectionActive(Inspection inspection) {
-        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
-            throw new BusinessException(
-                    "Cannot add reminders to an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
-        }
-    }
-
     private Reminder findOrThrow(Long id) {
         return reminderRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Reminder not found"));
-    }
-
-    private ReminderResponseDTO toDTO(Reminder reminder) {
-        return new ReminderResponseDTO(reminder);
     }
 
 }

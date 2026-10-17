@@ -1,17 +1,15 @@
 package com.engenhariamaas.wartung.domain.customer;
 
-import com.engenhariamaas.wartung.domain.address.Address;
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
+import com.engenhariamaas.wartung.domain.legalentity.LegalEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,36 +18,15 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@EqualsAndHashCode(of = "id")
+@AttributeOverride(name = "cnpj", column = @Column(name = "NUM_CNPJ_CLIENTE", length = 18, nullable = false))
+@EqualsAndHashCode(of = "id", callSuper = false)
 @EntityListeners(AuditingEntityListener.class)
-public class Customer {
+public class Customer extends LegalEntity {
 
     @Id
     @Column(name = "COD_CLIENTE")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "NOM_FANTASIA", length = 100)
-    private String fantasyName;
-
-    @Column(name = "NOM_RAZAO_SOCIAL", length = 100, nullable = false)
-    private String legalName;
-
-    @Column(name = "NUM_CNPJ_CLIENTE", length = 18, nullable = false)
-    private String cnpj;
-
-    @Embedded
-    private Address address;
-
-    @Column(name = "NUM_TELEFONE", length = 20)
-    private String phone;
-
-    @Column(name = "NUM_CELULAR", length = 20)
-    private String mobilePhone;
-
-    @Column(name = "DES_EMAIL", length = 75)
-    private String email;
 
     @Column(name = "LOG_CLIENTE")
     private Boolean isCustomer = true;
@@ -61,14 +38,6 @@ public class Customer {
     @Column(name = "TIP_SELO_ABVTEX")
     private AbvtexSealType abvtexSeal;
 
-    @CreationTimestamp
-    @Column(name = "DAT_INSERCAO", updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "DAT_ALTERACAO")
-    private LocalDateTime updatedAt;
-
     @CreatedBy
     @Column(name = "COD_USUARIO_INSERIU", updatable = false)
     private Long createdBy;
@@ -79,5 +48,12 @@ public class Customer {
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.PERSIST)
     private List<Inspection> inspections = new ArrayList<>();
+
+    /** Empresa desativada não aceita alterações nem novos vínculos. */
+    public void requireActive() {
+        if (!Boolean.TRUE.equals(isActive)) {
+            throw new BusinessException("Cannot change a deactivated company", "CUSTOMER_INACTIVE");
+        }
+    }
 
 }

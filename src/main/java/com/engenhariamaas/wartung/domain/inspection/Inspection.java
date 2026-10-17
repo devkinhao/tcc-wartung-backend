@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.inspection;
 
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.customer.Customer;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
@@ -109,5 +110,12 @@ public class Inspection {
 
     @OneToMany(mappedBy = "inspection", cascade = CascadeType.PERSIST)
     private List<InspectionDocument> documents = new ArrayList<>();
+
+    /** Inspeção inativa fica congelada até ser reativada. */
+    public void requireActive() {
+        if (!Boolean.TRUE.equals(isActive)) {
+            throw new BusinessException("Cannot change an inactive inspection. Reactivate it first.", "INSPECTION_INACTIVE");
+        }
+    }
 
 }

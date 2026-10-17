@@ -5,9 +5,10 @@ import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-public record CustomerUpdateGeneralRequestDTO(String fantasyName,
-                                              @NotBlank String legalName,
+public record CustomerUpdateGeneralRequestDTO(@Size(max = 100) String fantasyName,
+                                              @NotBlank @Size(max = 100) String legalName,
                                               @NotBlank
                                               @Pattern(
                                                       regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}",

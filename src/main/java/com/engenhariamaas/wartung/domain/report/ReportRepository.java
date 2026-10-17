@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -74,8 +75,8 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 i.expirationDate        ASC
             """)
     List<InspectionExpiringReportItemDTO> findExpiringInspectionsReport(
-            @Param("today") java.time.LocalDate today,
-            @Param("maxDate") java.time.LocalDate maxDate
+            @Param("today") LocalDate today,
+            @Param("maxDate") LocalDate maxDate
     );
 
     @Query("""

@@ -70,5 +70,10 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "COD_PERMISSAO")
     )
     private Set<Permission> permissions = new HashSet<>();
+
+    /** Nome para tratar o usuário nos e-mails: o completo, ou o de login quando não há. */
+    public String displayName() {
+        return fullName != null ? fullName : username;
+    }
 }
 

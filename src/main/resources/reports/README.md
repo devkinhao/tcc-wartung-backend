@@ -3,17 +3,15 @@
 ## Como usar
 
 1. Crie/edite os arquivos `.jrxml` nesta pasta usando o **Jaspersoft Studio**
-2. Compile para `.jasper` via `Project > Build All` ou clique direito no `.jrxml` > `Compile Report`
-3. Coloque o `.jasper` gerado nesta mesma pasta (`src/main/resources/reports/`)
-4. O Spring Boot vai incluir os `.jasper` no classpath automaticamente
+2. O `ReportService` compila o `.jrxml` direto do classpath na primeira geração, não é preciso gerar `.jasper`
 
 ## Arquivos esperados pelo ReportService
 
-| Arquivo .jasper                        | Relatório                              |
+| Arquivo .jrxml                         | Relatório                              |
 |----------------------------------------|----------------------------------------|
-| `report_companies.jasper`              | Relatório 1 — Empresas                 |
-| `report_expiring_inspections.jasper`   | Relatório 2 — Vencimentos por mês      |
-| `report_overdue_inspections.jasper`    | Relatório 3 — Inspeções vencidas       |
+| `report_companies.jrxml`               | Relatório 1 — Empresas                 |
+| `report_expiring_inspections.jrxml`    | Relatório 2 — Vencimentos por mês      |
+| `report_overdue_inspections.jrxml`     | Relatório 3 — Inspeções vencidas       |
 
 ## Parâmetros disponíveis em todos os relatórios
 
@@ -24,25 +22,6 @@ Declare estes parâmetros no .jrxml para exibir no cabeçalho:
 | `COMPANY_NAME`    | String | Razão social da empresa           |
 | `COMPANY_CNPJ`    | String | CNPJ formatado (00.000.000/0000-00)|
 | `GENERATED_AT`    | String | Data de emissão (dd/MM/yyyy)      |
-
-## Parâmetros exclusivos por relatório
-
-### Relatório 1 — Empresas
-| Nome                | Tipo   | Exemplo                  |
-|---------------------|--------|--------------------------|
-| `FILTER_IS_CUSTOMER`| String | "Apenas clientes"        |
-| `FILTER_ABVTEX`     | String | "OURO" ou "Todos"        |
-| `FILTER_CITY`       | String | "São Paulo" ou "Todas"   |
-
-### Relatório 2 — Vencimentos
-| Nome            | Tipo   | Exemplo              |
-|-----------------|--------|----------------------|
-| `REPORT_PERIOD` | String | "Próximos 12 meses"  |
-
-### Relatório 3 — Vencidas
-| Nome          | Tipo   | Exemplo       |
-|---------------|--------|---------------|
-| `REPORT_DATE` | String | "02/05/2026"  |
 
 ---
 
@@ -62,8 +41,11 @@ expirationMonth  (Integer)  → usar como Group Expression: mês
 customerName     (String)   → usar como Group Expression: cliente
 inspectionDate   (LocalDate)
 serviceName      (String)
+serviceCategory  (ServiceCategory)
 notes            (String)
 expirationDate   (LocalDate)
+artNumber, manufacturer, model, capacity (String)
+cylinderCount, btu (Integer)
 ```
 **Grupos sugeridos no .jrxml (em ordem):**
 1. Group 1: `$F{expirationYear} + "-" + $F{expirationMonth}` → cabeçalho "Maio/2025"
@@ -74,8 +56,11 @@ expirationDate   (LocalDate)
 customerName    (String)    → usar como Group Expression: cliente
 inspectionDate  (LocalDate)
 serviceName     (String)
+serviceCategory (ServiceCategory)
 notes           (String)
 expirationDate  (LocalDate)
+artNumber, manufacturer, model, capacity (String)
+cylinderCount, btu (Integer)
 ```
 **Grupo sugerido:**
 1. Group 1: `$F{customerName}` → cabeçalho com nome do cliente

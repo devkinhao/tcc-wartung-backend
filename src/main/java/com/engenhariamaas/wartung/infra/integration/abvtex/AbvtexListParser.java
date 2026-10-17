@@ -13,7 +13,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Lê o PDF da lista de empresas da ABVTEX, uma tabela com as colunas razão social, CNPJ, estado, nome fantasia,
@@ -98,8 +100,8 @@ public class AbvtexListParser {
         List<AbvtexEntry> entries = new ArrayList<>();
         Columns columns = null;
 
-        Map<Integer, List<Fragment>> byPage = new java.util.TreeMap<>(
-                fragments.stream().collect(java.util.stream.Collectors.groupingBy(Fragment::page)));
+        Map<Integer, List<Fragment>> byPage = new TreeMap<>(
+                fragments.stream().collect(Collectors.groupingBy(Fragment::page)));
 
         for (List<Fragment> page : byPage.values()) {
             Columns pageColumns = columnsOf(page);

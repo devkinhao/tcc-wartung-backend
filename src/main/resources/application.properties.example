@@ -10,6 +10,7 @@
 #   JWT_EXPIRATION   (opcional, default: 28800000 = 8h, em milissegundos)
 #   CORS_ALLOWED_ORIGINS (opcional, default: http://localhost:5173 - lista separada por vírgula em produção)
 #   FRONTEND_URL     (opcional, default: http://localhost:5173 - usado para montar o link de redefinição de senha)
+#   SWAGGER_ENABLED  (opcional, default: false - true expõe /swagger-ui.html e /v3/api-docs sem autenticação, só para desenvolvimento)
 #
 # Exemplo (PowerShell, sessão atual):
 #   $env:DB_PASSWORD = "sua-senha-local"

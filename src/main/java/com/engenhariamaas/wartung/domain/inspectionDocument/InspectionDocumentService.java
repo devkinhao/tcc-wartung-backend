@@ -1,11 +1,10 @@
 package com.engenhariamaas.wartung.domain.inspectionDocument;
 
 import com.engenhariamaas.wartung.domain.config.FileUploadValidator;
+import com.engenhariamaas.wartung.domain.document.DocumentResponseDTO;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
-import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
-import com.engenhariamaas.wartung.infra.util.CompressionUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,8 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -26,25 +23,26 @@ public class InspectionDocumentService {
     private final InspectionRepository inspectionRepository;
     private final FileUploadValidator fileUploadValidator;
 
-    public InspectionDocumentResponseDTO findById(Long id) {
-        InspectionDocument doc = documentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
-        return new InspectionDocumentResponseDTO(doc);
+    @Transactional(readOnly = true)
+    public DocumentResponseDTO findById(Long id) {
+        InspectionDocument doc = findOrThrow(id);
+        return new DocumentResponseDTO(doc);
     }
 
-    public List<InspectionDocumentResponseDTO> findByInspection(Long inspectionId) {
+    @Transactional(readOnly = true)
+    public List<DocumentResponseDTO> findByInspection(Long inspectionId) {
         return documentRepository.findByInspectionId(inspectionId)
                 .stream()
-                .map(InspectionDocumentResponseDTO::new)
+                .map(DocumentResponseDTO::new)
                 .toList();
     }
 
     @Transactional
-    public List<InspectionDocumentResponseDTO> createAll(Long inspectionId, List<MultipartFile> files) {
+    public List<DocumentResponseDTO> createAll(Long inspectionId, List<MultipartFile> files) {
         Inspection inspection = inspectionRepository.findById(inspectionId)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
-        requireActiveInspection(inspection);
+        inspection.requireActive();
 
         return files.stream()
                 .map(file -> saveDocument(inspection, file))
@@ -53,10 +51,9 @@ public class InspectionDocumentService {
 
     @Transactional
     public void delete(Long id) {
-        InspectionDocument document = documentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
+        InspectionDocument document = findOrThrow(id);
 
-        requireActiveInspection(document.getInspection());
+        document.getInspection().requireActive();
 
         documentRepository.delete(document);
 
@@ -66,50 +63,30 @@ public class InspectionDocumentService {
                 document.getName(), id, inspection != null ? inspection.getId() : null);
     }
 
-    private void requireActiveInspection(Inspection inspection) {
-        if (!Boolean.TRUE.equals(inspection.getIsActive())) {
-            throw new BusinessException(
-                    "Cannot change documents of an inactive inspection. Reactivate it first.",
-                    "INSPECTION_INACTIVE");
-        }
-    }
-
     @Transactional(readOnly = true)
     public byte[] getContentById(Long id) {
 
-        InspectionDocument document = documentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
+        InspectionDocument document = findOrThrow(id);
 
-        try {
-            return CompressionUtil.decompress(document.getContent());
-        } catch (IOException e) {
-            throw new IllegalStateException("Error decompressing document", e);
-        }
+        return document.originalContent();
     }
 
-    private InspectionDocumentResponseDTO saveDocument(Inspection inspection, MultipartFile file) {
-        fileUploadValidator.validateSize(file);
-        fileUploadValidator.validateExtension(file);
+    private DocumentResponseDTO saveDocument(Inspection inspection, MultipartFile file) {
+        fileUploadValidator.validate(file);
 
         InspectionDocument document = new InspectionDocument();
         document.setInspection(inspection);
-        document.setName(file.getOriginalFilename());
-        document.setContent(compress(file));
-        document.setSize((int) file.getSize());
-        document.setUploadDate(LocalDateTime.now());
+        document.attach(file);
 
         documentRepository.save(document);
 
         log.info("Inspection document uploaded: '{}' (id={}, inspection id={}, {} bytes)",
                 document.getName(), document.getId(), inspection.getId(), document.getSize());
-        return new InspectionDocumentResponseDTO(document);
+        return new DocumentResponseDTO(document);
     }
 
-    private byte[] compress(MultipartFile file) {
-        try {
-            return CompressionUtil.compress(file.getBytes());
-        } catch (IOException e) {
-            throw new IllegalStateException("Error reading uploaded file", e);
-        }
+    private InspectionDocument findOrThrow(Long id) {
+        return documentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Document not found"));
     }
 }

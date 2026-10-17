@@ -54,8 +54,7 @@ public class ServiceTypeService {
 
     @Transactional
     public ServiceTypeResponseDTO update(Long id, ServiceTypeUpdateRequestDTO dto) {
-        ServiceType serviceType = serviceTypeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
+        ServiceType serviceType = findOrThrow(id);
 
         if (!serviceType.getName().equalsIgnoreCase(dto.name()) && serviceTypeRepository.existsByNameIgnoreCase(dto.name())) {
             throw new BusinessException("Service type already exists", "SERVICE_TYPE_ALREADY_EXISTS");
@@ -75,8 +74,7 @@ public class ServiceTypeService {
 
     @Transactional
     public void delete(Long id) {
-        ServiceType serviceType = serviceTypeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
+        ServiceType serviceType = findOrThrow(id);
 
         if (inspectionRepository.existsByServiceTypeId(id)) {
             throw new BusinessException("Cannot delete a service type with linked inspections. Remove the inspections first.", "SERVICE_TYPE_HAS_INSPECTIONS");
@@ -85,5 +83,10 @@ public class ServiceTypeService {
         serviceTypeRepository.delete(serviceType);
 
         log.info("Service type DELETED: '{}' (id={})", serviceType.getName(), id);
+    }
+
+    private ServiceType findOrThrow(Long id) {
+        return serviceTypeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Service type not found"));
     }
 }

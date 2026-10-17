@@ -5,7 +5,6 @@ import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
-import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
@@ -93,7 +92,7 @@ class CustomerServiceTest {
 
     @Test
     void updateAddressShouldThrowWhenCustomerNotFound() {
-        CustomerUpdateAddressRequestDTO dto = new CustomerUpdateAddressRequestDTO(
+        AddressRequestDTO dto = new AddressRequestDTO(
                 "Street", null, "Neighborhood", "10", "12345-000", 1L
         );
 
@@ -111,7 +110,7 @@ class CustomerServiceTest {
         Customer customer = new Customer();
         customer.setId(1L);
 
-        CustomerUpdateAddressRequestDTO dto = new CustomerUpdateAddressRequestDTO(
+        AddressRequestDTO dto = new AddressRequestDTO(
                 "Street", null, "Neighborhood", "10", "12345-000", 99L
         );
 

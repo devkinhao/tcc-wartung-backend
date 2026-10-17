@@ -32,6 +32,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       TZ: America/Sao_Paulo
       JAVA_TOOL_OPTIONS: -Duser.timezone=America/Sao_Paulo
     ports:

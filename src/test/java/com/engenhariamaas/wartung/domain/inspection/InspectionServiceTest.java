@@ -683,7 +683,7 @@ class InspectionServiceTest {
         inspectionService.renew(1L, dto);
 
         ArgumentCaptor<Inspection> captor = ArgumentCaptor.forClass(Inspection.class);
-        verify(inspectionRepository).save(captor.capture());
+        verify(inspectionRepository).saveAndFlush(captor.capture());
         assertThat(captor.getValue().getManufacturer()).isEqualTo("FABRICANTE");
         assertThat(captor.getValue().getModel()).isEqualTo("MODELO Y");
         assertThat(captor.getValue().getNotes()).isEqualTo("OBS");

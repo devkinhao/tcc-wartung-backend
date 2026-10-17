@@ -20,9 +20,12 @@ import com.engenhariamaas.wartung.infra.integration.abvtex.AbvtexListParser;
 import com.engenhariamaas.wartung.infra.integration.receitaws.ReceitaWsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
@@ -33,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,6 +58,8 @@ class AbvtexImportServiceTest {
     private ReceitaWsService receitaWsService;
     @Mock
     private NotificationService notificationService;
+    @Spy
+    private Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @InjectMocks
     private AbvtexImportService service;
@@ -189,6 +195,37 @@ class AbvtexImportServiceTest {
             assertThat(failure.city()).isEqualTo("Blumenau");
             assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_ZIP_CODE);
         });
+    }
+
+    @Test
+    void startShouldReportAsFailedTheNewCompanyWhoseReceitaDataDoesNotFitTheColumns() throws Exception {
+        givenList(entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
+        givenCities(new City(2L, "Blumenau", 4202404, "SC"));
+        when(customerRepository.findAllSeals()).thenReturn(List.of());
+        when(receitaWsService.findByCnpj("11.111.111/0001-11")).thenReturn(new ReceitaWsResponseDTO(
+                "Fantasia", "Empresa", "11.111.111/0001-11", null, null, "R".repeat(101), null, "Centro", "1", "89.000-000", 2L));
+
+        service.start(7L);
+
+        verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
+        verify(customerService, never()).createNonCustomer(any());
+        assertThat(service.status().failed()).singleElement().satisfies(failure ->
+                assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_DATA));
+    }
+
+    @Test
+    void startShouldReportAsFailedTheNewCompanyWhoseReceitaEmailIsMalformed() throws Exception {
+        givenList(entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
+        givenCities(new City(2L, "Blumenau", 4202404, "SC"));
+        when(customerRepository.findAllSeals()).thenReturn(List.of());
+        when(receitaWsService.findByCnpj("11.111.111/0001-11")).thenReturn(new ReceitaWsResponseDTO(
+                "Fantasia", "Empresa", "11.111.111/0001-11", null, "sem arroba", "RUA A", null, "Centro", "1", "89.000-000", 2L));
+
+        service.start(7L);
+
+        verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
+        assertThat(service.status().failed()).singleElement().satisfies(failure ->
+                assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_DATA));
     }
 
     @Test

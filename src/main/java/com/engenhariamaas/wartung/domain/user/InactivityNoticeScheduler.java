@@ -5,9 +5,7 @@ import com.engenhariamaas.wartung.domain.config.ConfigurationService;
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.reminder.ReminderRepository;
-import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceService;
 import com.engenhariamaas.wartung.infra.mail.MailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +28,7 @@ public class InactivityNoticeScheduler {
     private static final int INACTIVITY_DAYS = 7;
 
     private final UserRepository userRepository;
-    private final UserPreferenceRepository userPreferenceRepository;
+    private final UserPreferenceService userPreferenceService;
     private final InspectionRepository inspectionRepository;
     private final ReminderRepository reminderRepository;
     private final ConfigurationService configurationService;
@@ -84,10 +82,8 @@ public class InactivityNoticeScheduler {
     }
 
     private void send(User user, LocalDateTime now, int alertDays, long expired, long nearExpiration, int reminders) {
-        String recipientName = user.getFullName() != null ? user.getFullName() : user.getUsername();
-        String language = userPreferenceRepository.findByUserIdAndName(user.getId(), PreferenceNames.LANGUAGE)
-                .map(UserPreference::getValue)
-                .orElse(null);
+        String recipientName = user.displayName();
+        String language = userPreferenceService.languageOf(user.getId());
         long daysAway = ChronoUnit.DAYS.between(
                 user.getLastAccessAt() != null ? user.getLastAccessAt() : user.getCreatedAt(), now);
 

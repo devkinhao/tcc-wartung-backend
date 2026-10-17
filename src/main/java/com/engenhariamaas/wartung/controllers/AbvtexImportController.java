@@ -30,7 +30,7 @@ public class AbvtexImportController {
 
     @PostMapping
     public ResponseEntity<AbvtexImportStatusDTO> start(Authentication authentication) {
-        Long userId = ((UserDetailsImpl) authentication.getPrincipal()).getUser().getId();
+        Long userId = UserDetailsImpl.idOf(authentication);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(abvtexImportService.start(userId));
     }
 

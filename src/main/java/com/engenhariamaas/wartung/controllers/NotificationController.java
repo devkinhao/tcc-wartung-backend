@@ -1,6 +1,5 @@
 package com.engenhariamaas.wartung.controllers;
 
-import com.engenhariamaas.wartung.domain.notification.NotificationScheduler;
 import com.engenhariamaas.wartung.domain.notification.NotificationService;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationResponseDTO;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationUnreadCountResponseDTO;
@@ -10,7 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 public class NotificationController {
 
     private final NotificationService notificationService;
-    private final NotificationScheduler notificationScheduler;
 
     @GetMapping
     public Page<NotificationResponseDTO> findAll(
@@ -28,41 +25,27 @@ public class NotificationController {
             @RequestParam(required = false) Boolean onlyUnread,
             @PageableDefault(size = 20) Pageable pageable) {
 
-        Long userId = currentUserId(authentication);
+        Long userId = UserDetailsImpl.idOf(authentication);
         return notificationService.findAll(userId, onlyUnread, pageable);
     }
 
     @GetMapping("/unread-count")
     public NotificationUnreadCountResponseDTO countUnread(Authentication authentication) {
-        Long userId = currentUserId(authentication);
+        Long userId = UserDetailsImpl.idOf(authentication);
         return new NotificationUnreadCountResponseDTO(notificationService.countUnread(userId));
     }
 
     @PatchMapping("/{id}/read")
     public ResponseEntity<Void> markAsRead(Authentication authentication, @PathVariable Long id) {
-        Long userId = currentUserId(authentication);
+        Long userId = UserDetailsImpl.idOf(authentication);
         notificationService.markAsRead(id, userId);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/read-all")
     public ResponseEntity<Void> markAllAsRead(Authentication authentication) {
-        Long userId = currentUserId(authentication);
+        Long userId = UserDetailsImpl.idOf(authentication);
         notificationService.markAllAsRead(userId);
         return ResponseEntity.noContent().build();
-    }
-
-    // Dispara agora as duas rotinas que normalmente só rodam de hora em hora
-    // (NotificationScheduler) — usado para testar notificação sem esperar o cron.
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/test/generate-notifications")
-    public ResponseEntity<Void> triggerNow() {
-        notificationScheduler.generateExpirationNotifications();
-        notificationScheduler.generateReminderNotifications();
-        return ResponseEntity.noContent().build();
-    }
-
-    private Long currentUserId(Authentication authentication) {
-        return ((UserDetailsImpl) authentication.getPrincipal()).getUser().getId();
     }
 }

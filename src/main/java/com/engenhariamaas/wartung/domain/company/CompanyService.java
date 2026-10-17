@@ -1,7 +1,6 @@
 package com.engenhariamaas.wartung.domain.company;
 
 import com.engenhariamaas.wartung.domain.address.Address;
-import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.company.dto.request.CompanyUpdateRequestDTO;
@@ -38,25 +37,10 @@ public class CompanyService {
     @Transactional
     public void updateCompany(CompanyUpdateRequestDTO dto) {
 
-        Company company = companyRepository.findById(COMPANY_ID)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found"));
+        Company company = getCompanyEntity();
 
-        Address address = company.getAddress();
-        if (address == null) {
-            address = new Address();
-        }
-
-        AddressRequestDTO addrDto = dto.address();
-
-        City city = cityRepository.findById(addrDto.cityId())
+        City city = cityRepository.findById(dto.address().cityId())
                 .orElseThrow(() -> new EntityNotFoundException("City not found"));
-
-        address.setStreet(addrDto.street());
-        address.setComplement(addrDto.complement());
-        address.setNeighborhood(addrDto.neighborhood());
-        address.setNumber(addrDto.number());
-        address.setZipCode(addrDto.zipCode());
-        address.setCity(city);
 
         // Aparecem no cabeçalho dos relatórios PDF entregues aos clientes.
         FieldChanges changes = new FieldChanges()
@@ -73,7 +57,7 @@ public class CompanyService {
         company.setPhone(dto.phone());
         company.setMobilePhone(dto.mobilePhone());
         company.setEmail(dto.email());
-        company.setAddress(address);
+        company.setAddress(Address.of(dto.address(), city));
 
         if (changes.hasChanges()) {
             log.info("Company data changed: {}", changes);

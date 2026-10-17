@@ -8,9 +8,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-public record CustomerCreateRequestDTO(String fantasyName,
-                                       @NotBlank String legalName,
+public record CustomerCreateRequestDTO(@Size(max = 100) String fantasyName,
+                                       @NotBlank @Size(max = 100) String legalName,
                                        @NotBlank
                                        @Pattern(
                                                regexp = "\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}",
@@ -27,7 +28,7 @@ public record CustomerCreateRequestDTO(String fantasyName,
                                                message = "Mobile phone must be in the format (00) 00000-0000"
                                        )
                                        String mobilePhone,
-                                       @Email String email,
+                                       @Email @Size(max = 75) String email,
                                        @NotNull AbvtexSealType abvtexSeal,
                                        @NotNull @Valid AddressRequestDTO address
                                  ) {

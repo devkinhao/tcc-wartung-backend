@@ -4,7 +4,7 @@ import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerSummaryRe
 import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionDeactivationReason;
 import com.engenhariamaas.wartung.domain.inspection.enums.InspectionFollowUpStatus;
-import com.engenhariamaas.wartung.domain.inspectionDocument.dto.response.InspectionDocumentResponseDTO;
+import com.engenhariamaas.wartung.domain.document.DocumentResponseDTO;
 import com.engenhariamaas.wartung.domain.serviceType.dto.response.ServiceTypeResponseDTO;
 
 import java.time.LocalDate;
@@ -30,7 +30,7 @@ public record InspectionDetailResponseDTO(Long id,
                                              LocalDate customerNotifiedDate,
                                              LocalDateTime createdAt,
                                              LocalDateTime updatedAt,
-                                             List<InspectionDocumentResponseDTO> documents
+                                             List<DocumentResponseDTO> documents
 ) {
 
     public InspectionDetailResponseDTO(Inspection inspection) {
@@ -53,7 +53,7 @@ public record InspectionDetailResponseDTO(Long id,
                 inspection.getCustomerNotifiedDate(),
                 inspection.getCreatedAt(),
                 inspection.getUpdatedAt(),
-                inspection.getDocuments().stream().map(InspectionDocumentResponseDTO::new).toList());
+                inspection.getDocuments().stream().map(DocumentResponseDTO::new).toList());
     }
 
 }

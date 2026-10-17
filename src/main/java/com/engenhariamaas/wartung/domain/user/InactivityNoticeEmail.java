@@ -1,13 +1,13 @@
 package com.engenhariamaas.wartung.domain.user;
 
-record InactivityNoticeEmail(String subject, String body) {
+import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
 
-    private static final String ENGLISH = "en_US";
+record InactivityNoticeEmail(String subject, String body) {
 
     /** Idioma vem da preferência LANGUAGE do usuário; qualquer valor desconhecido cai em pt_BR. */
     static InactivityNoticeEmail of(String language, String recipientName, long daysAway, int alertDays,
                                     long expired, long nearExpiration, long reminders) {
-        if (ENGLISH.equals(language)) {
+        if (PreferenceNames.LANGUAGE_EN_US.equals(language)) {
             return new InactivityNoticeEmail(
                     "You have pending items - Wartung",
                     "Hello, " + recipientName + "!\n\n"

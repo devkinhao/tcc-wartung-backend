@@ -43,6 +43,20 @@ class MailServiceTest {
     }
 
     @Test
+    void buildSenderShouldSetSmtpTimeouts() {
+        when(configurationService.getValue(ConfigNames.MAIL_HOST)).thenReturn("smtp.example.com");
+        when(configurationService.getIntValue(ConfigNames.MAIL_PORT)).thenReturn(587);
+        when(configurationService.getValue(ConfigNames.MAIL_USERNAME)).thenReturn("user@example.com");
+        when(configurationService.getValue(ConfigNames.MAIL_PASSWORD)).thenReturn("secret");
+
+        JavaMailSenderImpl sender = mailService.buildSender();
+
+        assertThat(sender.getJavaMailProperties().getProperty("mail.smtp.connectiontimeout")).isEqualTo("15000");
+        assertThat(sender.getJavaMailProperties().getProperty("mail.smtp.timeout")).isEqualTo("15000");
+        assertThat(sender.getJavaMailProperties().getProperty("mail.smtp.writetimeout")).isEqualTo("15000");
+    }
+
+    @Test
     void buildSenderShouldThrowWhenHostNotConfigured() {
         when(configurationService.getValue(ConfigNames.MAIL_HOST)).thenReturn("");
 

@@ -4,11 +4,12 @@ import com.engenhariamaas.wartung.infra.util.StringUtils;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-public record AddressRequestDTO(@NotBlank String street,
-                                String complement,
-                                String neighborhood,
-                                String number,
+public record AddressRequestDTO(@NotBlank @Size(max = 100) String street,
+                                @Size(max = 75) String complement,
+                                @Size(max = 75) String neighborhood,
+                                @Size(max = 20) String number,
                                 @NotBlank
                                 @Pattern(
                                         regexp = "^\\d{5}-\\d{3}$",

@@ -9,15 +9,15 @@ public record UserCreateRequestDTO(@NotBlank
                                            message = "Username must contain only lowercase letters and numbers"
                                    )
                                    String username,
-                                   @NotBlank String password,
-                                   @NotBlank String fullName,
+                                   @NotBlank @PasswordSize String password,
+                                   @NotBlank @Size(max = 50) String fullName,
                                    @Pattern(
                                            regexp = "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}",
                                            message = "CPF must be in the format XXX.XXX.XXX-XX"
                                    )
                                    String cpf,
-                                   @Email String email,
-                                   String creaNumber,
-                                   String profession
+                                   @Email @Size(max = 50) String email,
+                                   @Size(max = 10) String creaNumber,
+                                   @Size(max = 60) String profession
 ) {
 }

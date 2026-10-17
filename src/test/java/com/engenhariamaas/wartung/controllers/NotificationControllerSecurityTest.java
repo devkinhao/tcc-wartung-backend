@@ -1,7 +1,6 @@
 package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.controllers.support.MethodSecurityTestConfig;
-import com.engenhariamaas.wartung.domain.notification.NotificationScheduler;
 import com.engenhariamaas.wartung.domain.notification.NotificationService;
 import com.engenhariamaas.wartung.infra.security.CustomUserDetailsService;
 import com.engenhariamaas.wartung.infra.security.JwtTokenUtil;
@@ -10,15 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** O disparo manual de notificações é um hook de depuração e deve ser restrito a ROLE_ADMIN. */
+/** As notificações são sempre do usuário autenticado, então anônimo é rejeitado. */
 @WebMvcTest(NotificationController.class)
 @Import(MethodSecurityTestConfig.class)
 class NotificationControllerSecurityTest {
@@ -28,8 +24,6 @@ class NotificationControllerSecurityTest {
 
     @MockBean
     private NotificationService notificationService;
-    @MockBean
-    private NotificationScheduler notificationScheduler;
 
     @MockBean
     private JwtTokenUtil jwtTokenUtil;
@@ -38,23 +32,7 @@ class NotificationControllerSecurityTest {
 
     @Test
     void anonymousIsRejected() throws Exception {
-        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
+        mockMvc.perform(get("/api/notifications/unread-count"))
                 .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER")
-    void regularUserIsForbidden() throws Exception {
-        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
-                .andExpect(status().isForbidden());
-
-        verifyNoInteractions(notificationScheduler);
-    }
-
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    void adminIsAllowed() throws Exception {
-        mockMvc.perform(post("/api/notifications/test/generate-notifications").with(csrf()))
-                .andExpect(status().isNoContent());
     }
 }

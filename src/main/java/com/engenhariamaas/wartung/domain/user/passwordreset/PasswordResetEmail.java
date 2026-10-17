@@ -1,12 +1,12 @@
 package com.engenhariamaas.wartung.domain.user.passwordreset;
 
-record PasswordResetEmail(String subject, String body) {
+import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
 
-    private static final String ENGLISH = "en_US";
+record PasswordResetEmail(String subject, String body) {
 
     /** Idioma vem da preferência LANGUAGE do usuário; qualquer valor desconhecido cai em pt_BR. */
     static PasswordResetEmail of(String language, String recipientName, String link, long validityMinutes) {
-        if (ENGLISH.equals(language)) {
+        if (PreferenceNames.LANGUAGE_EN_US.equals(language)) {
             return new PasswordResetEmail(
                     "Password reset - Wartung",
                     "Hello, " + recipientName + "!\n\n"

@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +41,26 @@ class ReminderServiceTest {
 
     @InjectMocks
     private ReminderService reminderService;
+
+    @Test
+    void findShouldRequireExactlyOneFilter() {
+        for (Object[] filters : new Object[][]{{null, null, null}, {null, null, false}, {1L, 2L, null}, {1L, null, true}}) {
+            assertThatThrownBy(() -> reminderService.find((Long) filters[0], (Long) filters[1], (Boolean) filters[2]))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("code", "REMINDER_FILTER_REQUIRED");
+        }
+    }
+
+    @Test
+    void findShouldDelegateToTheGivenFilter() {
+        reminderService.find(7L, null, null);
+        reminderService.find(null, 8L, null);
+        reminderService.find(null, null, true);
+
+        verify(reminderRepository).findByCustomerIdOrderByDueDateAscDueTimeAscIdAsc(7L);
+        verify(reminderRepository).findByInspectionIdOrderByDueDateAscDueTimeAscIdAsc(8L);
+        verify(reminderRepository).findDue();
+    }
 
     private static Customer customer(long id, String legalName) {
         Customer c = new Customer();

@@ -34,7 +34,11 @@ public class UserController {
     @PreAuthorize("#id == authentication.principal.user.id")
     @GetMapping("/{id}/avatar")
     public ResponseEntity<byte[]> getAvatar(@PathVariable Long id) {
-        return userService.getAvatarByUserId(id);
+        return userService.findAvatar(id)
+                .map(avatar -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(avatar.contentType()))
+                        .body(avatar.content()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PreAuthorize("hasRole('ADMIN')")

@@ -26,6 +26,8 @@ import com.engenhariamaas.wartung.infra.integration.abvtex.AbvtexListParser;
 import com.engenhariamaas.wartung.infra.integration.receitaws.ReceitaWsService;
 import jakarta.annotation.PreDestroy;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContext;
@@ -36,8 +38,12 @@ import org.springframework.web.client.HttpClientErrorException;
 import java.text.Normalizer;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -69,6 +75,7 @@ public class AbvtexImportService {
     private final CustomerService customerService;
     private final ReceitaWsService receitaWsService;
     private final NotificationService notificationService;
+    private final Validator validator;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicReference<AbvtexImportStatusDTO> status = new AtomicReference<>(AbvtexImportStatusDTO.idle());
@@ -160,7 +167,7 @@ public class AbvtexImportService {
 
     /** Empresas ainda não cadastradas cujo endereço termina em uma cidade do sistema, do mesmo estado. */
     private List<NewCompany> newCompaniesOf(List<AbvtexEntry> entries, List<CustomerSealProjection> customers) {
-        java.util.Set<String> registered = new java.util.HashSet<>();
+        Set<String> registered = new HashSet<>();
         customers.forEach(customer -> registered.add(digitsOf(customer.getCnpj())));
 
         List<City> cities = cityRepository.findAll();
@@ -171,11 +178,11 @@ public class AbvtexImportService {
                 .map(entry -> cityOf(entry, cities)
                         .map(city -> new NewCompany(formatCnpj(entry.cnpj()), entry.legalName(), city.getName(), city.getId(), entry.seal()))
                         .orElse(null))
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
     }
 
-    private java.util.Optional<City> cityOf(AbvtexEntry entry, List<City> cities) {
+    private Optional<City> cityOf(AbvtexEntry entry, List<City> cities) {
         String address = " " + normalize(entry.address());
         return cities.stream()
                 .filter(city -> city.getStateAbbreviation().equals(entry.state()))
@@ -252,7 +259,7 @@ public class AbvtexImportService {
 
         String phoneDigits = withNinthDigit(digitsOf(firstPhoneOf(data.phone())));
 
-        return new CustomerCreateRequestDTO(
+        CustomerCreateRequestDTO request = new CustomerCreateRequestDTO(
                 data.fantasyName(),
                 data.legalName() != null && !data.legalName().isBlank() ? data.legalName() : company.legalName(),
                 company.cnpj(),
@@ -262,6 +269,18 @@ public class AbvtexImportService {
                 company.seal(),
                 new AddressRequestDTO(data.street(), data.complement(), data.neighborhood(), data.number(),
                         zipCode, data.cityId() != null ? data.cityId() : company.cityId()));
+        requireValid(request, company);
+        return request;
+    }
+
+    /** Os dados da Receita não passam pela validação da API, então campo longo demais ou e-mail malformado só falharia no banco. */
+    private void requireValid(CustomerCreateRequestDTO request, NewCompany company) {
+        Set<ConstraintViolation<CustomerCreateRequestDTO>> violations = validator.validate(request);
+        if (!violations.isEmpty()) {
+            log.warn("ABVTEX import: Receita data of {} is invalid in {}", company.cnpj(),
+                    violations.stream().map(violation -> violation.getPropertyPath().toString()).sorted().toList());
+            throw new ImportFailure(FailureReason.INVALID_DATA);
+        }
     }
 
     private void notifyResult(Long userId, AbvtexImportStatusDTO result) {

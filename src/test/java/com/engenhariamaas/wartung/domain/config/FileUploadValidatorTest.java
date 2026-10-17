@@ -42,6 +42,38 @@ class FileUploadValidatorTest {
     }
 
     @Test
+    void validateShouldCheckSizeNameAndExtension() {
+        when(configurationService.getIntValue(ConfigNames.MAX_FILE_SIZE_MB)).thenReturn(1);
+        when(configurationService.getValue(ConfigNames.ALLOWED_FILE_EXTENSIONS)).thenReturn("pdf");
+
+        MockMultipartFile valid = new MockMultipartFile("file", "ok.pdf", "application/pdf", new byte[]{1});
+        MockMultipartFile tooBig = new MockMultipartFile("file", "ok.pdf", "application/pdf", new byte[2 * 1024 * 1024]);
+        MockMultipartFile longName = new MockMultipartFile("file", "a".repeat(100) + ".pdf", "application/pdf", new byte[]{1});
+        MockMultipartFile badExtension = new MockMultipartFile("file", "ok.exe", "application/octet-stream", new byte[]{1});
+
+        assertThatCode(() -> fileUploadValidator.validate(valid)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> fileUploadValidator.validate(tooBig)).isInstanceOf(MaxUploadSizeExceededException.class);
+        assertThatThrownBy(() -> fileUploadValidator.validate(longName)).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> fileUploadValidator.validate(badExtension)).isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void validateNameShouldThrowWhenNameExceedsColumnLimit() {
+        MockMultipartFile file = new MockMultipartFile("file", "a".repeat(97) + ".pdf", "application/pdf", new byte[]{1});
+
+        assertThatThrownBy(() -> fileUploadValidator.validateName(file))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "FILE_NAME_TOO_LONG");
+    }
+
+    @Test
+    void validateNameShouldPassWhenNameHasExactlyColumnLimit() {
+        MockMultipartFile file = new MockMultipartFile("file", "a".repeat(96) + ".pdf", "application/pdf", new byte[]{1});
+
+        assertThatCode(() -> fileUploadValidator.validateName(file)).doesNotThrowAnyException();
+    }
+
+    @Test
     void validateExtensionShouldThrowWhenExtensionNotAllowed() {
         when(configurationService.getValue(ConfigNames.ALLOWED_FILE_EXTENSIONS)).thenReturn("pdf,docx,png");
 

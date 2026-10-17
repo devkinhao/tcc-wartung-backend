@@ -1,5 +1,6 @@
 package com.engenhariamaas.wartung.domain.address;
 
+import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -32,4 +33,9 @@ public class Address {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "COD_CIDADE", nullable = false)
     private City city;
+
+    /** Endereço informado na requisição, na cidade já resolvida. */
+    public static Address of(AddressRequestDTO dto, City city) {
+        return new Address(dto.street(), dto.complement(), dto.neighborhood(), dto.number(), dto.zipCode(), city);
+    }
 }

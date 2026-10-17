@@ -23,8 +23,7 @@ public class UserPreferenceService {
     @Transactional
     public void updatePreference(String username, UserPreferenceRequestDTO dto) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findUserOrThrow(username);
 
         UserPreference preference = userPreferenceRepository
                 .findByUserIdAndName(user.getId(), dto.name())
@@ -43,8 +42,7 @@ public class UserPreferenceService {
     @Transactional(readOnly = true)
     public List<UserPreferenceResponseDTO> findByUsername(String username) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findUserOrThrow(username);
 
         return userPreferenceRepository.findByUserId(user.getId())
                 .stream()
@@ -52,10 +50,18 @@ public class UserPreferenceService {
                 .toList();
     }
 
+    /** Idioma que o usuário escolheu, ou null quando nunca escolheu, para os e-mails automáticos. */
+    @Transactional(readOnly = true)
+    public String languageOf(Long userId) {
+        return userPreferenceRepository.findByUserIdAndName(userId, PreferenceNames.LANGUAGE)
+                .map(UserPreference::getValue)
+                .orElse(null);
+    }
+
     public UserPreferenceOptionsResponseDTO getAvailableOptions() {
 
         Map<String, List<String>> options = Map.of(
-                PreferenceNames.LANGUAGE, List.of("pt_BR", "en_US"),
+                PreferenceNames.LANGUAGE, List.of(PreferenceNames.LANGUAGE_PT_BR, PreferenceNames.LANGUAGE_EN_US),
                 PreferenceNames.THEME, List.of("light", "dark"),
                 PreferenceNames.SHOW_NOTIFICATIONS, List.of("true", "false"),
                 PreferenceNames.CHATBOT_ENABLED, List.of("true", "false"),
@@ -64,5 +70,9 @@ public class UserPreferenceService {
 
         return new UserPreferenceOptionsResponseDTO(options);
     }
-}
 
+    private User findUserOrThrow(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    }
+}

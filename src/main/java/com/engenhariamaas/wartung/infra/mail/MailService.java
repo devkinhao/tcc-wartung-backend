@@ -15,6 +15,9 @@ import java.util.Properties;
 @RequiredArgsConstructor
 public class MailService {
 
+    /** Sem limite, um servidor SMTP que não responde prende a requisição de quem pediu o e-mail. */
+    private static final String SMTP_TIMEOUT_MS = "15000";
+
     private final ConfigurationService configurationService;
 
     public void send(String to, String subject, String text) {
@@ -69,6 +72,9 @@ public class MailService {
         Properties props = sender.getJavaMailProperties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.connectiontimeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.timeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.writetimeout", SMTP_TIMEOUT_MS);
 
         return sender;
     }

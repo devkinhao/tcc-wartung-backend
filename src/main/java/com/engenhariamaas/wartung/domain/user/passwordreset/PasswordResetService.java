@@ -3,9 +3,7 @@ package com.engenhariamaas.wartung.domain.user.passwordreset;
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.user.User;
 import com.engenhariamaas.wartung.domain.user.UserRepository;
-import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceService;
 import com.engenhariamaas.wartung.infra.mail.MailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +25,7 @@ public class PasswordResetService {
     private static final Duration TOKEN_VALIDITY = Duration.ofMinutes(30);
 
     private final UserRepository userRepository;
-    private final UserPreferenceRepository userPreferenceRepository;
+    private final UserPreferenceService userPreferenceService;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
@@ -35,12 +33,14 @@ public class PasswordResetService {
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    @Transactional
+    // Sem @Transactional de propósito: o envio do e-mail não deve segurar a conexão do banco enquanto espera o SMTP.
     public void requestReset(String email) {
 
         List<User> users = userRepository.findAllByEmailIgnoreCaseAndIsActiveTrue(email);
 
         for (User user : users) {
+            tokenRepository.deleteSupersededAndExpired(user.getId(), LocalDateTime.now());
+
             String token = UUID.randomUUID().toString();
 
             PasswordResetToken resetToken = new PasswordResetToken();
@@ -49,11 +49,9 @@ public class PasswordResetService {
             resetToken.setExpiresAt(LocalDateTime.now().plus(TOKEN_VALIDITY));
             tokenRepository.save(resetToken);
 
-            String recipientName = user.getFullName() != null ? user.getFullName() : user.getUsername();
+            String recipientName = user.displayName();
 
-            String language = userPreferenceRepository.findByUserIdAndName(user.getId(), PreferenceNames.LANGUAGE)
-                    .map(UserPreference::getValue)
-                    .orElse(null);
+            String language = userPreferenceService.languageOf(user.getId());
             // O usuário ainda não está autenticado: o idioma vai no link para a tela abrir igual ao e-mail.
             String link = frontendUrl + "/reset-password?token=" + token
                     + (language != null ? "&lang=" + language : "");
@@ -71,14 +69,18 @@ public class PasswordResetService {
     public void resetPassword(String token, String newPassword) {
 
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
+                .filter(this::isUsable)
                 .orElseThrow(() -> new BusinessException("Invalid or expired token", "INVALID_RESET_TOKEN"));
-
-        if (resetToken.getUsedAt() != null || resetToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new BusinessException("Invalid or expired token", "INVALID_RESET_TOKEN");
-        }
 
         User user = resetToken.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
         resetToken.setUsedAt(LocalDateTime.now());
+    }
+
+    /** O usuário pode ter sido desativado depois de pedir a redefinição. */
+    private boolean isUsable(PasswordResetToken token) {
+        return token.getUsedAt() == null
+                && !token.getExpiresAt().isBefore(LocalDateTime.now())
+                && Boolean.TRUE.equals(token.getUser().getIsActive());
     }
 }

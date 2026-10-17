@@ -26,7 +26,6 @@ public class AvatarImageProcessor {
     private static final int MAX_DIMENSION = 256;
 
     private static final String PNG_CONTENT_TYPE = "image/png";
-    private static final float JPEG_QUALITY_FORMAT_FALLBACK = 0.85f;
 
     public ProcessedImage process(byte[] original, String contentType) {
         try {

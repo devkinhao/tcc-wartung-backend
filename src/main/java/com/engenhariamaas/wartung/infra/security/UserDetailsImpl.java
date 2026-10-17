@@ -3,6 +3,7 @@ package com.engenhariamaas.wartung.infra.security;
 import com.engenhariamaas.wartung.domain.user.User;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,6 +15,11 @@ import java.util.Collection;
 public class UserDetailsImpl implements UserDetails {
 
     private final User user;
+
+    /** Id do usuário que fez a requisição autenticada. */
+    public static Long idOf(Authentication authentication) {
+        return ((UserDetailsImpl) authentication.getPrincipal()).getUser().getId();
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

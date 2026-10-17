@@ -2,6 +2,7 @@ package com.engenhariamaas.wartung.domain.config;
 
 import com.engenhariamaas.wartung.domain.config.dto.request.EmailSettingsUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.config.dto.response.EmailSettingsResponseDTO;
+import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -60,6 +61,89 @@ class ConfigurationServiceTest {
         configurationService.updateBatch(Map.of("KNOWN", "new-value", "UNKNOWN", "ignored"));
 
         assertThat(existing.getValue()).isEqualTo("new-value");
+    }
+
+    @Test
+    void updateBatchShouldRejectNumericConfigWithInvalidValue() {
+        for (String invalid : List.of("abc", "0", "-5", "366", "99999999999", "3.5")) {
+            Configuration alertDays = configOf(ConfigNames.EXPIRATION_ALERT_DAYS, "30");
+            when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(alertDays));
+
+            assertThatThrownBy(() -> configurationService.updateBatch(Map.of(ConfigNames.EXPIRATION_ALERT_DAYS, invalid)))
+                    .as("valor %s", invalid)
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("code", "INVALID_CONFIGURATION_VALUE");
+
+            assertThat(alertDays.getValue()).isEqualTo("30");
+        }
+    }
+
+    @Test
+    void updateBatchShouldAcceptReminderAlertDaysZero() {
+        Configuration reminderAlert = configOf(ConfigNames.REMINDER_ALERT_DAYS, "1");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(reminderAlert));
+
+        configurationService.updateBatch(Map.of(ConfigNames.REMINDER_ALERT_DAYS, "0"));
+
+        assertThat(reminderAlert.getValue()).isEqualTo("0");
+    }
+
+    @Test
+    void updateBatchShouldRejectMaxFileSizeAboveUploadLimit() {
+        Configuration maxSize = configOf(ConfigNames.MAX_FILE_SIZE_MB, "10");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(maxSize));
+
+        assertThatThrownBy(() -> configurationService.updateBatch(Map.of(ConfigNames.MAX_FILE_SIZE_MB, "101")))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void updateBatchShouldRejectMalformedExtensionList() {
+        for (String invalid : List.of("pdf,,doc", ".pdf,doc", "pdf;doc", "pdf, d oc", "pdf,")) {
+            Configuration extensions = configOf(ConfigNames.ALLOWED_FILE_EXTENSIONS, "pdf");
+            when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(extensions));
+
+            assertThatThrownBy(() -> configurationService.updateBatch(Map.of(ConfigNames.ALLOWED_FILE_EXTENSIONS, invalid)))
+                    .as("valor %s", invalid)
+                    .isInstanceOf(BusinessException.class);
+        }
+    }
+
+    @Test
+    void updateBatchShouldRejectValueLongerThanColumn() {
+        Configuration extensions = configOf(ConfigNames.ALLOWED_FILE_EXTENSIONS, "pdf");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(extensions));
+
+        assertThatThrownBy(() -> configurationService.updateBatch(
+                Map.of(ConfigNames.ALLOWED_FILE_EXTENSIONS, "a".repeat(101))))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void updateBatchShouldNotChangeAnyConfigWhenOneValueIsInvalid() {
+        Configuration alertDays = configOf(ConfigNames.EXPIRATION_ALERT_DAYS, "30");
+        Configuration maxSize = configOf(ConfigNames.MAX_FILE_SIZE_MB, "10");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(alertDays, maxSize));
+
+        assertThatThrownBy(() -> configurationService.updateBatch(
+                Map.of(ConfigNames.EXPIRATION_ALERT_DAYS, "45", ConfigNames.MAX_FILE_SIZE_MB, "dez")))
+                .isInstanceOf(BusinessException.class);
+
+        assertThat(alertDays.getValue()).isEqualTo("30");
+        assertThat(maxSize.getValue()).isEqualTo("10");
+    }
+
+    @Test
+    void updateBatchShouldStoreValidValuesTrimmed() {
+        Configuration alertDays = configOf(ConfigNames.EXPIRATION_ALERT_DAYS, "30");
+        Configuration extensions = configOf(ConfigNames.ALLOWED_FILE_EXTENSIONS, "pdf");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(alertDays, extensions));
+
+        configurationService.updateBatch(
+                Map.of(ConfigNames.EXPIRATION_ALERT_DAYS, " 45 ", ConfigNames.ALLOWED_FILE_EXTENSIONS, "pdf, PNG ,jpg"));
+
+        assertThat(alertDays.getValue()).isEqualTo("45");
+        assertThat(extensions.getValue()).isEqualTo("pdf, PNG ,jpg");
     }
 
     @Test

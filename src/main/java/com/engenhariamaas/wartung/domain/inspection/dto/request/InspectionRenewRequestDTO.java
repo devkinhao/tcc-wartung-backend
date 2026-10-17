@@ -20,7 +20,7 @@ public record InspectionRenewRequestDTO(@NotNull LocalDate inspectionDate,
                                         @Size(max = 60) String model,
                                         @Size(max = 30) String capacity,
                                         @Positive Integer cylinderCount,
-                                        @Positive Integer btu) {
+                                        @Positive Integer btu) implements InspectionData {
 
     /** Texto livre em caixa alta, para não cadastrar o mesmo equipamento de formas diferentes ("Bosch"/"BOSCH"). */
     public InspectionRenewRequestDTO {

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.HashSet;
@@ -68,6 +69,24 @@ class UserServiceTest {
         userService.updatePassword("alice", dto);
 
         assertThat(user.getPassword()).isEqualTo("encoded-new-password");
+    }
+
+    @Test
+    void updateMyAvatarShouldRejectFileWithoutContentType() {
+        MockMultipartFile file = new MockMultipartFile("file", "foto", null, new byte[]{1, 2, 3});
+
+        assertThatThrownBy(() -> userService.updateMyAvatar("alice", file))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_IMAGE_TYPE");
+    }
+
+    @Test
+    void updateMyAvatarShouldRejectNonImageFile() {
+        MockMultipartFile file = new MockMultipartFile("file", "doc.pdf", "application/pdf", new byte[]{1, 2, 3});
+
+        assertThatThrownBy(() -> userService.updateMyAvatar("alice", file))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_IMAGE_TYPE");
     }
 
     private static User activeAdmin(String username) {

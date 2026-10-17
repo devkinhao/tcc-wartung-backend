@@ -2,7 +2,6 @@ package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.report.ReportService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,26 +26,18 @@ public class ReportController {
             @RequestParam(required = false) String  city
     ) {
         byte[] pdf = reportService.generateCompanyReport(isCustomer, abvtexSeal, city);
-        return pdfResponse(pdf, "relatorio_empresas.pdf");
+        return FileResponses.attachment(MediaType.APPLICATION_PDF, "relatorio_empresas.pdf", pdf);
     }
 
     @GetMapping("/expiring-inspections")
     public ResponseEntity<byte[]> expiringInspections() {
         byte[] pdf = reportService.generateExpiringInspectionsReport();
-        return pdfResponse(pdf, "relatorio_vencimentos.pdf");
+        return FileResponses.attachment(MediaType.APPLICATION_PDF, "relatorio_vencimentos.pdf", pdf);
     }
 
     @GetMapping("/overdue-inspections")
     public ResponseEntity<byte[]> overdueInspections() {
         byte[] pdf = reportService.generateOverdueInspectionsReport();
-        return pdfResponse(pdf, "relatorio_vencidas.pdf");
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(pdf.length))
-                .body(pdf);
+        return FileResponses.attachment(MediaType.APPLICATION_PDF, "relatorio_vencidas.pdf", pdf);
     }
 }

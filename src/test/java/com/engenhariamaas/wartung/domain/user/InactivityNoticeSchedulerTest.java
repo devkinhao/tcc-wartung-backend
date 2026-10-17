@@ -6,8 +6,7 @@ import com.engenhariamaas.wartung.domain.inspection.Inspection;
 import com.engenhariamaas.wartung.domain.inspection.InspectionRepository;
 import com.engenhariamaas.wartung.domain.reminder.Reminder;
 import com.engenhariamaas.wartung.domain.reminder.ReminderRepository;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
-import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
+import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceService;
 import com.engenhariamaas.wartung.infra.mail.MailService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,7 +35,7 @@ class InactivityNoticeSchedulerTest {
     @Mock
     private UserRepository userRepository;
     @Mock
-    private UserPreferenceRepository userPreferenceRepository;
+    private UserPreferenceService userPreferenceService;
     @Mock
     private InspectionRepository inspectionRepository;
     @Mock
@@ -89,7 +87,6 @@ class InactivityNoticeSchedulerTest {
         LocalDate today = LocalDate.now();
         User user = inactiveUser(1L, "maria@example.com", 9);
         when(userRepository.findInactiveNotYetNotified(any())).thenReturn(List.of(user));
-        when(userPreferenceRepository.findByUserIdAndName(eq(1L), any())).thenReturn(Optional.empty());
         givenMailConfiguredAndPending(List.of(
                 inspectionExpiringOn(today.minusDays(3)),
                 inspectionExpiringOn(today.minusDays(1)),
@@ -110,10 +107,8 @@ class InactivityNoticeSchedulerTest {
     @Test
     void notifyInactiveUsersShouldWriteInEnglishWhenThePreferenceSaysSo() {
         User user = inactiveUser(1L, "maria@example.com", 8);
-        UserPreference preference = new UserPreference();
-        preference.setValue("en_US");
         when(userRepository.findInactiveNotYetNotified(any())).thenReturn(List.of(user));
-        when(userPreferenceRepository.findByUserIdAndName(eq(1L), any())).thenReturn(Optional.of(preference));
+        when(userPreferenceService.languageOf(1L)).thenReturn("en_US");
         givenMailConfiguredAndPending(List.of(), 1);
 
         scheduler.notifyInactiveUsers();
@@ -126,7 +121,6 @@ class InactivityNoticeSchedulerTest {
         User failing = inactiveUser(1L, "falha@example.com", 9);
         User working = inactiveUser(2L, "ok@example.com", 9);
         when(userRepository.findInactiveNotYetNotified(any())).thenReturn(List.of(failing, working));
-        when(userPreferenceRepository.findByUserIdAndName(any(), any())).thenReturn(Optional.empty());
         givenMailConfiguredAndPending(List.of(), 1);
         doThrow(new IllegalStateException("smtp down"))
                 .when(mailService).send(eq("falha@example.com"), anyString(), anyString(), anyBoolean());

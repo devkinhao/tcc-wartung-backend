@@ -1,8 +1,8 @@
 package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.customer.CustomerService;
+import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerCreateRequestDTO;
-import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateAddressRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateContactsRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.request.CustomerUpdateGeneralRequestDTO;
 import com.engenhariamaas.wartung.domain.customer.dto.response.CustomerDetailResponseDTO;
@@ -63,7 +63,7 @@ public class CustomerController {
     }
 
     @PatchMapping("/{id}/address")
-    public ResponseEntity<CustomerDetailResponseDTO> updateAddress(@PathVariable Long id, @Valid @RequestBody CustomerUpdateAddressRequestDTO dto) {
+    public ResponseEntity<CustomerDetailResponseDTO> updateAddress(@PathVariable Long id, @Valid @RequestBody AddressRequestDTO dto) {
         return ResponseEntity.ok(customerService.updateAddress(id, dto));
     }
 

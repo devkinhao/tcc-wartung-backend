@@ -11,13 +11,11 @@ import com.engenhariamaas.wartung.domain.user.permission.PermissionRepository;
 import com.engenhariamaas.wartung.domain.user.preference.PreferenceNames;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreference;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
-import jakarta.persistence.EntityNotFoundException;
 import com.engenhariamaas.wartung.infra.image.AvatarImageProcessor;
 import com.engenhariamaas.wartung.infra.logging.FieldChanges;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -48,7 +47,7 @@ public class UserService {
     private static final String SYSTEM_ADMIN_USERNAME = "admin";
 
     private static final Map<String, String> DEFAULT_PREFERENCES = Map.of(
-            PreferenceNames.LANGUAGE, "pt_BR",
+            PreferenceNames.LANGUAGE, PreferenceNames.LANGUAGE_PT_BR,
             PreferenceNames.THEME, "light",
             PreferenceNames.SHOW_NOTIFICATIONS, "true",
             PreferenceNames.CHATBOT_ENABLED, "true",
@@ -59,32 +58,31 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponseDTO findByUsername(String username) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findByUsernameOrThrow(username);
 
         return new UserResponseDTO(user);
     }
 
-    public ResponseEntity<byte[]> getAvatarByUserId(Long id) {
+    @Transactional(readOnly = true)
+    public Optional<AvatarImageProcessor.ProcessedImage> findAvatar(Long id) {
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findOrThrow(id);
 
         if (user.getAvatar() == null) {
-            return ResponseEntity.notFound().build();
+            return Optional.empty();
         }
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(user.getAvatarContentType()))
-                .body(user.getAvatar());
+        return Optional.of(new AvatarImageProcessor.ProcessedImage(user.getAvatar(), user.getAvatarContentType()));
     }
 
+    @Transactional(readOnly = true)
     public UserResponseDTO findById(Long id) {
         return userRepository.findByIdAndIsActiveTrue(id)
                 .map(UserResponseDTO::new)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 
+    @Transactional(readOnly = true)
     public List<UserResponseDTO> findAll() {
         return userRepository.findAllByIsActiveTrueOrderByUsernameAsc()
                 .stream()
@@ -130,16 +128,9 @@ public class UserService {
     @Transactional
     public UserResponseDTO update(Long id, UserUpdateRequestDTO dto) {
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findOrThrow(id);
 
-        FieldChanges changes = userChanges(user, dto);
-
-        user.setFullName(dto.fullName());
-        user.setCpf(dto.cpf());
-        user.setEmail(dto.email());
-        user.setCreaNumber(dto.creaNumber());
-        user.setProfession(dto.profession());
+        FieldChanges changes = applyProfile(user, dto);
 
         if (changes.hasChanges()) {
             log.info("User '{}' (id={}) changed: {}", user.getUsername(), id, changes);
@@ -151,8 +142,7 @@ public class UserService {
     @Transactional
     public void updatePassword(String username, UserPasswordUpdateRequestDTO dto) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findByUsernameOrThrow(username);
 
         if (!passwordEncoder.matches(dto.currentPassword(), user.getPassword())) {
             throw new BusinessException("Current password is invalid", "INVALID_CURRENT_PASSWORD");
@@ -166,8 +156,7 @@ public class UserService {
     @Transactional
     public void resetPassword(Long userId, String newPassword) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findOrThrow(userId);
 
         user.setPassword(passwordEncoder.encode(newPassword));
 
@@ -179,16 +168,9 @@ public class UserService {
     @Transactional
     public void updateMyProfile(String username, UserUpdateRequestDTO dto) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findByUsernameOrThrow(username);
 
-        FieldChanges changes = userChanges(user, dto);
-
-        user.setFullName(dto.fullName());
-        user.setCpf(dto.cpf());
-        user.setEmail(dto.email());
-        user.setCreaNumber(dto.creaNumber());
-        user.setProfession(dto.profession());
+        FieldChanges changes = applyProfile(user, dto);
 
         if (changes.hasChanges()) {
             log.info("User '{}' changed their own profile: {}", username, changes);
@@ -196,13 +178,21 @@ public class UserService {
     }
 
     /** Campos comuns à edição por administrador e à edição do próprio perfil. */
-    private static FieldChanges userChanges(User user, UserUpdateRequestDTO dto) {
-        return new FieldChanges()
+    private static FieldChanges applyProfile(User user, UserUpdateRequestDTO dto) {
+        FieldChanges changes = new FieldChanges()
                 .compare("name", user.getFullName(), dto.fullName())
                 .compare("CPF", user.getCpf(), dto.cpf())
                 .compare("email", user.getEmail(), dto.email())
                 .compare("CREA", user.getCreaNumber(), dto.creaNumber())
                 .compare("profession", user.getProfession(), dto.profession());
+
+        user.setFullName(dto.fullName());
+        user.setCpf(dto.cpf());
+        user.setEmail(dto.email());
+        user.setCreaNumber(dto.creaNumber());
+        user.setProfession(dto.profession());
+
+        return changes;
     }
 
     @Transactional
@@ -212,14 +202,14 @@ public class UserService {
             throw new BusinessException("Avatar file is required", "AVATAR_FILE_REQUIRED");
         }
 
-        if (!file.getContentType().startsWith("image/")) {
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
             throw new BusinessException("Invalid image type", "INVALID_IMAGE_TYPE");
         }
 
         fileUploadValidator.validateSize(file);
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findByUsernameOrThrow(username);
 
         try {
             AvatarImageProcessor.ProcessedImage processed =
@@ -235,8 +225,7 @@ public class UserService {
     @Transactional
     public void removeMyAvatar(String username) {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findByUsernameOrThrow(username);
 
         user.setAvatar(null);
         user.setAvatarContentType(null);
@@ -245,8 +234,7 @@ public class UserService {
     @Transactional
     public void updatePermissions(Long userId, Set<String> permissionNames, String currentUsername) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findOrThrow(userId);
 
         Set<Permission> permissions =
                 new HashSet<>(permissionRepository.findByNameIn(permissionNames));
@@ -278,7 +266,7 @@ public class UserService {
 
     @Transactional
     public void delete(Long id, String currentUsername) {
-        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = findOrThrow(id);
 
         if (Objects.equals(user.getUsername(), currentUsername)) {
             throw new BusinessException("Cannot delete your own user", "CANNOT_DELETE_SELF");
@@ -292,5 +280,14 @@ public class UserService {
 
         log.info("User '{}' (id={}) deactivated", user.getUsername(), id);
     }
-}
 
+    private User findOrThrow(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    }
+
+    private User findByUsernameOrThrow(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    }
+}

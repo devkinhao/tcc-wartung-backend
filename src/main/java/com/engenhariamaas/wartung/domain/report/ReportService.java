@@ -38,10 +38,10 @@ public class ReportService {
     private final Map<String, JasperReport> compiledReportsCache = new ConcurrentHashMap<>();
 
     @Transactional(readOnly = true)
-    public byte[] generateCompanyReport(Boolean isCustomer, String abvtexSeal, String city) {
+    public byte[] generateCompanyReport(boolean active, Boolean isCustomer, String abvtexSeal, String city) {
 
         List<CompanyReportItemDTO> data =
-                reportRepository.findCompanyReport(isCustomer, abvtexSeal, city);
+                reportRepository.findCompanyReport(active, isCustomer, abvtexSeal, city);
 
         Map<String, Object> params = buildHeaderParams();
 

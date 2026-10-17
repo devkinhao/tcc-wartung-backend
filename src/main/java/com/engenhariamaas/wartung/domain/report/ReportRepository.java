@@ -33,13 +33,14 @@ public interface ReportRepository extends JpaRepository<Customer, Long> {
                 c.address.city.name
             )
             FROM Customer c
-            WHERE c.isActive = true
+            WHERE c.isActive = :active
               AND (:isCustomer IS NULL OR c.isCustomer = :isCustomer)
               AND (:abvtexSeal IS NULL OR CAST(c.abvtexSeal AS string) = :abvtexSeal)
               AND (:city IS NULL OR c.address.city.name = :city)
             ORDER BY c.legalName ASC
             """)
     List<CompanyReportItemDTO> findCompanyReport(
+            @Param("active") boolean active,
             @Param("isCustomer") Boolean isCustomer,
             @Param("abvtexSeal") String abvtexSeal,
             @Param("city") String city

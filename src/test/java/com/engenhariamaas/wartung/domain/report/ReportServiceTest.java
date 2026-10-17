@@ -22,6 +22,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,21 +44,34 @@ class ReportServiceTest {
         company.setCnpj("00.000.000/0001-00");
 
         when(companyService.getCompanyEntity()).thenReturn(company);
-        when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of());
+        when(reportRepository.findCompanyReport(true, null, null, null)).thenReturn(List.of());
         when(reportRepository.findExpiringInspectionsReport(any(), any())).thenReturn(List.of());
         when(reportRepository.findOverdueInspectionsReport()).thenReturn(List.of());
 
-        assertThat(new String(reportService.generateCompanyReport(null, null, null), 0, 4)).isEqualTo("%PDF");
+        assertThat(new String(reportService.generateCompanyReport(true, null, null, null), 0, 4)).isEqualTo("%PDF");
         assertThat(new String(reportService.generateExpiringInspectionsReport(), 0, 4)).isEqualTo("%PDF");
         assertThat(new String(reportService.generateOverdueInspectionsReport(), 0, 4)).isEqualTo("%PDF");
     }
 
     @Test
+    void generateCompanyReportShouldQueryInactiveCompaniesWhenNotActive() {
+        Company company = new Company();
+        company.setLegalName("Wartung");
+        company.setCnpj("00.000.000/0001-00");
+        when(companyService.getCompanyEntity()).thenReturn(company);
+        when(reportRepository.findCompanyReport(false, null, null, null)).thenReturn(List.of());
+
+        assertThat(new String(reportService.generateCompanyReport(false, null, null, null), 0, 4)).isEqualTo("%PDF");
+
+        verify(reportRepository).findCompanyReport(false, null, null, null);
+    }
+
+    @Test
     void generateCompanyReportShouldThrowWhenCompanyNotFound() {
-        when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of());
+        when(reportRepository.findCompanyReport(true, null, null, null)).thenReturn(List.of());
         when(companyService.getCompanyEntity()).thenThrow(new EntityNotFoundException("Company not found"));
 
-        assertThatThrownBy(() -> reportService.generateCompanyReport(null, null, null))
+        assertThatThrownBy(() -> reportService.generateCompanyReport(true, null, null, null))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Company not found");
     }
@@ -73,17 +87,17 @@ class ReportServiceTest {
         company.setLegalName("Wartung");
         company.setCnpj("00.000.000/0001-00");
 
-        when(reportRepository.findCompanyReport(null, null, null)).thenReturn(List.of(item));
+        when(reportRepository.findCompanyReport(true, null, null, null)).thenReturn(List.of(item));
         when(companyService.getCompanyEntity()).thenReturn(company);
 
-        byte[] firstCall = reportService.generateCompanyReport(null, null, null);
+        byte[] firstCall = reportService.generateCompanyReport(true, null, null, null);
 
         @SuppressWarnings("unchecked")
         Map<String, JasperReport> cacheAfterFirstCall =
                 (Map<String, JasperReport>) ReflectionTestUtils.getField(reportService, "compiledReportsCache");
         JasperReport compiledAfterFirstCall = cacheAfterFirstCall.get("report_companies.jrxml");
 
-        byte[] secondCall = reportService.generateCompanyReport(null, null, null);
+        byte[] secondCall = reportService.generateCompanyReport(true, null, null, null);
 
         assertThat(firstCall).isNotEmpty();
         assertThat(new String(firstCall, 0, 4)).isEqualTo("%PDF");

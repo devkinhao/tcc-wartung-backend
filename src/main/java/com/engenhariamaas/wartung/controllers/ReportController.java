@@ -21,11 +21,12 @@ public class ReportController {
 
     @GetMapping("/companies")
     public ResponseEntity<byte[]> companies(
+            @RequestParam(defaultValue = "true") boolean isActive,
             @RequestParam(required = false) Boolean isCustomer,
             @RequestParam(required = false) String  abvtexSeal,
             @RequestParam(required = false) String  city
     ) {
-        byte[] pdf = reportService.generateCompanyReport(isCustomer, abvtexSeal, city);
+        byte[] pdf = reportService.generateCompanyReport(isActive, isCustomer, abvtexSeal, city);
         return FileResponses.attachment(MediaType.APPLICATION_PDF, "relatorio_empresas.pdf", pdf);
     }
 

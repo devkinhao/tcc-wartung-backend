@@ -183,7 +183,7 @@ class NotificationSchedulerTest {
     }
 
     @Test
-    void generateReminderNotificationsShouldAppendDueTimeToDueLineWhenReminderHasOne() {
+    void generateReminderNotificationsShouldOmitDueTimeFromDueLineWhenReminderHasOne() {
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.plusDays(1);
         Reminder reminder = reminderDue(dueDate);
@@ -200,7 +200,7 @@ class NotificationSchedulerTest {
         String expectedDate = dueDate.format(DATE_FORMATTER);
         verify(notificationService).create(
                 eq(10L), any(), any(),
-                eq("Ligar para o cliente\nVence em " + expectedDate + " às 14:30"), eq(1L));
+                eq("Ligar para o cliente\nVence em " + expectedDate), eq(1L));
     }
 
     @Test
@@ -241,7 +241,7 @@ class NotificationSchedulerTest {
         // O horário passou no próprio dia: já é vencido, sem esperar o dia seguinte.
         verify(notificationService).create(
                 eq(10L), eq(NotificationType.REMINDER_OVERDUE), eq("Lembrete vencido"),
-                eq("Ligar para o cliente\nVenceu em " + today.format(DATE_FORMATTER) + " às 00:00"), eq(1L));
+                eq("Ligar para o cliente\nVenceu em " + today.format(DATE_FORMATTER)), eq(1L));
     }
 
     @Test

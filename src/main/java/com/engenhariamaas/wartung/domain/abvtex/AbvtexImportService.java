@@ -37,6 +37,7 @@ import org.springframework.web.client.HttpClientErrorException;
 
 import java.text.Normalizer;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -286,14 +287,30 @@ public class AbvtexImportService {
     private void notifyResult(Long userId, AbvtexImportStatusDTO result) {
         try {
             notificationService.create(userId, NotificationType.ABVTEX_IMPORT_FINISHED,
-                    "Importação da ABVTEX concluída",
-                    "%d empresa(s) cadastrada(s), %d selo(s) atualizado(s) e %d fora da lista; %d falha(s)."
-                            .formatted(result.imported().size(), result.sealsUpdated(), result.sealsRemoved(),
-                                    result.failed().size()),
-                    null);
+                    "Sincronização da ABVTEX concluída", resultMessageOf(result), null);
         } catch (Exception ex) {
             log.error("Failed to notify user {} about the ABVTEX import", userId, ex);
         }
+    }
+
+    /** Uma linha por resultado que ocorreu, ou o aviso de que nada mudou quando todos são zero. */
+    static String resultMessageOf(AbvtexImportStatusDTO result) {
+        List<String> lines = new ArrayList<>();
+        if (!result.imported().isEmpty()) {
+            lines.add("%d empresa(s) cadastrada(s)".formatted(result.imported().size()));
+        }
+        if (result.sealsUpdated() > 0) {
+            lines.add("%d selo(s) atualizado(s)".formatted(result.sealsUpdated()));
+        }
+        if (result.sealsRemoved() > 0) {
+            lines.add("%d empresa(s) com selo cancelado ou suspenso".formatted(result.sealsRemoved()));
+        }
+        if (!result.failed().isEmpty()) {
+            lines.add("%d empresa(s) não cadastrada(s)".formatted(result.failed().size()));
+        }
+        return lines.isEmpty()
+                ? "Nenhuma alteração foi necessária, o sistema já estava de acordo com a lista da ABVTEX."
+                : String.join("\n", lines);
     }
 
     /** Empresa que a Receita devolveu sem o que o cadastro exige, com o motivo para o resumo. */

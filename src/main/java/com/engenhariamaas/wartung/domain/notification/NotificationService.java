@@ -30,6 +30,14 @@ public class NotificationService {
         return notifications.map(NotificationResponseDTO::new);
     }
 
+    /** Id da notificação mais recente do tipo para o usuário, ou nulo se ele nunca recebeu uma. */
+    @Transactional(readOnly = true)
+    public Long findLatestIdByType(Long userId, NotificationType type) {
+        return notificationRepository.findFirstByUserIdAndTypeOrderByCreatedAtDesc(userId, type)
+                .map(Notification::getId)
+                .orElse(null);
+    }
+
     @Transactional(readOnly = true)
     public long countUnread(Long userId) {
         return notificationRepository.countByUserIdAndReadFalse(userId);

@@ -198,6 +198,25 @@ class AbvtexImportServiceTest {
     }
 
     @Test
+    void resultMessageOfShouldListOnlyWhatChanged() {
+        AbvtexImportStatusDTO result = new AbvtexImportStatusDTO(AbvtexImportStatusDTO.State.FINISHED, 1, 0, 2,
+                List.of(new AbvtexImportStatusDTO.ImportedCompany(1L, "Empresa", "11.111.111/0001-11", "Blumenau")),
+                List.of());
+
+        assertThat(AbvtexImportService.resultMessageOf(result))
+                .isEqualTo("1 empresa(s) cadastrada(s)\n2 empresa(s) com selo cancelado ou suspenso");
+    }
+
+    @Test
+    void resultMessageOfShouldSayNothingChangedWhenEveryCountIsZero() {
+        AbvtexImportStatusDTO result = new AbvtexImportStatusDTO(AbvtexImportStatusDTO.State.FINISHED, 0, 0, 0,
+                List.of(), List.of());
+
+        assertThat(AbvtexImportService.resultMessageOf(result))
+                .isEqualTo("Nenhuma alteração foi necessária, o sistema já estava de acordo com a lista da ABVTEX.");
+    }
+
+    @Test
     void startShouldReportAsFailedTheNewCompanyWhoseReceitaDataDoesNotFitTheColumns() throws Exception {
         givenList(entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
         givenCities(new City(2L, "Blumenau", 4202404, "SC"));

@@ -29,7 +29,6 @@ import java.util.List;
 public class NotificationScheduler {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     /** DES_MENSAGEM é varchar(500), mesmo limite do texto do lembrete. */
     private static final int MESSAGE_MAX_LENGTH = 500;
@@ -181,9 +180,6 @@ public class NotificationScheduler {
     /** Até 3 linhas (texto, empresa/serviço, vencimento) para caber na prévia do menu; o texto é cortado para respeitar a coluna. */
     private static String buildReminderMessage(Reminder reminder, boolean overdue) {
         String dueLine = (overdue ? "Venceu em " : "Vence em ") + reminder.getDueDate().format(DATE_FORMATTER);
-        if (reminder.getDueTime() != null) {
-            dueLine += " às " + reminder.getDueTime().format(TIME_FORMATTER);
-        }
 
         String companyLine = linkedCompanyLineOf(reminder);
         String tail = (companyLine != null ? "\n" + companyLine : "") + "\n" + dueLine;

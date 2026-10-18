@@ -1,6 +1,8 @@
 package com.engenhariamaas.wartung.controllers;
 
 import com.engenhariamaas.wartung.domain.notification.NotificationService;
+import com.engenhariamaas.wartung.domain.notification.NotificationType;
+import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationLatestIdResponseDTO;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationResponseDTO;
 import com.engenhariamaas.wartung.domain.notification.dto.response.NotificationUnreadCountResponseDTO;
 import com.engenhariamaas.wartung.infra.security.UserDetailsImpl;
@@ -33,6 +35,13 @@ public class NotificationController {
     public NotificationUnreadCountResponseDTO countUnread(Authentication authentication) {
         Long userId = UserDetailsImpl.idOf(authentication);
         return new NotificationUnreadCountResponseDTO(notificationService.countUnread(userId));
+    }
+
+    @GetMapping("/latest")
+    public NotificationLatestIdResponseDTO findLatest(Authentication authentication,
+                                                      @RequestParam NotificationType type) {
+        Long userId = UserDetailsImpl.idOf(authentication);
+        return new NotificationLatestIdResponseDTO(notificationService.findLatestIdByType(userId, type));
     }
 
     @PatchMapping("/{id}/read")

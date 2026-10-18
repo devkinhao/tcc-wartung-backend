@@ -37,7 +37,7 @@ Nova funcionalidade: entidade + migration, DTOs, serviço, controller com a perm
 - **DTOs:** `record`. Entrada `XRequestDTO` com Bean Validation, saída `XResponseDTO` com construtor que recebe a entidade. Nunca exponha a entidade no controller.
 - **Tamanho e formato dos campos:** o limite vem do `@Column(length)` da entidade e o DTO de entrada repete esse limite com `@Size(max = ...)`, para o cliente receber 400 com o campo e não um erro de banco. Campo com formato fixo usa `@Pattern` (CPF, CNPJ, CEP, ART, usuário) e e-mail usa `@Email`. O frontend espelha esses limites em `src/validation/fields.ts`; mudou uma coluna ou um `@Size`, avise para o outro lado ser atualizado.
 - **Senha:** o BCrypt ignora em silêncio o que passa de 72 bytes, então todo DTO com senha nova usa `@NotBlank @PasswordSize`. A senha atual (login e troca) não tem limite.
-- **Normalização de texto:** `StringUtils.blankToNull` (vazio vira `null`) e `StringUtils.upperOrNull` (caixa alta com `Locale.ROOT`), dentro do construtor compacto do record, como nos DTOs de inspeção e cliente. Não reimplemente.
+- **Normalização de texto:** `StringUtils.blankToNull` (vazio vira `null` e as pontas são aparadas), dentro do construtor compacto do record, como nos DTOs de inspeção e cliente. Não reimplemente.
 - **Erros:** regra de negócio lança `BusinessException(mensagem, "CODIGO_EM_MAIUSCULAS")`; registro inexistente lança `EntityNotFoundException("X not found")`. O `ApiExceptionHandler` traduz para `ProblemDetail`, e esse é o único lugar que decide status e formato. Código de erro novo exige a chave `notify.errorCodes.<CODIGO>` nos dois idiomas do frontend, então avise. Não engula exceção com `catch` vazio; trate, registre ou deixe subir, e comente quando for intencional.
 - **Segurança:** `@PreAuthorize("hasRole('ADMIN')")` ou `hasRole('<PERMISSAO>')` no controller. A permissão é decidida aqui, nunca só no frontend. Endpoint novo sob `/api` já exige autenticação. Quem opera sobre o próprio usuário usa `Authentication` e nunca um id na URL. Endpoint com restrição de acesso ganha teste de segurança (ver `*ControllerSecurityTest`).
 - **Transações:** `@Transactional` nas escritas e `@Transactional(readOnly = true)` nas leituras do serviço (exceto os getters de `ConfigurationService`, chamados o tempo todo pelas rotinas). `open-in-view` está desligado, então carregue o que for usar dentro do serviço (`@EntityGraph` ou fetch na query).
@@ -73,7 +73,7 @@ Nova funcionalidade: entidade + migration, DTOs, serviço, controller com a perm
 
 ## Já existe, reutilize
 
-- `StringUtils.blankToNull` e `upperOrNull` para normalizar texto, `FieldChanges` para registrar o que mudou.
+- `StringUtils.blankToNull` para normalizar texto, `FieldChanges` para registrar o que mudou.
 - `Customer.requireActive()` e `Inspection.requireActive()` para a regra de empresa e inspeção ativas. Não reescreva a checagem no serviço.
 - `LegalEntity` (base de `Company` e `Customer`) com os dados cadastrais, e `Address.of(dto, city)` para montar o endereço.
 - `InspectionData` (interface dos DTOs de cadastro, edição e renovação de inspeção) e `applyData` no serviço.

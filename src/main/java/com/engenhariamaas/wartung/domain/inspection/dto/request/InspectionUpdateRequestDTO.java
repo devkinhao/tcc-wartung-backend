@@ -23,10 +23,10 @@ public record InspectionUpdateRequestDTO(@NotNull LocalDate inspectionDate,
                                          @Positive Integer cylinderCount,
                                          @Positive Integer btu) implements InspectionData {
 
-    /** Texto livre em caixa alta, para não cadastrar o mesmo equipamento de formas diferentes ("Bosch"/"BOSCH"). */
+    /** Texto livre sem espaços nas pontas e vazio vira nulo, o frontend padroniza a inicial maiúscula de cada palavra. */
     public InspectionUpdateRequestDTO {
-        manufacturer = StringUtils.upperOrNull(manufacturer);
-        model = StringUtils.upperOrNull(model);
-        notes = StringUtils.upperOrNull(notes);
+        manufacturer = StringUtils.blankToNull(manufacturer);
+        model = StringUtils.blankToNull(model);
+        notes = StringUtils.blankToNull(notes);
     }
 }

@@ -37,8 +37,9 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
     // "schulz msv" acha SCHULZ / MSV 20 MAX. As observações entram porque nas inspeções vindas do
     // sistema antigo o equipamento está escrito ali ("Schulz msv 20/320"), não nos campos próprios
     // — e a lista as exibe ao lado do serviço. Busca vazia após normalizar é tratada como sem filtro.
-    // Situação: vencidas/próximas/em dia valem só para as ativas; "inactive" são as renovadas ou
-    // encerradas. Mês: vencimento naquele mês, de qualquer ano.
+    // Situação: vencidas/próximas/em dia valem só para as ativas; "renewed" são as substituídas por
+    // uma renovação e "inactive" as encerradas sem renovação. Mês: vencimento naquele mês, de
+    // qualquer ano.
     @EntityGraph(attributePaths = {"customer", "customer.address.city", "serviceType"})
     @Query("""
             SELECT i FROM Inspection i
@@ -53,7 +54,8 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
                       LIKE CONCAT('%', CAST(function('fn_normalizar_busca', CAST(:search AS string)) AS string), '%'))
               AND (:serviceTypeId IS NULL OR i.serviceType.id = :serviceTypeId)
               AND (:status IS NULL
-                   OR (:status = 'inactive' AND i.isActive = false)
+                   OR (:status = 'renewed' AND i.isActive = false AND i.isRenewed = true)
+                   OR (:status = 'inactive' AND i.isActive = false AND COALESCE(i.isRenewed, false) = false)
                    OR (i.isActive = true
                        AND ((:status = 'expired' AND i.expirationDate < :today)
                             OR (:status = 'near' AND i.expirationDate BETWEEN :today AND :alertThreshold)

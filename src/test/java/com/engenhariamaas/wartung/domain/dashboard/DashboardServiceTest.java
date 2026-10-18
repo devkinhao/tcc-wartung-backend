@@ -37,6 +37,8 @@ class DashboardServiceTest {
             public Long getExpired() { return 2L; }
             public Long getNearExpiration() { return 3L; }
             public Long getOnTrack() { return 7L; }
+            public Long getRenewed() { return 4L; }
+            public Long getInactive() { return 1L; }
         };
 
         CompanyCountsProjection companyCounts = new CompanyCountsProjection() {
@@ -59,6 +61,8 @@ class DashboardServiceTest {
         assertThat(result.inspectionStatus().expired()).isEqualTo(2L);
         assertThat(result.inspectionStatus().nearExpiration()).isEqualTo(3L);
         assertThat(result.inspectionStatus().onTrack()).isEqualTo(7L);
+        assertThat(result.inspectionStatus().renewed()).isEqualTo(4L);
+        assertThat(result.inspectionStatus().inactive()).isEqualTo(1L);
         assertThat(result.companyCounts().total()).isEqualTo(40L);
         assertThat(result.companyCounts().clients()).isEqualTo(33L);
         assertThat(result.companyCounts().nonClients()).isEqualTo(7L);

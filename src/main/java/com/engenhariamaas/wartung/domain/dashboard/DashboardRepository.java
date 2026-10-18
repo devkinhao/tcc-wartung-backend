@@ -10,21 +10,26 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Salvo findCompanyCounts, só considera empresas e inspeções ativas de clientes. */
+/**
+ * Salvo findCompanyCounts, só considera empresas e inspeções ativas de clientes. Em
+ * findInspectionStatus, as renovadas e as inativas são contadas de todas as empresas, como a
+ * listagem de inspeções, pois deixar de ser cliente encerra as inspeções ativas da empresa.
+ */
 @Repository
 public interface DashboardRepository extends JpaRepository<Inspection, Long> {
 
     @Query(value = """
             SELECT
-                COUNT(CASE WHEN i.dat_vencimento <  CURRENT_DATE                    THEN 1 END) AS expired,
-                COUNT(CASE WHEN i.dat_vencimento >= CURRENT_DATE
+                COUNT(CASE WHEN i.log_ativo = true AND i.dat_vencimento <  CURRENT_DATE   THEN 1 END) AS expired,
+                COUNT(CASE WHEN i.log_ativo = true AND i.dat_vencimento >= CURRENT_DATE
                             AND i.dat_vencimento <= :alertThreshold                  THEN 1 END) AS nearExpiration,
-                COUNT(CASE WHEN i.dat_vencimento >  :alertThreshold                  THEN 1 END) AS onTrack
+                COUNT(CASE WHEN i.log_ativo = true AND i.dat_vencimento >  :alertThreshold THEN 1 END) AS onTrack,
+                COUNT(CASE WHEN i.log_ativo = false AND i.log_renovada = true        THEN 1 END) AS renewed,
+                COUNT(CASE WHEN i.log_ativo = false AND i.log_renovada IS NOT TRUE   THEN 1 END) AS inactive
             FROM inspecao i
             JOIN cliente c ON c.cod_cliente = i.cod_cliente
-            WHERE i.log_ativo = true
-              AND c.log_ativo = true
-              AND c.log_cliente = true
+            WHERE i.log_ativo = false
+               OR (c.log_ativo = true AND c.log_cliente = true)
             """, nativeQuery = true)
     InspectionStatusProjection findInspectionStatus(@Param("alertThreshold") LocalDate alertThreshold);
 

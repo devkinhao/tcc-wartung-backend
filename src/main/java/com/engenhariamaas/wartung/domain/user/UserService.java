@@ -148,6 +148,10 @@ public class UserService {
             throw new BusinessException("Current password is invalid", "INVALID_CURRENT_PASSWORD");
         }
 
+        if (passwordEncoder.matches(dto.newPassword(), user.getPassword())) {
+            throw new BusinessException("New password must be different from the current one", "NEW_PASSWORD_SAME_AS_CURRENT");
+        }
+
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
 
         log.info("User '{}' changed their own password", username);

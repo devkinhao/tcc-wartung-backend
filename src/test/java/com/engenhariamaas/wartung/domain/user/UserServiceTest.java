@@ -55,6 +55,24 @@ class UserServiceTest {
     }
 
     @Test
+    void updatePasswordShouldRejectNewPasswordEqualToCurrent() {
+        User user = new User();
+        user.setUsername("alice");
+        user.setPassword("encoded-old-password");
+
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("same-password", "encoded-old-password")).thenReturn(true);
+
+        UserPasswordUpdateRequestDTO dto = new UserPasswordUpdateRequestDTO("same-password", "same-password");
+
+        assertThatThrownBy(() -> userService.updatePassword("alice", dto))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "NEW_PASSWORD_SAME_AS_CURRENT");
+
+        assertThat(user.getPassword()).isEqualTo("encoded-old-password");
+    }
+
+    @Test
     void updatePasswordShouldEncodeNewPasswordWhenCurrentMatches() {
         User user = new User();
         user.setUsername("alice");

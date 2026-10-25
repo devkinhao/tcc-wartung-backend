@@ -5,12 +5,17 @@ CREATE TABLE USUARIO (
     NOM_COMPLETO varchar(50),
     NUM_CPF varchar(14),
     DES_EMAIL varchar(50),
+    NUM_CELULAR varchar(20),
     LOG_ATIVO boolean,
     NUM_REGISTRO_CREA varchar(10),
     IMG_AVATAR bytea,
     TIP_CONTEUDO_AVATAR varchar(100),
     DAT_INSERCAO timestamp NOT NULL DEFAULT now(),
-    DES_PROFISSAO varchar(60)
+    DAT_ALTERACAO timestamp NOT NULL DEFAULT now(),
+    DES_PROFISSAO varchar(60),
+    -- Último login do usuário e o último aviso de inatividade enviado por e-mail.
+    DAT_ULTIMO_ACESSO timestamp,
+    DAT_AVISO_INATIVIDADE timestamp
 );
 
 CREATE UNIQUE INDEX UK_USUARIO_LOGIN

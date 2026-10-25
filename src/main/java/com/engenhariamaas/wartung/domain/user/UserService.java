@@ -169,12 +169,16 @@ public class UserService {
                 user.getUsername(), userId);
     }
 
+    /** Só o próprio usuário informa o celular, por isso a edição feita pelo administrador não o altera. */
     @Transactional
     public void updateMyProfile(String username, UserUpdateRequestDTO dto) {
 
         User user = findByUsernameOrThrow(username);
 
-        FieldChanges changes = applyProfile(user, dto);
+        FieldChanges changes = applyProfile(user, dto)
+                .compare("mobile phone", user.getMobilePhone(), dto.mobilePhone());
+
+        user.setMobilePhone(dto.mobilePhone());
 
         if (changes.hasChanges()) {
             log.info("User '{}' changed their own profile: {}", username, changes);
@@ -258,6 +262,8 @@ public class UserService {
         }
 
         user.setPermissions(permissions);
+        // Trocar só as permissões não altera a linha do usuário, então a data da alteração é marcada à mão.
+        user.setUpdatedAt(LocalDateTime.now());
 
         log.warn("Permissions of user '{}' (id={}) changed to {}",
                 user.getUsername(), userId, permissionNames);
@@ -265,7 +271,7 @@ public class UserService {
 
     @Transactional
     public void registerAccess(String username) {
-        userRepository.findByUsername(username).ifPresent(user -> user.setLastAccessAt(LocalDateTime.now()));
+        userRepository.updateLastAccess(username, LocalDateTime.now());
     }
 
     @Transactional

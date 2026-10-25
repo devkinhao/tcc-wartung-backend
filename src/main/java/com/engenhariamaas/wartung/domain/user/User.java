@@ -4,6 +4,7 @@ import com.engenhariamaas.wartung.domain.user.permission.Permission;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -38,6 +39,9 @@ public class User {
     @Column(name = "DES_EMAIL", length = 50)
     private String email;
 
+    @Column(name = "NUM_CELULAR", length = 20)
+    private String mobilePhone;
+
     @Column(name = "LOG_ATIVO")
     private Boolean isActive = true;
 
@@ -56,6 +60,10 @@ public class User {
     @CreationTimestamp
     @Column(name = "DAT_INSERCAO", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "DAT_ALTERACAO", nullable = false)
+    private LocalDateTime updatedAt;
 
     @Column(name = "DAT_ULTIMO_ACESSO")
     private LocalDateTime lastAccessAt;

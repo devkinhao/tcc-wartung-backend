@@ -101,7 +101,7 @@ class InactivityNoticeSchedulerTest {
                 .contains("- 2 inspeção(ões) vencida(s)")
                 .contains("- 1 inspeção(ões) vencendo nos próximos 30 dias")
                 .contains("- 4 lembrete(s) pendente(s)");
-        assertThat(user.getInactivityNoticeAt()).isNotNull();
+        verify(userRepository).updateInactivityNotice(eq(1L), any());
     }
 
     @Test
@@ -128,8 +128,8 @@ class InactivityNoticeSchedulerTest {
         scheduler.notifyInactiveUsers();
 
         verify(mailService).send(eq("ok@example.com"), anyString(), anyString(), eq(false));
-        assertThat(failing.getInactivityNoticeAt()).isNull();
-        assertThat(working.getInactivityNoticeAt()).isNotNull();
+        verify(userRepository, never()).updateInactivityNotice(eq(1L), any());
+        verify(userRepository).updateInactivityNotice(eq(2L), any());
     }
 
     @Test
@@ -152,6 +152,6 @@ class InactivityNoticeSchedulerTest {
         scheduler.notifyInactiveUsers();
 
         verify(mailService, never()).send(anyString(), anyString(), anyString(), anyBoolean());
-        assertThat(user.getInactivityNoticeAt()).isNull();
+        verify(userRepository, never()).updateInactivityNotice(any(), any());
     }
 }

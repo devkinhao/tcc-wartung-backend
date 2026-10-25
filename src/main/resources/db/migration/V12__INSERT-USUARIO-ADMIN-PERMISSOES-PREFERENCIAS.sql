@@ -2,13 +2,16 @@ INSERT INTO USUARIO (
     NOM_USUARIO,
     DES_SENHA,
     NOM_COMPLETO,
-    LOG_ATIVO
+    LOG_ATIVO,
+    DAT_ULTIMO_ACESSO
 )
 VALUES (
     'admin',
     '$2a$10$4Lf8kmA2tTspwITeCRJQ5enpz8SBR4SFD4lqu6W28K84re6UQTrxq',
     'Administrador do Sistema',
-    true
+    true,
+    -- Começa com o acesso de agora, para não receber o aviso de inatividade só porque a data ainda não era registrada.
+    now()
 );
 
 INSERT INTO PERMISSAO (NOM_PERMISSAO, DES_PERMISSAO) VALUES
@@ -16,10 +19,11 @@ INSERT INTO PERMISSAO (NOM_PERMISSAO, DES_PERMISSAO) VALUES
 ('ROLE_CHANGE_OWN_PASSWORD', 'Permite que o usuário altere a própria senha'),
 ('ROLE_ACCESS_REPORTS', 'Permite que o usuário acesse os relatórios');
 
+-- O administrador do sistema já nasce com todas as permissões.
 INSERT INTO USUARIO_PERMISSAO (COD_USUARIO, COD_PERMISSAO)
 SELECT u.COD_USUARIO, p.COD_PERMISSAO
 FROM USUARIO u
-JOIN PERMISSAO p ON p.NOM_PERMISSAO = 'ROLE_ADMIN'
+CROSS JOIN PERMISSAO p
 WHERE u.NOM_USUARIO = 'admin';
 
 INSERT INTO USUARIO_PREFERENCIA (COD_USUARIO, NOM_PREFERENCIA, VAL_PREFERENCIA)

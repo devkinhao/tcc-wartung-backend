@@ -12,6 +12,9 @@ CREATE TABLE LEMBRETE (
     COD_USUARIO_ALTEROU bigint,
     DAT_INSERCAO timestamp NOT NULL DEFAULT now(),
     DAT_ALTERACAO timestamp,
+    -- Tipo do lembrete (enum ReminderKind): o comum, o de falar com o cliente mais tarde e o do serviço agendado,
+    -- que o acompanhamento da inspeção usa para saber qual lembrete é o seu.
+    TIP_LEMBRETE varchar(20) NOT NULL DEFAULT 'GENERAL',
     CONSTRAINT fk_lembrete_inspecao FOREIGN KEY (COD_INSPECAO) REFERENCES INSPECAO(COD_INSPECAO),
     CONSTRAINT fk_lembrete_cliente FOREIGN KEY (COD_CLIENTE) REFERENCES CLIENTE(COD_CLIENTE),
     CONSTRAINT fk_lembrete_usuario_inseriu FOREIGN KEY (COD_USUARIO_INSERIU) REFERENCES USUARIO(COD_USUARIO),

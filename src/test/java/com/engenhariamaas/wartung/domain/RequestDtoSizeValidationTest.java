@@ -107,7 +107,7 @@ class RequestDtoSizeValidationTest {
 
     @Test
     void userUpdateRejectsFieldsOverColumnLimit() {
-        UserUpdateRequestDTO dto = new UserUpdateRequestDTO(chars(51), null, email(51), chars(11), chars(61));
+        UserUpdateRequestDTO dto = new UserUpdateRequestDTO(chars(51), null, email(51), null, chars(11), chars(61));
 
         assertThat(invalidFields(dto)).containsExactlyInAnyOrder("fullName", "email", "creaNumber", "profession");
     }

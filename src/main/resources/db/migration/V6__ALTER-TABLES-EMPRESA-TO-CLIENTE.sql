@@ -66,3 +66,30 @@ UPDATE CLIENTE SET LOG_ATIVO = true WHERE LOG_ATIVO IS NULL;
 ALTER TABLE CLIENTE ALTER COLUMN LOG_ATIVO SET DEFAULT true;
 
 ALTER TABLE CLIENTE ALTER COLUMN LOG_CLIENTE SET DEFAULT true;
+
+-- Corrige a máscara dos telefones e celulares migrados do sistema antigo. Só mexe nos formatos conhecidos
+-- como errados, então rodar de novo ou em um banco já corrigido não altera nada.
+
+-- Telefone com o hífen deslocado: (xx) xxxxx-xxx vira (xx) xxxx-xxxx.
+UPDATE CLIENTE
+SET NUM_TELEFONE = regexp_replace(NUM_TELEFONE, '^\((\d{2})\) (\d{4})(\d)-(\d{3})$', '(\1) \2-\3\4')
+WHERE NUM_TELEFONE ~ '^\(\d{2}\) \d{5}-\d{3}$';
+
+-- Celular de 8 dígitos, do tempo anterior ao nono dígito, em (xx) xxxx-xxxx: ganha o 9 depois do DDD.
+UPDATE CLIENTE
+SET NUM_CELULAR = regexp_replace(NUM_CELULAR, '^\((\d{2})\) (\d{4})-(\d{4})$', '(\1) 9\2-\3')
+WHERE NUM_CELULAR ~ '^\(\d{2}\) [89]\d{3}-\d{4}$';
+
+-- Celular de 8 dígitos com o hífen deslocado, em (xx) xxxxx-xxx: acerta o hífen e ganha o 9.
+UPDATE CLIENTE
+SET NUM_CELULAR = regexp_replace(NUM_CELULAR, '^\((\d{2})\) (\d{4})(\d)-(\d{3})$', '(\1) 9\2-\3\4')
+WHERE NUM_CELULAR ~ '^\(\d{2}\) [89]\d{4}-\d{3}$';
+
+-- Campos opcionais gravados apenas com espaço passam a ficar vazios.
+UPDATE CLIENTE SET NOM_FANTASIA = NULL WHERE NOM_FANTASIA IS NOT NULL AND TRIM(NOM_FANTASIA) = '';
+UPDATE CLIENTE SET DES_EMAIL = NULL WHERE DES_EMAIL IS NOT NULL AND TRIM(DES_EMAIL) = '';
+UPDATE CLIENTE SET NUM_TELEFONE = NULL WHERE NUM_TELEFONE IS NOT NULL AND TRIM(NUM_TELEFONE) = '';
+UPDATE CLIENTE SET NUM_CELULAR = NULL WHERE NUM_CELULAR IS NOT NULL AND TRIM(NUM_CELULAR) = '';
+UPDATE CLIENTE SET DES_COMPLEMENTO = NULL WHERE DES_COMPLEMENTO IS NOT NULL AND TRIM(DES_COMPLEMENTO) = '';
+UPDATE CLIENTE SET NOM_BAIRRO = NULL WHERE NOM_BAIRRO IS NOT NULL AND TRIM(NOM_BAIRRO) = '';
+UPDATE CLIENTE SET NUM_RESIDENCIA = NULL WHERE NUM_RESIDENCIA IS NOT NULL AND TRIM(NUM_RESIDENCIA) = '';

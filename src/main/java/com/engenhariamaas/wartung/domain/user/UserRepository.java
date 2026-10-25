@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -29,5 +30,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
               AND (u.inactivityNoticeAt IS NULL OR u.inactivityNoticeAt < u.lastAccessAt)
             """)
     List<User> findInactiveNotYetNotified(@Param("limit") LocalDateTime limit);
+
+    // Gravados por consulta, e não pela entidade, para não contarem como alteração do cadastro do usuário.
+    @Modifying
+    @Query("UPDATE User u SET u.lastAccessAt = :now WHERE u.username = :username")
+    void updateLastAccess(@Param("username") String username, @Param("now") LocalDateTime now);
+
+    @Modifying
+    @Query("UPDATE User u SET u.inactivityNoticeAt = :now WHERE u.id = :id")
+    void updateInactivityNotice(@Param("id") Long id, @Param("now") LocalDateTime now);
 }
 

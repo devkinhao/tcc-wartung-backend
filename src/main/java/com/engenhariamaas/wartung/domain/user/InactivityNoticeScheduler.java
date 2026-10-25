@@ -73,7 +73,7 @@ public class InactivityNoticeScheduler {
         for (User user : users) {
             try {
                 send(user, now, alertDays, expired, nearExpiration, reminders);
-                user.setInactivityNoticeAt(now);
+                userRepository.updateInactivityNotice(user.getId(), now);
             } catch (Exception ex) {
                 // Um destinatário com falha não impede os demais; sem marcar, a próxima rodada tenta de novo.
                 log.error("Failed to send inactivity notice to user {}", user.getId(), ex);

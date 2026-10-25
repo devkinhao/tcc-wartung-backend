@@ -2,6 +2,7 @@ package com.engenhariamaas.wartung.domain.user;
 
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
 import com.engenhariamaas.wartung.domain.user.dto.request.UserPasswordUpdateRequestDTO;
+import com.engenhariamaas.wartung.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.user.permission.Permission;
 import com.engenhariamaas.wartung.domain.user.permission.PermissionRepository;
 import com.engenhariamaas.wartung.domain.user.preference.UserPreferenceRepository;
@@ -19,6 +20,9 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -183,13 +187,60 @@ class UserServiceTest {
     }
 
     @Test
-    void registerAccessShouldStampTheLastAccessOfTheUser() {
+    void registerAccessShouldStampTheLastAccessWithoutTouchingTheEntity() {
+        userService.registerAccess("maria");
+
+        verify(userRepository).updateLastAccess(eq("maria"), any());
+    }
+
+    @Test
+    void updateMyProfileShouldStoreTheMobilePhone() {
         User user = activeAdmin("maria");
 
         when(userRepository.findByUsername("maria")).thenReturn(Optional.of(user));
 
-        userService.registerAccess("maria");
+        userService.updateMyProfile("maria", new UserUpdateRequestDTO(
+                "Maria", null, null, "(47) 99999-1234", null, null));
 
-        assertThat(user.getLastAccessAt()).isNotNull();
+        assertThat(user.getMobilePhone()).isEqualTo("(47) 99999-1234");
+    }
+
+    @Test
+    void updateMyProfileShouldClearTheMobilePhoneWhenItIsNotSent() {
+        User user = activeAdmin("maria");
+        user.setMobilePhone("(47) 99999-1234");
+
+        when(userRepository.findByUsername("maria")).thenReturn(Optional.of(user));
+
+        userService.updateMyProfile("maria", new UserUpdateRequestDTO(
+                "Maria", null, null, null, null, null));
+
+        assertThat(user.getMobilePhone()).isNull();
+    }
+
+    @Test
+    void updateShouldKeepTheMobilePhoneWhenAnAdministratorEditsTheUser() {
+        User user = activeAdmin("maria");
+        user.setMobilePhone("(47) 99999-1234");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        userService.update(1L, new UserUpdateRequestDTO(
+                "Maria Silva", null, null, null, null, null));
+
+        assertThat(user.getFullName()).isEqualTo("Maria Silva");
+        assertThat(user.getMobilePhone()).isEqualTo("(47) 99999-1234");
+    }
+
+    @Test
+    void updatePermissionsShouldStampTheUpdateDateBecauseTheUserRowDoesNotChange() {
+        User user = activeAdmin("maria");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(permissionRepository.findByNameIn(Set.of())).thenReturn(Set.of());
+
+        userService.updatePermissions(1L, Set.of(), "outro");
+
+        assertThat(user.getUpdatedAt()).isNotNull();
     }
 }

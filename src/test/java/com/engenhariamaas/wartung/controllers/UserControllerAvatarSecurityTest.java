@@ -16,9 +16,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
+import java.util.Arrays;
 import java.util.Optional;
 
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -47,12 +48,13 @@ class UserControllerAvatarSecurityTest {
     @MockBean
     private CustomUserDetailsService customUserDetailsService;
 
-    private Authentication authenticationFor(Long userId, String username) {
+    private Authentication authenticationFor(Long userId, String username, String... authorities) {
         User user = new User();
         user.setId(userId);
         user.setUsername(username);
         UserDetailsImpl principal = new UserDetailsImpl(user);
-        return new UsernamePasswordAuthenticationToken(principal, null, List.of());
+        return new UsernamePasswordAuthenticationToken(principal, null,
+                Arrays.stream(authorities).map(SimpleGrantedAuthority::new).toList());
     }
 
     @Test
@@ -87,5 +89,15 @@ class UserControllerAvatarSecurityTest {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);
+    }
+
+    @Test
+    void adminCanAccessAnotherUsersAvatar() throws Exception {
+        when(userService.findAvatar(5L))
+                .thenReturn(Optional.of(new AvatarImageProcessor.ProcessedImage(new byte[]{1, 2, 3}, "image/png")));
+
+        mockMvc.perform(get("/api/users/5/avatar").with(authentication(authenticationFor(1L, "admin", "ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG));
     }
 }

@@ -10,7 +10,7 @@ public record CompanyResponseDTO(
         String cnpj,
         AddressResponseDTO address,
         String phone,
-        String mobile,
+        String mobilePhone,
         String email
 ) {
 

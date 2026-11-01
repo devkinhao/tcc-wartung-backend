@@ -97,14 +97,18 @@ public class UserService {
             throw new BusinessException("Username already exists", "USERNAME_ALREADY_EXISTS");
         }
 
+        Set<Permission> permissions = findPermissions(dto.permissions() == null ? Set.of() : dto.permissions());
+
         User user = new User();
         user.setUsername(dto.username());
         user.setPassword(passwordEncoder.encode(dto.password()));
         user.setFullName(dto.fullName());
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
+        user.setMobilePhone(dto.mobilePhone());
         user.setCreaNumber(dto.creaNumber());
         user.setProfession(dto.profession());
+        user.setPermissions(permissions);
 
         userRepository.save(user);
 
@@ -119,8 +123,9 @@ public class UserService {
             );
         });
 
-        log.info("User created: '{}' (id={}, name '{}')",
-                user.getUsername(), user.getId(), user.getFullName());
+        log.info("User created: '{}' (id={}, name '{}', permissions {})",
+                user.getUsername(), user.getId(), user.getFullName(),
+                permissions.stream().map(Permission::getName).sorted().toList());
 
         return new UserResponseDTO(user);
     }
@@ -169,16 +174,12 @@ public class UserService {
                 user.getUsername(), userId);
     }
 
-    /** Só o próprio usuário informa o celular, por isso a edição feita pelo administrador não o altera. */
     @Transactional
     public void updateMyProfile(String username, UserUpdateRequestDTO dto) {
 
         User user = findByUsernameOrThrow(username);
 
-        FieldChanges changes = applyProfile(user, dto)
-                .compare("mobile phone", user.getMobilePhone(), dto.mobilePhone());
-
-        user.setMobilePhone(dto.mobilePhone());
+        FieldChanges changes = applyProfile(user, dto);
 
         if (changes.hasChanges()) {
             log.info("User '{}' changed their own profile: {}", username, changes);
@@ -191,12 +192,14 @@ public class UserService {
                 .compare("name", user.getFullName(), dto.fullName())
                 .compare("CPF", user.getCpf(), dto.cpf())
                 .compare("email", user.getEmail(), dto.email())
+                .compare("mobile phone", user.getMobilePhone(), dto.mobilePhone())
                 .compare("CREA", user.getCreaNumber(), dto.creaNumber())
                 .compare("profession", user.getProfession(), dto.profession());
 
         user.setFullName(dto.fullName());
         user.setCpf(dto.cpf());
         user.setEmail(dto.email());
+        user.setMobilePhone(dto.mobilePhone());
         user.setCreaNumber(dto.creaNumber());
         user.setProfession(dto.profession());
 
@@ -244,12 +247,7 @@ public class UserService {
 
         User user = findOrThrow(userId);
 
-        Set<Permission> permissions =
-                new HashSet<>(permissionRepository.findByNameIn(permissionNames));
-
-        if (permissions.size() != permissionNames.size()) {
-            throw new BusinessException("One or more permissions are invalid", "INVALID_PERMISSIONS");
-        }
+        Set<Permission> permissions = findPermissions(permissionNames);
 
         if (!permissionNames.contains(ROLE_ADMIN)) {
             if (SYSTEM_ADMIN_USERNAME.equals(user.getUsername())) {
@@ -267,6 +265,19 @@ public class UserService {
 
         log.warn("Permissions of user '{}' (id={}) changed to {}",
                 user.getUsername(), userId, permissionNames);
+    }
+
+    /** Busca as permissões pelo nome e recusa a lista se algum nome não existir. */
+    private Set<Permission> findPermissions(Set<String> permissionNames) {
+
+        Set<Permission> permissions =
+                new HashSet<>(permissionRepository.findByNameIn(permissionNames));
+
+        if (permissions.size() != permissionNames.size()) {
+            throw new BusinessException("One or more permissions are invalid", "INVALID_PERMISSIONS");
+        }
+
+        return permissions;
     }
 
     @Transactional

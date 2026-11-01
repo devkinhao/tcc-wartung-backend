@@ -92,7 +92,7 @@ class RequestDtoSizeValidationTest {
     @Test
     void userCreateRejectsFieldsOverColumnLimit() {
         UserCreateRequestDTO dto = new UserCreateRequestDTO(
-                "maria", "senha", chars(51), null, email(51), chars(11), chars(61));
+                "maria", "senha", chars(51), null, email(51), null, chars(11), chars(61), null);
 
         assertThat(invalidFields(dto)).containsExactlyInAnyOrder("fullName", "email", "creaNumber", "profession");
     }
@@ -100,9 +100,17 @@ class RequestDtoSizeValidationTest {
     @Test
     void userCreateAcceptsFieldsAtColumnLimit() {
         UserCreateRequestDTO dto = new UserCreateRequestDTO(
-                "maria", "senha", chars(50), null, email(50), chars(10), chars(60));
+                "maria", "senha", chars(50), null, email(50), "(47) 99999-1234", chars(10), chars(60), null);
 
         assertThat(invalidFields(dto)).isEmpty();
+    }
+
+    @Test
+    void userCreateRejectsMalformedMobilePhone() {
+        UserCreateRequestDTO dto = new UserCreateRequestDTO(
+                "maria", "senha", "Maria", null, null, "47999991234", null, null, null);
+
+        assertThat(invalidFields(dto)).containsExactly("mobilePhone");
     }
 
     @Test
@@ -142,7 +150,7 @@ class RequestDtoSizeValidationTest {
         assertThat(invalidFields(new UserPasswordUpdateRequestDTO("atual", chars(73)))).containsExactly("newPassword");
         assertThat(invalidFields(new ResetPasswordRequestDTO("token", chars(73)))).containsExactly("newPassword");
         assertThat(invalidFields(new UserCreateRequestDTO(
-                "maria", chars(73), "Maria", null, null, null, null))).containsExactly("password");
+                "maria", chars(73), "Maria", null, null, null, null, null, null))).containsExactly("password");
     }
 
     @Test

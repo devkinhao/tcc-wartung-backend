@@ -1,6 +1,7 @@
 package com.engenhariamaas.wartung.domain.user;
 
 import com.engenhariamaas.wartung.domain.exceptions.BusinessException;
+import com.engenhariamaas.wartung.domain.user.dto.request.UserCreateRequestDTO;
 import com.engenhariamaas.wartung.domain.user.dto.request.UserPasswordUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.user.dto.request.UserUpdateRequestDTO;
 import com.engenhariamaas.wartung.domain.user.permission.Permission;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -219,7 +221,20 @@ class UserServiceTest {
     }
 
     @Test
-    void updateShouldKeepTheMobilePhoneWhenAnAdministratorEditsTheUser() {
+    void updateShouldStoreTheMobilePhoneWhenAnAdministratorEditsTheUser() {
+        User user = activeAdmin("maria");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        userService.update(1L, new UserUpdateRequestDTO(
+                "Maria Silva", null, null, "(47) 99999-1234", null, null));
+
+        assertThat(user.getFullName()).isEqualTo("Maria Silva");
+        assertThat(user.getMobilePhone()).isEqualTo("(47) 99999-1234");
+    }
+
+    @Test
+    void updateShouldClearTheMobilePhoneWhenAnAdministratorDoesNotSendIt() {
         User user = activeAdmin("maria");
         user.setMobilePhone("(47) 99999-1234");
 
@@ -228,8 +243,21 @@ class UserServiceTest {
         userService.update(1L, new UserUpdateRequestDTO(
                 "Maria Silva", null, null, null, null, null));
 
-        assertThat(user.getFullName()).isEqualTo("Maria Silva");
-        assertThat(user.getMobilePhone()).isEqualTo("(47) 99999-1234");
+        assertThat(user.getMobilePhone()).isNull();
+    }
+
+    @Test
+    void createShouldRejectUnknownPermissionsWithoutSavingTheUser() {
+        when(permissionRepository.findByNameIn(Set.of("ROLE_INEXISTENTE"))).thenReturn(Set.of());
+
+        UserCreateRequestDTO dto = new UserCreateRequestDTO(
+                "maria", "senha", "Maria", null, null, null, null, null, Set.of("ROLE_INEXISTENTE"));
+
+        assertThatThrownBy(() -> userService.create(dto))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_PERMISSIONS");
+
+        verify(userRepository, never()).save(any());
     }
 
     @Test

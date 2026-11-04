@@ -11,6 +11,7 @@ public final class ConfigNames {
     public static final String ALLOWED_FILE_EXTENSIONS = "ALLOWED_FILE_EXTENSIONS";
     public static final String REMINDER_DELETE_AFTER_DAYS = "REMINDER_DELETE_AFTER_DAYS";
     public static final String REMINDER_ALERT_DAYS = "REMINDER_ALERT_DAYS";
+    public static final String SUPPORT_EMAIL = "SUPPORT_EMAIL";
 
     public static final String MAIL_HOST = "MAIL_HOST";
     public static final String MAIL_PORT = "MAIL_PORT";

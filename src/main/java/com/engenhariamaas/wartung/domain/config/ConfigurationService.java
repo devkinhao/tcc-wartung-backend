@@ -41,6 +41,9 @@ public class ConfigurationService {
     /** Extensões separadas por vírgula, sem ponto, como o FileUploadValidator as lê. */
     private static final Pattern EXTENSION_LIST = Pattern.compile("[a-z0-9]+(\\s*,\\s*[a-z0-9]+)*", Pattern.CASE_INSENSITIVE);
 
+    /** Mesmo formato que a tela de configurações aceita, e o valor vira o destino do link de contato do assistente. */
+    private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
+
     private record IntRange(int min, int max) {
         boolean contains(String text) {
             try {
@@ -107,7 +110,10 @@ public class ConfigurationService {
         if (range != null) {
             return range.contains(value);
         }
-        return !ConfigNames.ALLOWED_FILE_EXTENSIONS.equals(name) || EXTENSION_LIST.matcher(value).matches();
+        if (ConfigNames.ALLOWED_FILE_EXTENSIONS.equals(name)) {
+            return EXTENSION_LIST.matcher(value).matches();
+        }
+        return !ConfigNames.SUPPORT_EMAIL.equals(name) || EMAIL.matcher(value).matches();
     }
 
     @Transactional(readOnly = true)

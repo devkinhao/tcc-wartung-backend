@@ -110,6 +110,31 @@ class ConfigurationServiceTest {
     }
 
     @Test
+    void updateBatchShouldRejectMalformedSupportEmail() {
+        for (String invalid : List.of("suporte", "suporte@", "@dominio.com", "suporte@dominio", "su porte@dominio.com")) {
+            Configuration supportEmail = configOf(ConfigNames.SUPPORT_EMAIL, "suporte@dominio.com");
+            when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(supportEmail));
+
+            assertThatThrownBy(() -> configurationService.updateBatch(Map.of(ConfigNames.SUPPORT_EMAIL, invalid)))
+                    .as("valor %s", invalid)
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("code", "INVALID_CONFIGURATION_VALUE");
+
+            assertThat(supportEmail.getValue()).isEqualTo("suporte@dominio.com");
+        }
+    }
+
+    @Test
+    void updateBatchShouldAcceptWellFormedSupportEmail() {
+        Configuration supportEmail = configOf(ConfigNames.SUPPORT_EMAIL, "antigo@dominio.com");
+        when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(supportEmail));
+
+        configurationService.updateBatch(Map.of(ConfigNames.SUPPORT_EMAIL, " novo@dominio.com "));
+
+        assertThat(supportEmail.getValue()).isEqualTo("novo@dominio.com");
+    }
+
+    @Test
     void updateBatchShouldRejectValueLongerThanColumn() {
         Configuration extensions = configOf(ConfigNames.ALLOWED_FILE_EXTENSIONS, "pdf");
         when(configurationRepository.findAllByNameIn(any())).thenReturn(List.of(extensions));

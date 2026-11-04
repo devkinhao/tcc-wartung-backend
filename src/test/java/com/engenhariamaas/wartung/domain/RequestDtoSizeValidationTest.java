@@ -154,6 +154,16 @@ class RequestDtoSizeValidationTest {
     }
 
     @Test
+    void newPasswordRejectsLessThanFourCharacters() {
+        assertThat(invalidFields(new UserResetPasswordRequestDTO("abc"))).containsExactly("newPassword");
+        assertThat(invalidFields(new UserResetPasswordRequestDTO("abcd"))).isEmpty();
+        assertThat(invalidFields(new UserPasswordUpdateRequestDTO("atual", "abc"))).containsExactly("newPassword");
+        assertThat(invalidFields(new ResetPasswordRequestDTO("token", "abc"))).containsExactly("newPassword");
+        assertThat(invalidFields(new UserCreateRequestDTO(
+                "maria", "abc", "Maria", null, null, null, null, null, null))).containsExactly("password");
+    }
+
+    @Test
     void currentPasswordIsNotLimited() {
         assertThat(invalidFields(new UserPasswordUpdateRequestDTO(chars(200), "nova"))).isEmpty();
     }

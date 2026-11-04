@@ -90,18 +90,18 @@ class NotificationServiceTest {
 
     @Test
     void findLatestIdByTypeShouldReturnTheMostRecentNotificationId() {
-        when(notificationRepository.findFirstByUserIdAndTypeOrderByCreatedAtDesc(5L, NotificationType.ABVTEX_IMPORT_FINISHED))
+        when(notificationRepository.findFirstByUserIdAndTypeOrderByCreatedAtDesc(5L, NotificationType.ABVTEX_SYNC_FINISHED))
                 .thenReturn(Optional.of(notificationFor(9L, 5L)));
 
-        assertThat(notificationService.findLatestIdByType(5L, NotificationType.ABVTEX_IMPORT_FINISHED)).isEqualTo(9L);
+        assertThat(notificationService.findLatestIdByType(5L, NotificationType.ABVTEX_SYNC_FINISHED)).isEqualTo(9L);
     }
 
     @Test
     void findLatestIdByTypeShouldReturnNullWhenUserNeverReceivedOne() {
-        when(notificationRepository.findFirstByUserIdAndTypeOrderByCreatedAtDesc(5L, NotificationType.ABVTEX_IMPORT_FINISHED))
+        when(notificationRepository.findFirstByUserIdAndTypeOrderByCreatedAtDesc(5L, NotificationType.ABVTEX_SYNC_FINISHED))
                 .thenReturn(Optional.empty());
 
-        assertThat(notificationService.findLatestIdByType(5L, NotificationType.ABVTEX_IMPORT_FINISHED)).isNull();
+        assertThat(notificationService.findLatestIdByType(5L, NotificationType.ABVTEX_SYNC_FINISHED)).isNull();
     }
 
     @Test

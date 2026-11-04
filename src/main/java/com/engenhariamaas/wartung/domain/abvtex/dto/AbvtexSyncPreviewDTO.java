@@ -4,8 +4,8 @@ import com.engenhariamaas.wartung.domain.customer.enums.AbvtexSealType;
 
 import java.util.List;
 
-/** O que a importação da lista da ABVTEX faria, para o usuário conferir antes de confirmar. */
-public record AbvtexImportPreviewDTO(List<SealChange> sealUpdates,
+/** O que a sincronização com a lista da ABVTEX faria, para o usuário conferir antes de confirmar. */
+public record AbvtexSyncPreviewDTO(List<SealChange> sealUpdates,
                                      List<SealChange> removedFromList,
                                      List<NewCompany> newCompanies) {
 

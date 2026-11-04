@@ -1,13 +1,13 @@
 package com.engenhariamaas.wartung.domain.abvtex;
 
 import com.engenhariamaas.wartung.controllers.integration.receitaws.dto.ReceitaWsResponseDTO;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO.NewCompany;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO.SealChange;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.FailedCompany;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.FailureReason;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO.ImportedCompany;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncPreviewDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncPreviewDTO.NewCompany;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncPreviewDTO.SealChange;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncStatusDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncStatusDTO.FailedCompany;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncStatusDTO.FailureReason;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncStatusDTO.RegisteredCompany;
 import com.engenhariamaas.wartung.domain.address.dto.request.AddressRequestDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
@@ -59,7 +59,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AbvtexImportService {
+public class AbvtexSyncService {
 
     /** O PDF tem milhares de empresas; bem abaixo disso a leitura falhou e nada deve ser alterado. */
     private static final int MIN_ENTRIES = 1000;
@@ -79,9 +79,9 @@ public class AbvtexImportService {
     private final Validator validator;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
-    private final AtomicReference<AbvtexImportStatusDTO> status = new AtomicReference<>(AbvtexImportStatusDTO.idle());
+    private final AtomicReference<AbvtexSyncStatusDTO> status = new AtomicReference<>(AbvtexSyncStatusDTO.idle());
     private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "abvtex-import");
+        Thread thread = new Thread(runnable, "abvtex-sync");
         thread.setDaemon(true);
         return thread;
     });
@@ -91,12 +91,12 @@ public class AbvtexImportService {
         executor.shutdownNow();
     }
 
-    public AbvtexImportStatusDTO status() {
+    public AbvtexSyncStatusDTO status() {
         return status.get();
     }
 
     /** Compara a lista atual com o banco, sem alterar nada. */
-    public AbvtexImportPreviewDTO preview() {
+    public AbvtexSyncPreviewDTO preview() {
         List<AbvtexEntry> entries = readList();
         List<CustomerSealProjection> customers = customerRepository.findAllSeals();
         Map<String, AbvtexEntry> byCnpj = new HashMap<>();
@@ -115,7 +115,7 @@ public class AbvtexImportService {
                 .map(customer -> sealChange(customer, AbvtexSealType.NAO_POSSUI))
                 .toList();
 
-        return new AbvtexImportPreviewDTO(sealUpdates, removedFromList,
+        return new AbvtexSyncPreviewDTO(sealUpdates, removedFromList,
                 newCompaniesOf(entries, customers));
     }
 
@@ -123,24 +123,24 @@ public class AbvtexImportService {
      * Atualiza os selos de imediato e cadastra as empresas novas em segundo plano. O plano é refeito aqui, em vez de
      * confiar no que o usuário viu, para que ele reflita a lista e o banco deste momento.
      */
-    public AbvtexImportStatusDTO start(Long userId) {
+    public AbvtexSyncStatusDTO start(Long userId) {
         if (!running.compareAndSet(false, true)) {
-            throw new BusinessException("An ABVTEX import is already running", "ABVTEX_IMPORT_RUNNING");
+            throw new BusinessException("An ABVTEX sync is already running", "ABVTEX_SYNC_RUNNING");
         }
 
         try {
-            AbvtexImportPreviewDTO plan = preview();
+            AbvtexSyncPreviewDTO plan = preview();
 
             Map<Long, AbvtexSealType> seals = new HashMap<>();
             plan.sealUpdates().forEach(change -> seals.put(change.customerId(), change.to()));
             plan.removedFromList().forEach(change -> seals.put(change.customerId(), change.to()));
             customerService.updateAbvtexSeals(seals);
 
-            status.set(AbvtexImportStatusDTO.running(
+            status.set(AbvtexSyncStatusDTO.running(
                     plan.newCompanies().size(), plan.sealUpdates().size(), plan.removedFromList().size()));
 
             SecurityContext context = SecurityContextHolder.getContext();
-            executor.submit(() -> importNewCompanies(plan.newCompanies(), userId, context));
+            executor.submit(() -> registerNewCompanies(plan.newCompanies(), userId, context));
         } catch (RuntimeException ex) {
             running.set(false);
             throw ex;
@@ -191,22 +191,22 @@ public class AbvtexImportService {
                 .findFirst();
     }
 
-    private void importNewCompanies(List<NewCompany> companies, Long userId, SecurityContext context) {
+    private void registerNewCompanies(List<NewCompany> companies, Long userId, SecurityContext context) {
         SecurityContextHolder.setContext(context);
         try {
             for (int i = 0; i < companies.size(); i++) {
                 if (i > 0) {
                     Thread.sleep(REQUEST_INTERVAL);
                 }
-                importOne(companies.get(i));
+                registerOne(companies.get(i));
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            log.warn("ABVTEX import interrupted");
+            log.warn("ABVTEX sync interrupted");
         } finally {
-            AbvtexImportStatusDTO result = status.updateAndGet(AbvtexImportStatusDTO::finished);
-            log.info("ABVTEX import finished: {} company(ies) registered, {} failed, {} seal(s) updated, {} removed from the list",
-                    result.imported().size(), result.failed().size(), result.sealsUpdated(), result.sealsRemoved());
+            AbvtexSyncStatusDTO result = status.updateAndGet(AbvtexSyncStatusDTO::finished);
+            log.info("ABVTEX sync finished: {} company(ies) registered, {} failed, {} seal(s) updated, {} removed from the list",
+                    result.registered().size(), result.failed().size(), result.sealsUpdated(), result.sealsRemoved());
             notifyResult(userId, result);
             SecurityContextHolder.clearContext();
             running.set(false);
@@ -214,24 +214,24 @@ public class AbvtexImportService {
     }
 
     /** Cadastra a empresa ou registra o motivo de não ter sido possível, sem interromper as demais. */
-    private void importOne(NewCompany company) {
+    private void registerOne(NewCompany company) {
         try {
             ReceitaWsResponseDTO data = fetchFromReceita(company.cnpj());
             CustomerDetailResponseDTO created = customerService.createNonCustomer(requestOf(data, company));
-            status.updateAndGet(current -> current.withImported(new ImportedCompany(
+            status.updateAndGet(current -> current.withRegistered(new RegisteredCompany(
                     created.id(), created.legalName(), created.cnpj(), company.city())));
-        } catch (ImportFailure ex) {
+        } catch (RegistrationFailure ex) {
             fail(company, ex.reason);
         } catch (EntityNotFoundException ex) {
             fail(company, FailureReason.NOT_FOUND_ON_RECEITA);
         } catch (Exception ex) {
-            log.warn("ABVTEX import could not register {}", company.cnpj(), ex);
+            log.warn("ABVTEX sync could not register {}", company.cnpj(), ex);
             fail(company, FailureReason.UNAVAILABLE);
         }
     }
 
     private void fail(NewCompany company, FailureReason reason) {
-        log.warn("ABVTEX import skipped {}: {}", company.cnpj(), reason);
+        log.warn("ABVTEX sync skipped {}: {}", company.cnpj(), reason);
         status.updateAndGet(current -> current.withFailed(
                 new FailedCompany(company.cnpj(), company.legalName(), company.city(), reason)));
     }
@@ -252,10 +252,10 @@ public class AbvtexImportService {
         String zipCode = formatZipCode(data.zipCode());
 
         if (data.street() == null || data.street().isBlank()) {
-            throw new ImportFailure(FailureReason.MISSING_STREET);
+            throw new RegistrationFailure(FailureReason.MISSING_STREET);
         }
         if (zipCode == null) {
-            throw new ImportFailure(FailureReason.INVALID_ZIP_CODE);
+            throw new RegistrationFailure(FailureReason.INVALID_ZIP_CODE);
         }
 
         String phoneDigits = withNinthDigit(digitsOf(firstPhoneOf(data.phone())));
@@ -278,26 +278,26 @@ public class AbvtexImportService {
     private void requireValid(CustomerCreateRequestDTO request, NewCompany company) {
         Set<ConstraintViolation<CustomerCreateRequestDTO>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
-            log.warn("ABVTEX import: Receita data of {} is invalid in {}", company.cnpj(),
+            log.warn("ABVTEX sync: Receita data of {} is invalid in {}", company.cnpj(),
                     violations.stream().map(violation -> violation.getPropertyPath().toString()).sorted().toList());
-            throw new ImportFailure(FailureReason.INVALID_DATA);
+            throw new RegistrationFailure(FailureReason.INVALID_DATA);
         }
     }
 
-    private void notifyResult(Long userId, AbvtexImportStatusDTO result) {
+    private void notifyResult(Long userId, AbvtexSyncStatusDTO result) {
         try {
-            notificationService.create(userId, NotificationType.ABVTEX_IMPORT_FINISHED,
+            notificationService.create(userId, NotificationType.ABVTEX_SYNC_FINISHED,
                     "Sincronização da ABVTEX concluída", resultMessageOf(result), null);
         } catch (Exception ex) {
-            log.error("Failed to notify user {} about the ABVTEX import", userId, ex);
+            log.error("Failed to notify user {} about the ABVTEX sync", userId, ex);
         }
     }
 
     /** Uma linha por resultado que ocorreu, ou o aviso de que nada mudou quando todos são zero. */
-    static String resultMessageOf(AbvtexImportStatusDTO result) {
+    static String resultMessageOf(AbvtexSyncStatusDTO result) {
         List<String> lines = new ArrayList<>();
-        if (!result.imported().isEmpty()) {
-            lines.add("%d empresa(s) cadastrada(s)".formatted(result.imported().size()));
+        if (!result.registered().isEmpty()) {
+            lines.add("%d empresa(s) cadastrada(s)".formatted(result.registered().size()));
         }
         if (result.sealsUpdated() > 0) {
             lines.add("%d selo(s) atualizado(s)".formatted(result.sealsUpdated()));
@@ -314,11 +314,11 @@ public class AbvtexImportService {
     }
 
     /** Empresa que a Receita devolveu sem o que o cadastro exige, com o motivo para o resumo. */
-    private static class ImportFailure extends RuntimeException {
+    private static class RegistrationFailure extends RuntimeException {
 
         private final FailureReason reason;
 
-        ImportFailure(FailureReason reason) {
+        RegistrationFailure(FailureReason reason) {
             super(reason.name());
             this.reason = reason;
         }

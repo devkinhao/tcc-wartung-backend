@@ -1,8 +1,8 @@
 package com.engenhariamaas.wartung.domain.abvtex;
 
 import com.engenhariamaas.wartung.controllers.integration.receitaws.dto.ReceitaWsResponseDTO;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportPreviewDTO;
-import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexImportStatusDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncPreviewDTO;
+import com.engenhariamaas.wartung.domain.abvtex.dto.AbvtexSyncStatusDTO;
 import com.engenhariamaas.wartung.domain.city.City;
 import com.engenhariamaas.wartung.domain.city.CityRepository;
 import com.engenhariamaas.wartung.domain.customer.CustomerRepository;
@@ -42,7 +42,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AbvtexImportServiceTest {
+class AbvtexSyncServiceTest {
 
     @Mock
     private AbvtexListClient listClient;
@@ -62,7 +62,7 @@ class AbvtexImportServiceTest {
     private Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @InjectMocks
-    private AbvtexImportService service;
+    private AbvtexSyncService service;
 
     private static CustomerSealProjection customer(Long id, String cnpj, String legalName, AbvtexSealType seal) {
         return new CustomerSealProjection() {
@@ -100,7 +100,7 @@ class AbvtexImportServiceTest {
                 customer(1L, "11.111.111/0001-11", "Primeira", AbvtexSealType.PRATA),
                 customer(2L, "22.222.222/0001-22", "Segunda", AbvtexSealType.PRATA)));
 
-        AbvtexImportPreviewDTO preview = service.preview();
+        AbvtexSyncPreviewDTO preview = service.preview();
 
         assertThat(preview.sealUpdates()).singleElement().satisfies(change -> {
             assertThat(change.customerId()).isEqualTo(1L);
@@ -118,7 +118,7 @@ class AbvtexImportServiceTest {
                 customer(2L, "44.444.444/0001-44", "Já sem selo", AbvtexSealType.NAO_POSSUI),
                 customer(3L, "55.555.555/0001-55", "Sem selo gravado", null)));
 
-        AbvtexImportPreviewDTO preview = service.preview();
+        AbvtexSyncPreviewDTO preview = service.preview();
 
         assertThat(preview.removedFromList()).singleElement().satisfies(change -> {
             assertThat(change.customerId()).isEqualTo(1L);
@@ -137,7 +137,7 @@ class AbvtexImportServiceTest {
         when(customerRepository.findAllSeals()).thenReturn(List.of(
                 customer(9L, "44.444.444/0001-44", "Já cadastrada", AbvtexSealType.PRATA)));
 
-        AbvtexImportPreviewDTO preview = service.preview();
+        AbvtexSyncPreviewDTO preview = service.preview();
 
         assertThat(preview.newCompanies()).singleElement().satisfies(company -> {
             assertThat(company.cnpj()).isEqualTo("11.111.111/0001-11");
@@ -164,7 +164,7 @@ class AbvtexImportServiceTest {
                 customer(1L, "11.111.111/0001-11", "Primeira", AbvtexSealType.PRATA),
                 customer(2L, "33.333.333/0001-33", "Saiu da lista", AbvtexSealType.BRONZE)));
 
-        AbvtexImportStatusDTO started = service.start(7L);
+        AbvtexSyncStatusDTO started = service.start(7L);
 
         ArgumentCaptor<Map<Long, AbvtexSealType>> seals = ArgumentCaptor.forClass(Map.class);
         verify(customerService).updateAbvtexSeals(seals.capture());
@@ -173,8 +173,8 @@ class AbvtexImportServiceTest {
         assertThat(started.sealsRemoved()).isEqualTo(1);
 
         verify(notificationService, timeout(2000)).create(
-                eq(7L), eq(NotificationType.ABVTEX_IMPORT_FINISHED), any(), any(), eq(null));
-        assertThat(service.status().state()).isEqualTo(AbvtexImportStatusDTO.State.FINISHED);
+                eq(7L), eq(NotificationType.ABVTEX_SYNC_FINISHED), any(), any(), eq(null));
+        assertThat(service.status().state()).isEqualTo(AbvtexSyncStatusDTO.State.FINISHED);
     }
 
     @Test
@@ -188,31 +188,31 @@ class AbvtexImportServiceTest {
         service.start(7L);
 
         verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
-        AbvtexImportStatusDTO result = service.status();
-        assertThat(result.imported()).isEmpty();
+        AbvtexSyncStatusDTO result = service.status();
+        assertThat(result.registered()).isEmpty();
         assertThat(result.failed()).singleElement().satisfies(failure -> {
             assertThat(failure.cnpj()).isEqualTo("11.111.111/0001-11");
             assertThat(failure.city()).isEqualTo("Blumenau");
-            assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_ZIP_CODE);
+            assertThat(failure.reason()).isEqualTo(AbvtexSyncStatusDTO.FailureReason.INVALID_ZIP_CODE);
         });
     }
 
     @Test
     void resultMessageOfShouldListOnlyWhatChanged() {
-        AbvtexImportStatusDTO result = new AbvtexImportStatusDTO(AbvtexImportStatusDTO.State.FINISHED, 1, 0, 2,
-                List.of(new AbvtexImportStatusDTO.ImportedCompany(1L, "Empresa", "11.111.111/0001-11", "Blumenau")),
+        AbvtexSyncStatusDTO result = new AbvtexSyncStatusDTO(AbvtexSyncStatusDTO.State.FINISHED, 1, 0, 2,
+                List.of(new AbvtexSyncStatusDTO.RegisteredCompany(1L, "Empresa", "11.111.111/0001-11", "Blumenau")),
                 List.of());
 
-        assertThat(AbvtexImportService.resultMessageOf(result))
+        assertThat(AbvtexSyncService.resultMessageOf(result))
                 .isEqualTo("1 empresa(s) cadastrada(s)\n2 empresa(s) com selo cancelado ou suspenso");
     }
 
     @Test
     void resultMessageOfShouldSayNothingChangedWhenEveryCountIsZero() {
-        AbvtexImportStatusDTO result = new AbvtexImportStatusDTO(AbvtexImportStatusDTO.State.FINISHED, 0, 0, 0,
+        AbvtexSyncStatusDTO result = new AbvtexSyncStatusDTO(AbvtexSyncStatusDTO.State.FINISHED, 0, 0, 0,
                 List.of(), List.of());
 
-        assertThat(AbvtexImportService.resultMessageOf(result))
+        assertThat(AbvtexSyncService.resultMessageOf(result))
                 .isEqualTo("Nenhuma alteração foi necessária, o sistema já estava de acordo com a lista da ABVTEX.");
     }
 
@@ -229,7 +229,7 @@ class AbvtexImportServiceTest {
         verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
         verify(customerService, never()).createNonCustomer(any());
         assertThat(service.status().failed()).singleElement().satisfies(failure ->
-                assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_DATA));
+                assertThat(failure.reason()).isEqualTo(AbvtexSyncStatusDTO.FailureReason.INVALID_DATA));
     }
 
     @Test
@@ -244,7 +244,7 @@ class AbvtexImportServiceTest {
 
         verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
         assertThat(service.status().failed()).singleElement().satisfies(failure ->
-                assertThat(failure.reason()).isEqualTo(AbvtexImportStatusDTO.FailureReason.INVALID_DATA));
+                assertThat(failure.reason()).isEqualTo(AbvtexSyncStatusDTO.FailureReason.INVALID_DATA));
     }
 
     @Test
@@ -268,7 +268,7 @@ class AbvtexImportServiceTest {
     }
 
     @Test
-    void startShouldReportAsImportedTheNewCompanyRegisteredFromTheReceita() throws Exception {
+    void startShouldReportAsRegisteredTheNewCompanyRegisteredFromTheReceita() throws Exception {
         givenList(entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
         givenCities(new City(2L, "Blumenau", 4202404, "SC"));
         when(customerRepository.findAllSeals()).thenReturn(List.of());
@@ -281,7 +281,7 @@ class AbvtexImportServiceTest {
         service.start(7L);
 
         verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
-        assertThat(service.status().imported()).singleElement().satisfies(company -> {
+        assertThat(service.status().registered()).singleElement().satisfies(company -> {
             assertThat(company.customerId()).isEqualTo(50L);
             assertThat(company.city()).isEqualTo("Blumenau");
         });

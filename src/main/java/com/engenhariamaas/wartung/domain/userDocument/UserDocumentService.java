@@ -66,7 +66,7 @@ public class UserDocumentService {
     }
 
     private User requireUser(String username) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsernameAndIsActiveTrue(username)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 

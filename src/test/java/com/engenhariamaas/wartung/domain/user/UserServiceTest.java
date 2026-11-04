@@ -48,7 +48,7 @@ class UserServiceTest {
         user.setUsername("alice");
         user.setPassword("encoded-old-password");
 
-        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("alice")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong-password", "encoded-old-password")).thenReturn(false);
 
         UserPasswordUpdateRequestDTO dto = new UserPasswordUpdateRequestDTO("wrong-password", "new-password");
@@ -66,7 +66,7 @@ class UserServiceTest {
         user.setUsername("alice");
         user.setPassword("encoded-old-password");
 
-        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("alice")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("same-password", "encoded-old-password")).thenReturn(true);
 
         UserPasswordUpdateRequestDTO dto = new UserPasswordUpdateRequestDTO("same-password", "same-password");
@@ -84,7 +84,7 @@ class UserServiceTest {
         user.setUsername("alice");
         user.setPassword("encoded-old-password");
 
-        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("alice")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("correct-password", "encoded-old-password")).thenReturn(true);
         when(passwordEncoder.encode("new-password")).thenReturn("encoded-new-password");
 
@@ -199,7 +199,7 @@ class UserServiceTest {
     void updateMyProfileShouldStoreTheMobilePhone() {
         User user = activeAdmin("maria");
 
-        when(userRepository.findByUsername("maria")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("maria")).thenReturn(Optional.of(user));
 
         userService.updateMyProfile("maria", new UserUpdateRequestDTO(
                 "Maria", null, null, "(47) 99999-1234", null, null));
@@ -212,7 +212,7 @@ class UserServiceTest {
         User user = activeAdmin("maria");
         user.setMobilePhone("(47) 99999-1234");
 
-        when(userRepository.findByUsername("maria")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("maria")).thenReturn(Optional.of(user));
 
         userService.updateMyProfile("maria", new UserUpdateRequestDTO(
                 "Maria", null, null, null, null, null));
@@ -258,6 +258,34 @@ class UserServiceTest {
                 .hasFieldOrPropertyWithValue("code", "INVALID_PERMISSIONS");
 
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldRejectWhenAnActiveUserHasTheUsername() {
+        when(userRepository.findByUsernameAndIsActiveTrue("maria")).thenReturn(Optional.of(new User()));
+
+        UserCreateRequestDTO dto = new UserCreateRequestDTO(
+                "maria", "senha", "Maria", null, null, null, null, null, Set.of());
+
+        assertThatThrownBy(() -> userService.create(dto))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "USERNAME_ALREADY_EXISTS");
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void createShouldAllowUsernameOfADeletedUser() {
+        when(userRepository.findByUsernameAndIsActiveTrue("maria")).thenReturn(Optional.empty());
+        when(permissionRepository.findByNameIn(Set.of())).thenReturn(Set.of());
+        when(passwordEncoder.encode("senha")).thenReturn("encoded");
+
+        UserCreateRequestDTO dto = new UserCreateRequestDTO(
+                "maria", "senha", "Maria", null, null, null, null, null, Set.of());
+
+        userService.create(dto);
+
+        verify(userRepository).save(any(User.class));
     }
 
     @Test

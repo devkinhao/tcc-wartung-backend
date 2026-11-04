@@ -93,7 +93,7 @@ public class UserService {
     @Transactional
     public UserResponseDTO create(UserCreateRequestDTO dto) {
 
-        if (userRepository.findByUsername(dto.username()).isPresent()) {
+        if (userRepository.findByUsernameAndIsActiveTrue(dto.username()).isPresent()) {
             throw new BusinessException("Username already exists", "USERNAME_ALREADY_EXISTS");
         }
 
@@ -308,7 +308,7 @@ public class UserService {
     }
 
     private User findByUsernameOrThrow(String username) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsernameAndIsActiveTrue(username)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 }

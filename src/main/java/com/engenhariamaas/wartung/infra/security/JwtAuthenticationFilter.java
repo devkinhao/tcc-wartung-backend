@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -50,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String username = jwtTokenUtil.getUsernameFromToken(token);
 
-        Optional<UserDetails> user = findActiveUser(username);
+        Optional<UserDetails> user = findActiveUser(username, jwtTokenUtil.getUserIdFromToken(token));
 
         if (user.isEmpty()) {
             log.debug("JWT of an inactive or unknown user '{}' rejected at {} {}",
@@ -76,11 +77,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** O token continua válido depois que o usuário é desativado ou removido, então o cadastro é conferido a cada requisição. */
-    private Optional<UserDetails> findActiveUser(String username) {
+    /** O token continua válido depois que o usuário é desativado ou removido, então o cadastro é conferido a cada requisição. O id impede que valha para um novo usuário com o mesmo nome. */
+    private Optional<UserDetails> findActiveUser(String username, Long tokenUserId) {
         try {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-            return userDetails.isEnabled() ? Optional.of(userDetails) : Optional.empty();
+            UserDetailsImpl userDetails = userDetailsService.loadUserByUsername(username);
+            boolean sameUser = Objects.equals(userDetails.getUser().getId(), tokenUserId);
+            return userDetails.isEnabled() && sameUser ? Optional.of(userDetails) : Optional.empty();
         } catch (UsernameNotFoundException ex) {
             return Optional.empty();
         }

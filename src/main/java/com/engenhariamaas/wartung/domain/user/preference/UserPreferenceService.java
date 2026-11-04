@@ -72,7 +72,7 @@ public class UserPreferenceService {
     }
 
     private User findUserOrThrow(String username) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsernameAndIsActiveTrue(username)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 }

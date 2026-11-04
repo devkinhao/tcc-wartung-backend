@@ -38,7 +38,7 @@ class UserDocumentServiceTest {
 
     @Test
     void findByUsernameShouldThrowWhenUserNotFound() {
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.empty());
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userDocumentService.findByUsername("erick"))
                 .isInstanceOf(EntityNotFoundException.class)
@@ -52,7 +52,7 @@ class UserDocumentServiceTest {
                 new MockMultipartFile("files", "laudo.pdf", "application/pdf", new byte[]{1, 2, 3})
         );
 
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(user));
 
         userDocumentService.createAll("erick", files);
 
@@ -66,7 +66,7 @@ class UserDocumentServiceTest {
         document.setId(10L);
         document.setUser(user);
 
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(user));
         when(documentRepository.findById(10L)).thenReturn(Optional.of(document));
 
         userDocumentService.delete("erick", 10L);
@@ -77,7 +77,7 @@ class UserDocumentServiceTest {
     @Test
     void deleteShouldThrowWhenDocumentNotFound() {
         User user = userOf(1L, "erick");
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(user));
         when(documentRepository.findById(10L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userDocumentService.delete("erick", 10L))
@@ -94,7 +94,7 @@ class UserDocumentServiceTest {
         document.setId(10L);
         document.setUser(otherUser);
 
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(owner));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(owner));
         when(documentRepository.findById(10L)).thenReturn(Optional.of(document));
 
         assertThatThrownBy(() -> userDocumentService.delete("erick", 10L))
@@ -114,7 +114,7 @@ class UserDocumentServiceTest {
         document.setUser(user);
         document.setContent(CompressionUtil.compress(original));
 
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(user));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(user));
         when(documentRepository.findById(10L)).thenReturn(Optional.of(document));
 
         byte[] result = userDocumentService.getContentById("erick", 10L);
@@ -131,7 +131,7 @@ class UserDocumentServiceTest {
         document.setId(10L);
         document.setUser(otherUser);
 
-        when(userRepository.findByUsername("erick")).thenReturn(Optional.of(owner));
+        when(userRepository.findByUsernameAndIsActiveTrue("erick")).thenReturn(Optional.of(owner));
         when(documentRepository.findById(10L)).thenReturn(Optional.of(document));
 
         assertThatThrownBy(() -> userDocumentService.getContentById("erick", 10L))

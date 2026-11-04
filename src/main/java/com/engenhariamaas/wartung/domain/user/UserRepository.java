@@ -15,7 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByIdAndIsActiveTrue(Long id);
 
-    Optional<User> findByUsername(String username);
+    /** O nome de usuário só é único entre os ativos, então a busca por nome ignora os excluídos. */
+    Optional<User> findByUsernameAndIsActiveTrue(String username);
 
     List<User> findAllByIsActiveTrue();
 
@@ -33,7 +34,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // Gravados por consulta, e não pela entidade, para não contarem como alteração do cadastro do usuário.
     @Modifying
-    @Query("UPDATE User u SET u.lastAccessAt = :now WHERE u.username = :username")
+    @Query("UPDATE User u SET u.lastAccessAt = :now WHERE u.username = :username AND u.isActive = true")
     void updateLastAccess(@Param("username") String username, @Param("now") LocalDateTime now);
 
     @Modifying

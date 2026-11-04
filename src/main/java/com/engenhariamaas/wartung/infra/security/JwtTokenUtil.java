@@ -6,7 +6,6 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -17,18 +16,22 @@ import java.util.Map;
 @Component
 public class JwtTokenUtil {
 
+    /** O nome de usuário pode ser reutilizado depois da exclusão, então o token também guarda o id para não valer para outra pessoa. */
+    private static final String USER_ID_CLAIM = "uid";
+
     @Value("${security.jwt.secret}")
     private String secret;
 
     @Value("${security.jwt.expiration}")
     private Long expiration;
 
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(UserDetailsImpl userDetails) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expiration);
 
         Map<String, Object> claims = new HashMap<>();
 
+        claims.put(USER_ID_CLAIM, userDetails.getUser().getId());
         claims.put("permissions",
                 userDetails.getAuthorities()
                         .stream()
@@ -50,6 +53,11 @@ public class JwtTokenUtil {
 
     public String getUsernameFromToken(String token) {
         return getAllClaims(token).getSubject();
+    }
+
+    public Long getUserIdFromToken(String token) {
+        Number id = getAllClaims(token).get(USER_ID_CLAIM, Number.class);
+        return id == null ? null : id.longValue();
     }
 
     public boolean isTokenValid(String token) {

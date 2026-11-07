@@ -129,6 +129,12 @@
 			<version>7.0.6</version>
 		</dependency>
 		<dependency>
+			<!-- Compilador em memória dos relatórios, o javac não enxerga as bibliotecas dentro do JAR do Spring Boot -->
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports-jdt</artifactId>
+			<version>7.0.6</version>
+		</dependency>
+		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports-fonts</artifactId>
 			<version>7.0.6</version>

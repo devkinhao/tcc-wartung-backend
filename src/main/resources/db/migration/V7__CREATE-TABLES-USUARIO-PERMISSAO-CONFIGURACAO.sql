@@ -18,8 +18,10 @@ CREATE TABLE USUARIO (
     DAT_AVISO_INATIVIDADE timestamp
 );
 
+-- O nome de usuário só precisa ser único entre os ativos, para poder ser reutilizado depois que o usuário é excluído (inativado).
 CREATE UNIQUE INDEX UK_USUARIO_LOGIN
-    ON USUARIO (NOM_USUARIO);
+    ON USUARIO (NOM_USUARIO)
+    WHERE LOG_ATIVO;
 
 CREATE TABLE PERMISSAO (
     COD_PERMISSAO bigserial PRIMARY KEY,

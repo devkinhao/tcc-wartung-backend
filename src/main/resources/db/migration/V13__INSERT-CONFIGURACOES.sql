@@ -10,4 +10,6 @@ INSERT INTO CONFIGURACAO (NOM_CONFIG, VAL_CONFIG) VALUES
 ('MAIL_FROM', ''),
 ('MAIL_SEND_COPY_TO_SENDER', 'false'),
 ('REMINDER_DELETE_AFTER_DAYS', '7'),
-('REMINDER_ALERT_DAYS', '1');
+('REMINDER_ALERT_DAYS', '1'),
+-- E-mail de contato com o suporte, exibido pelo assistente e editável pelo administrador na tela de configurações.
+('SUPPORT_EMAIL', 'ermaas@furb.br');

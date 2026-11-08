@@ -27,7 +27,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -89,6 +92,11 @@ class AbvtexSyncServiceTest {
 
     private void givenCities(City... cities) {
         when(cityRepository.findAll()).thenReturn(List.of(cities));
+    }
+
+    /** A espera real entre consultas é de segundos, então os testes que cadastram várias empresas a zeram. */
+    private void givenNoWaitBetweenRequests() {
+        ReflectionTestUtils.setField(service, "requestInterval", Duration.ZERO);
     }
 
     @Test
@@ -286,5 +294,60 @@ class AbvtexSyncServiceTest {
             assertThat(company.city()).isEqualTo("Blumenau");
         });
         assertThat(service.status().failed()).isEmpty();
+    }
+
+    @Test
+    void startShouldStopTryingAfterConsecutiveUnavailableResponsesAndReportTheRestAsUnavailable() throws Exception {
+        givenNoWaitBetweenRequests();
+        givenList(
+                entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("22222222000122", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("33333333000133", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("44444444000144", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("55555555000155", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
+        givenCities(new City(2L, "Blumenau", 4202404, "SC"));
+        when(customerRepository.findAllSeals()).thenReturn(List.of());
+        when(receitaWsService.findByCnpj(any())).thenThrow(new IllegalStateException("sem internet"));
+
+        service.start(7L);
+
+        verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
+        verify(receitaWsService, times(3)).findByCnpj(any());
+        assertThat(service.status().registered()).isEmpty();
+        assertThat(service.status().failed())
+                .hasSize(5)
+                .allSatisfy(failure -> assertThat(failure.reason())
+                        .isEqualTo(AbvtexSyncStatusDTO.FailureReason.UNAVAILABLE));
+    }
+
+    @Test
+    void startShouldKeepTryingWhenAnUnavailableResponseIsFollowedBySuccess() throws Exception {
+        givenNoWaitBetweenRequests();
+        givenList(
+                entry("11111111000111", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("22222222000122", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("33333333000133", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("44444444000144", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO),
+                entry("55555555000155", "SC", "R A, 1 - Blumenau", AbvtexSealType.OURO));
+        givenCities(new City(2L, "Blumenau", 4202404, "SC"));
+        when(customerRepository.findAllSeals()).thenReturn(List.of());
+        ReceitaWsResponseDTO valid = new ReceitaWsResponseDTO(
+                "Fantasia", "Empresa", "11.111.111/0001-11", "(47) 3333-4444", "a@b.com", "RUA A", null, "Centro", "1", "89.000-000", 2L);
+        when(receitaWsService.findByCnpj(any()))
+                .thenThrow(new IllegalStateException("sem internet"))
+                .thenThrow(new IllegalStateException("sem internet"))
+                .thenReturn(valid)
+                .thenThrow(new IllegalStateException("sem internet"))
+                .thenThrow(new IllegalStateException("sem internet"));
+        when(customerService.createNonCustomer(any())).thenReturn(new CustomerDetailResponseDTO(
+                50L, "Fantasia", "Empresa", "11.111.111/0001-11", null, null, null, false, true, AbvtexSealType.OURO,
+                null, null, null, List.of()));
+
+        service.start(7L);
+
+        verify(notificationService, timeout(2000)).create(any(), any(), any(), any(), any());
+        verify(receitaWsService, times(5)).findByCnpj(any());
+        assertThat(service.status().registered()).hasSize(1);
+        assertThat(service.status().failed()).hasSize(4);
     }
 }

@@ -64,10 +64,10 @@ public class AbvtexSyncService {
     /** O PDF tem milhares de empresas; bem abaixo disso a leitura falhou e nada deve ser alterado. */
     private static final int MIN_ENTRIES = 1000;
 
-    /** A ReceitaWS gratuita aceita 3 consultas por minuto. */
-    private static final Duration REQUEST_INTERVAL = Duration.ofSeconds(21);
-
     private static final Duration RATE_LIMIT_WAIT = Duration.ofMinutes(1);
+
+    /** Falhas seguidas por indisponibilidade a partir das quais o cadastro é interrompido, pois a internet ou a ReceitaWS estão fora do ar. */
+    private static final int MAX_CONSECUTIVE_UNAVAILABLE = 3;
 
     private final AbvtexListClient listClient;
     private final AbvtexListParser listParser;
@@ -77,6 +77,9 @@ public class AbvtexSyncService {
     private final ReceitaWsService receitaWsService;
     private final NotificationService notificationService;
     private final Validator validator;
+
+    /** Espera entre as consultas à ReceitaWS, que aceita 3 por minuto na versão gratuita. Os testes a zeram para não demorarem. */
+    private Duration requestInterval = Duration.ofSeconds(21);
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicReference<AbvtexSyncStatusDTO> status = new AtomicReference<>(AbvtexSyncStatusDTO.idle());
@@ -194,11 +197,21 @@ public class AbvtexSyncService {
     private void registerNewCompanies(List<NewCompany> companies, Long userId, SecurityContext context) {
         SecurityContextHolder.setContext(context);
         try {
+            int unavailableInARow = 0;
             for (int i = 0; i < companies.size(); i++) {
                 if (i > 0) {
-                    Thread.sleep(REQUEST_INTERVAL);
+                    Thread.sleep(requestInterval);
                 }
-                registerOne(companies.get(i));
+                unavailableInARow = registerOne(companies.get(i)) == FailureReason.UNAVAILABLE
+                        ? unavailableInARow + 1
+                        : 0;
+                if (unavailableInARow == MAX_CONSECUTIVE_UNAVAILABLE) {
+                    log.warn("ABVTEX sync stopped after {} consecutive unavailable responses, {} company(ies) were not tried",
+                            unavailableInARow, companies.size() - i - 1);
+                    companies.subList(i + 1, companies.size())
+                            .forEach(company -> fail(company, FailureReason.UNAVAILABLE));
+                    break;
+                }
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -213,27 +226,30 @@ public class AbvtexSyncService {
         }
     }
 
-    /** Cadastra a empresa ou registra o motivo de não ter sido possível, sem interromper as demais. */
-    private void registerOne(NewCompany company) {
+    /** Cadastra a empresa ou registra o motivo de não ter sido possível, sem interromper as demais. Devolve o motivo da falha, ou nulo se cadastrou. */
+    private FailureReason registerOne(NewCompany company) {
         try {
             ReceitaWsResponseDTO data = fetchFromReceita(company.cnpj());
             CustomerDetailResponseDTO created = customerService.createNonCustomer(requestOf(data, company));
             status.updateAndGet(current -> current.withRegistered(new RegisteredCompany(
                     created.id(), created.legalName(), created.cnpj(), company.city())));
+            return null;
         } catch (RegistrationFailure ex) {
-            fail(company, ex.reason);
+            return fail(company, ex.reason);
         } catch (EntityNotFoundException ex) {
-            fail(company, FailureReason.NOT_FOUND_ON_RECEITA);
+            return fail(company, FailureReason.NOT_FOUND_ON_RECEITA);
         } catch (Exception ex) {
             log.warn("ABVTEX sync could not register {}", company.cnpj(), ex);
-            fail(company, FailureReason.UNAVAILABLE);
+            return fail(company, FailureReason.UNAVAILABLE);
         }
     }
 
-    private void fail(NewCompany company, FailureReason reason) {
+    /** Registra a empresa como não cadastrada e devolve o motivo. */
+    private FailureReason fail(NewCompany company, FailureReason reason) {
         log.warn("ABVTEX sync skipped {}: {}", company.cnpj(), reason);
         status.updateAndGet(current -> current.withFailed(
                 new FailedCompany(company.cnpj(), company.legalName(), company.city(), reason)));
+        return reason;
     }
 
     /** Ao bater no limite da ReceitaWS, espera um minuto e tenta uma vez mais. */

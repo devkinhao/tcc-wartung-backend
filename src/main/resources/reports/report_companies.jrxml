@@ -1,17 +1,22 @@
 <!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
 <jasperReport name="report_companies" language="java" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="85bfc51e-26bd-47ac-8576-f3edeee3f307">
-	<style name="Default" default="true" forecolor="#333333" fontName="DejaVu Sans" fontSize="8.0"/>
-	<style name="Title" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="16.0" bold="true"/>
-	<style name="Subtitle" forecolor="#666666" fontName="DejaVu Sans" fontSize="9.0"/>
-	<style name="SectionLabel" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
-	<style name="FieldLabel" forecolor="#666666" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
-	<style name="FieldValue" forecolor="#222222" fontName="DejaVu Sans" fontSize="8.0"/>
-	<style name="ColHeader" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
-	<style name="PageFooter" forecolor="#999999" fontName="DejaVu Sans" fontSize="7.0"/>
-	<style name="SummaryText" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<import>com.engenhariamaas.wartung.domain.report.ReportFormatUtils</import>
+	<style name="Default" default="true" forecolor="#303030" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="Brand" forecolor="#335E78" fontName="DejaVu Sans" fontSize="15.0" bold="true"/>
+	<style name="GeneratedAt" forecolor="#707070" fontName="DejaVu Sans" fontSize="7.0" italic="true"/>
+	<style name="CompanyName" forecolor="#303030" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<style name="Title" forecolor="#303030" fontName="DejaVu Sans" fontSize="15.0" bold="true"/>
+	<style name="Subtitle" forecolor="#707070" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="CardTitle" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="8.5" bold="true"/>
+	<style name="ColHeader" forecolor="#335E78" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
+	<style name="FieldValue" forecolor="#303030" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="PageFooter" forecolor="#707070" fontName="DejaVu Sans" fontSize="7.0"/>
+	<style name="SummaryText" forecolor="#335E78" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<style name="EmptyText" forecolor="#707070" fontName="DejaVu Sans" fontSize="9.0"/>
 	<parameter name="COMPANY_NAME" class="java.lang.String"/>
 	<parameter name="COMPANY_CNPJ" class="java.lang.String"/>
 	<parameter name="GENERATED_AT" class="java.lang.String"/>
+	<parameter name="LOGO" class="java.io.InputStream"/>
 	<field name="legalName" class="java.lang.String"/>
 	<field name="fantasyName" class="java.lang.String"/>
 	<field name="cnpj" class="java.lang.String"/>
@@ -29,139 +34,171 @@
 	<variable name="COMPANY_COUNT" calculation="Count" class="java.lang.Integer">
 		<expression><![CDATA[$F{legalName}]]></expression>
 	</variable>
-	<title height="60" splitType="Stretch">
-		<element kind="staticText" uuid="f344e970-d6e9-4a03-84a4-26b3ab78a784" x="183" y="20" width="160" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
-			<text><![CDATA[RELAÇÃO DE EMPRESAS]]></text>
-			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	<title height="82" splitType="Stretch">
+		<element kind="image" uuid="a1000001-0000-0000-0000-000000000001" x="0" y="0" width="34" height="34" scaleImage="RetainShape">
+			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="aad98dfd-667c-487e-9149-c0ec73c83687" x="56" y="36" width="408" height="10" forecolor="#666666" fontSize="8.0" blankWhenNull="true" hTextAlign="Center">
-			<expression><![CDATA["Gerado em: " +  $P{GENERATED_AT}]]></expression>
+		<element kind="staticText" uuid="a1000001-0000-0000-0000-000000000002" x="43" y="0" width="250" height="34" vTextAlign="Middle" style="Brand">
+			<text><![CDATA[Wartung]]></text>
+		</element>
+		<element kind="textField" uuid="a1000001-0000-0000-0000-000000000003" x="130" y="6" width="385" height="11" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" style="CompanyName">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1000001-0000-0000-0000-000000000903" positionType="Float" x="130" y="17" width="385" height="10" blankWhenNull="true" hTextAlign="Right" style="Subtitle">
+			<expression><![CDATA["CNPJ " + $P{COMPANY_CNPJ}]]></expression>
+		</element>
+		<element kind="staticText" uuid="a1000001-0000-0000-0000-000000000004" x="0" y="46" width="515" height="22" vTextAlign="Middle" style="Title">
+			<text><![CDATA[Relação de Empresas]]></text>
+		</element>
+		<element kind="rectangle" uuid="a1000001-0000-0000-0000-000000000005" x="0" y="72" width="515" height="2" forecolor="#335E78" backcolor="#335E78">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="rectangle" uuid="a1000001-0000-0000-0000-000000000006" x="0" y="72" width="48" height="2" forecolor="#78744C" backcolor="#78744C">
+			<pen lineWidth="0.0"/>
 		</element>
 	</title>
 	<detail>
-		<band height="106" splitType="Prevent">
-			<element kind="rectangle" uuid="82534057-65ad-4ec7-801e-a8aa3df42bd8" x="0" y="2" width="515" height="17" forecolor="#2A4C61" backcolor="#2A4C61">
-				<pen lineWidth="0.0"/>
+		<band height="108" splitType="Prevent">
+			<element kind="rectangle" uuid="aa100002-0000-0000-0000-000000000001" positionType="Float" x="0" y="20" width="515" height="82" stretchType="ContainerHeight" forecolor="#E9E7E3" backcolor="#F8F7F5">
+				<pen lineWidth="0.5" lineColor="#E9E7E3"/>
 			</element>
-			<element kind="textField" uuid="7848fafe-43ea-4a1c-b986-e27b25803961" x="3" y="5" width="350" height="11" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" style="SectionLabel">
-				<expression><![CDATA[$F{legalName}]]></expression>
+			<element kind="frame" uuid="82534057-65ad-4ec7-801e-a8aa3df42bd8" x="0" y="2" width="515" height="18" mode="Opaque" backcolor="#335E78">
+				<element kind="textField" uuid="7848fafe-43ea-4a1c-b986-e27b25803961" x="8" y="0" width="499" height="18" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="CardTitle">
+					<expression><![CDATA[$F{legalName}]]></expression>
+					<box topPadding="3" bottomPadding="3"/>
+				</element>
 			</element>
-			<element kind="textField" uuid="513389da-5652-48a6-9889-9e9a00c710f9" x="52" y="82" width="60" height="10" forecolor="#222222" fontSize="8.0" blankWhenNull="true" bold="false" hTextAlign="Justified" style="SectionLabel">
-				<expression><![CDATA[Boolean.TRUE.equals($F{isCustomer}) ? "Sim" : "Não"]]></expression>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000005" positionType="Float" x="0" y="26" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000001" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[CNPJ]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000002" x="86" y="0" width="206" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{cnpj})]]></expression>
+				</element>
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000003" x="300" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[NOME FANTASIA]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000004" x="378" y="0" width="129" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{fantasyName})]]></expression>
+				</element>
 			</element>
-			<element kind="textField" uuid="f9ad9eac-cac4-4ff8-b6db-ba7be78a71c8" x="183" y="82" width="91" height="10" forecolor="#222222" fontSize="8.0" blankWhenNull="true" bold="false" hTextAlign="Justified" style="SectionLabel">
-				<expression><![CDATA[($F{abvtexSeal} != null && !$F{abvtexSeal}.equals("NAO_POSSUI")) ? $F{abvtexSeal} : "NÃO POSSUI"]]></expression>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000010" positionType="Float" x="0" y="38" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000006" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[CLIENTE]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000007" x="86" y="0" width="206" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="FieldValue">
+					<expression><![CDATA[Boolean.TRUE.equals($F{isCustomer}) ? "Sim" : "Não"]]></expression>
+				</element>
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000008" x="300" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[SELO ABVTEX]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000009" x="378" y="0" width="129" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="FieldValue">
+					<expression><![CDATA[($F{abvtexSeal} != null && !$F{abvtexSeal}.equals("NAO_POSSUI")) ? $F{abvtexSeal} : "NÃO POSSUI"]]></expression>
+				</element>
 			</element>
-			<element kind="staticText" uuid="b86830bf-fa2e-46a6-8564-9b661ef9440a" x="3" y="30" width="70" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[Nome fantasia:]]></text>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000015" positionType="Float" x="0" y="50" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000011" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[TELEFONE]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000012" x="86" y="0" width="206" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{phone})]]></expression>
+				</element>
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000013" x="300" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[CELULAR]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000014" x="378" y="0" width="129" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{mobilePhone})]]></expression>
+				</element>
 			</element>
-			<element kind="textField" uuid="f5e668b8-b0bf-4882-a700-f1a250c2c8b4" x="77" y="30" width="220" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{fantasyName} != null && !$F{fantasyName}.trim().isEmpty())
-    ? $F{fantasyName}
-    : "—"]]></expression>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000020" positionType="Float" x="0" y="62" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000016" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[E-MAIL]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000017" x="86" y="0" width="206" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{email})]]></expression>
+				</element>
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000018" x="300" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[CEP]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000019" x="378" y="0" width="129" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{zipCode})]]></expression>
+				</element>
 			</element>
-			<element kind="staticText" uuid="e28c8921-cb92-4523-87fa-bf1b2f4d6fa2" x="300" y="30" width="30" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[CNPJ:]]></text>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000023" positionType="Float" x="0" y="74" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000021" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[ENDEREÇO]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000022" x="86" y="0" width="421" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed(ReportFormatUtils.formatStreetAddress($F{street}, $F{number}, $F{complement}))]]></expression>
+				</element>
 			</element>
-			<element kind="textField" uuid="13a05790-e88e-488f-ba61-d6b4b31d9dd3" x="335" y="30" width="134" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[$F{cnpj}]]></expression>
-			</element>
-			<element kind="staticText" uuid="803cd86e-f0ca-412c-b2b6-753e9bbd6527" x="3" y="43" width="46" height="10" forecolor="#030303" fontSize="8.0" hTextAlign="Justified" style="FieldLabel">
-				<text><![CDATA[Telefone:]]></text>
-			</element>
-			<element kind="textField" uuid="94da350d-5f92-49a8-bb1b-e92ef3f5c68f" x="53" y="43" width="76" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{phone} != null && !$F{phone}.trim().isEmpty())
-    ? $F{phone}
-    : "—"]]></expression>
-			</element>
-			<element kind="staticText" uuid="49ce12b8-6040-4390-a6de-9aa82ae2f7c0" x="132" y="43" width="40" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[Celular:]]></text>
-			</element>
-			<element kind="textField" uuid="0dd0618d-4ffb-4dda-aa2c-8f88eec02e7c" x="175" y="43" width="76" height="10" blankWhenNull="true" style="FieldValue">
-				<expression><![CDATA[($F{mobilePhone} != null && !$F{mobilePhone}.trim().isEmpty())
-    ? $F{mobilePhone}
-    : "—"]]></expression>
-				<property name="com.jaspersoft.studio.unit.width" value="px"/>
-			</element>
-			<element kind="staticText" uuid="a5027b38-7125-4eed-a42e-adf188bd11b4" x="300" y="43" width="37" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[E-mail:]]></text>
-			</element>
-			<element kind="textField" uuid="5966e7f1-0038-4810-a875-6283d321cb1a" x="340" y="43" width="168" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{email} != null && !$F{email}.trim().isEmpty())
-    ? $F{email}
-    : "—"]]></expression>
-			</element>
-			<element kind="staticText" uuid="f579206f-6d4b-4016-81b0-c124fb71033b" x="3" y="56" width="46" height="10" forecolor="#030303" fontSize="8.0" hTextAlign="Justified" style="FieldLabel">
-				<text><![CDATA[Endereço:]]></text>
-			</element>
-			<element kind="textField" uuid="371fad79-50fa-4780-947c-64a9e385c2a1" x="53" y="56" width="455" height="10" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{street} != null ? $F{street} : "") +
-                    ($F{number} != null ? ", " + $F{number} : "") +
-                    ($F{complement} != null && !$F{complement}.isEmpty() ? " — " + $F{complement} : "")]]></expression>
-			</element>
-			<element kind="staticText" uuid="04651140-1c17-46c7-a326-6a6c14303847" x="3" y="69" width="34" height="10" forecolor="#030303" fontSize="8.0" hTextAlign="Justified" style="FieldLabel">
-				<text><![CDATA[Bairro:]]></text>
-			</element>
-			<element kind="textField" uuid="9b5efe38-8929-43f1-8dd4-8c750b14b851" x="40" y="69" width="160" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{neighborhood} != null && !$F{neighborhood}.trim().isEmpty())
-    ? $F{neighborhood}
-    : "—"]]></expression>
-			</element>
-			<element kind="staticText" uuid="0a023851-85af-4094-b7db-1ed091a3d251" x="203" y="69" width="24" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[CEP:]]></text>
-			</element>
-			<element kind="textField" uuid="6bb8abee-74cf-4639-a066-01628eafe07e" x="230" y="69" width="66" height="10" blankWhenNull="true" style="FieldValue">
-				<expression><![CDATA[($F{zipCode} != null && !$F{zipCode}.trim().isEmpty())
-    ? $F{zipCode}
-    : "—"]]></expression>
-			</element>
-			<element kind="staticText" uuid="a12f5e01-4e8a-44e6-b474-2adef4863429" x="300" y="69" width="36" height="10" forecolor="#030303" fontSize="8.0" style="FieldLabel">
-				<text><![CDATA[Cidade:]]></text>
-			</element>
-			<element kind="textField" uuid="e2de0b96-ae77-45d4-a17b-6b151efa6bda" x="338" y="69" width="132" height="10" blankWhenNull="true" hTextAlign="Justified" style="FieldValue">
-				<expression><![CDATA[($F{city} != null && !$F{city}.trim().isEmpty())
-    ? $F{city}
-    : "—"]]></expression>
-			</element>
-			<element kind="staticText" uuid="f9b653f2-b638-4c16-ad10-1e8aee07257a" x="3" y="82" width="46" height="10" forecolor="#030303" fontSize="8.0" hTextAlign="Justified" style="FieldLabel">
-				<text><![CDATA[É cliente?]]></text>
-			</element>
-			<element kind="staticText" uuid="a771cca6-c1a6-455d-af94-eb7e03b35ce4" x="115" y="82" width="65" height="10" forecolor="#030303" fontSize="8.0" hTextAlign="Justified" style="FieldLabel">
-				<text><![CDATA[Selo ABVTEX:]]></text>
+			<element kind="frame" uuid="a4000001-0000-0000-0000-000000000028" positionType="Float" x="0" y="86" width="515" height="10">
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000024" x="8" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[BAIRRO]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000025" x="86" y="0" width="206" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{neighborhood})]]></expression>
+				</element>
+				<element kind="staticText" uuid="a4000001-0000-0000-0000-000000000026" x="300" y="0" width="76" height="10" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[CIDADE]]></text>
+				</element>
+				<element kind="textField" uuid="a4000001-0000-0000-0000-000000000027" x="378" y="0" width="129" height="10" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" markup="html" style="FieldValue">
+					<expression><![CDATA[ReportFormatUtils.orNotInformed($F{city})]]></expression>
+				</element>
 			</element>
 		</band>
 	</detail>
-	<pageFooter height="19" splitType="Stretch">
-		<element kind="line" uuid="10146bad-043a-4dbf-b4c2-5e4dfe377006" x="0" y="0" width="515" height="1" forecolor="#CCCCCC"/>
-		<element kind="textField" uuid="9335910e-7dce-49fb-84a7-fde5550fadb4" x="0" y="4" width="260" height="10" style="PageFooter">
-			<expression><![CDATA[$P{COMPANY_NAME} + "  •  " + $P{GENERATED_AT}]]></expression>
+	<pageFooter height="18" splitType="Stretch">
+		<element kind="line" uuid="10146bad-043a-4dbf-b4c2-5e4dfe377006" x="0" y="0" width="515" height="1">
+			<pen lineWidth="0.5" lineColor="#E9E7E3"/>
+		</element>
+		<element kind="textField" uuid="9335910e-7dce-49fb-84a7-fde5550fadb4" x="0" y="4" width="330" height="10" style="GeneratedAt">
+			<expression><![CDATA["Gerado em " + $P{GENERATED_AT}]]></expression>
 		</element>
 		<element kind="textField" uuid="c3956270-fd53-4030-b1b7-9706f53c6d34" x="335" y="4" width="154" height="10" hTextAlign="Right" style="PageFooter">
 			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></expression>
 		</element>
-		<element kind="textField" uuid="f4cee89c-662b-484f-bb06-62f61ff9ab06" x="491" y="4" width="18" height="10" evaluationTime="Report" hTextAlign="Justified" style="PageFooter">
+		<element kind="textField" uuid="f4cee89c-662b-484f-bb06-62f61ff9ab06" x="491" y="4" width="18" height="10" evaluationTime="Report" style="PageFooter">
 			<expression><![CDATA[$V{PAGE_NUMBER}]]></expression>
 		</element>
 	</pageFooter>
 	<summary height="30" splitType="Stretch">
-		<element kind="rectangle" uuid="c1202987-a98a-4253-8220-ab8e962ddafa" x="0" y="8" width="515" height="18" forecolor="#EEF2F5" backcolor="#EEF2F5">
+		<element kind="rectangle" uuid="c1202987-a98a-4253-8220-ab8e962ddafa" x="0" y="8" width="515" height="18" forecolor="#F3F2EF" backcolor="#F3F2EF">
 			<pen lineWidth="0.0"/>
 		</element>
-		<element kind="staticText" uuid="c66841b9-33b4-48ca-ba55-647c0c6a0d6c" x="6" y="12" width="100" height="11" style="SummaryText">
-			<text><![CDATA[Total de empresas:]]></text>
+		<element kind="rectangle" uuid="aa100003-0000-0000-0000-000000000001" x="0" y="8" width="3" height="18" forecolor="#335E78" backcolor="#335E78">
+			<pen lineWidth="0.0"/>
 		</element>
-		<element kind="textField" uuid="72cd21c7-c672-46eb-a782-d04e17787ccb" x="108" y="12" width="60" height="11" style="SummaryText">
-			<expression><![CDATA[$V{COMPANY_COUNT}]]></expression>
+		<element kind="textField" uuid="c66841b9-33b4-48ca-ba55-647c0c6a0d6c" x="12" y="8" width="300" height="18" vTextAlign="Middle" style="SummaryText">
+			<expression><![CDATA["Total de empresas: " + $V{COMPANY_COUNT}]]></expression>
 		</element>
 	</summary>
-	<noData height="90">
-		<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000001" x="56" y="20" width="408" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[RELAÇÃO DE EMPRESAS]]></text>
+	<noData height="110">
+		<element kind="image" uuid="cc000001-0000-0000-0000-000000000001" x="0" y="0" width="34" height="34" scaleImage="RetainShape">
+			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="cc000000-0000-0000-0000-000000000002" x="56" y="36" width="408" height="10" forecolor="#666666" fontSize="8.0" blankWhenNull="true" hTextAlign="Center">
-			<expression><![CDATA["Gerado em: " +  $P{GENERATED_AT}]]></expression>
+		<element kind="staticText" uuid="cc000001-0000-0000-0000-000000000002" x="43" y="0" width="250" height="34" vTextAlign="Middle" style="Brand">
+			<text><![CDATA[Wartung]]></text>
 		</element>
-		<element kind="staticText" uuid="cc000000-0000-0000-0000-000000000003" x="56" y="62" width="408" height="14" forecolor="#666666" fontSize="9.0" italic="true" hTextAlign="Center">
+		<element kind="textField" uuid="cc000001-0000-0000-0000-000000000003" x="130" y="6" width="385" height="11" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" style="CompanyName">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="cc000001-0000-0000-0000-000000000903" positionType="Float" x="130" y="17" width="385" height="10" blankWhenNull="true" hTextAlign="Right" style="Subtitle">
+			<expression><![CDATA["CNPJ " + $P{COMPANY_CNPJ}]]></expression>
+		</element>
+		<element kind="staticText" uuid="cc000001-0000-0000-0000-000000000004" x="0" y="46" width="515" height="22" vTextAlign="Middle" style="Title">
+			<text><![CDATA[Relação de Empresas]]></text>
+		</element>
+		<element kind="rectangle" uuid="cc000001-0000-0000-0000-000000000005" x="0" y="72" width="515" height="2" forecolor="#335E78" backcolor="#335E78">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="rectangle" uuid="cc000001-0000-0000-0000-000000000006" x="0" y="72" width="48" height="2" forecolor="#78744C" backcolor="#78744C">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="textField" uuid="cc000001-0000-0000-0000-000000000098" x="0" y="78" width="515" height="10" blankWhenNull="true" hTextAlign="Right" style="GeneratedAt">
+			<expression><![CDATA["Gerado em " + $P{GENERATED_AT}]]></expression>
+		</element>
+		<element kind="staticText" uuid="cc000001-0000-0000-0000-000000000099" x="0" y="92" width="515" height="14" hTextAlign="Center" style="EmptyText">
 			<text><![CDATA[Nenhuma empresa encontrada para os filtros informados.]]></text>
 		</element>
 	</noData>

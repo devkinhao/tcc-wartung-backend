@@ -10,7 +10,7 @@
 | Arquivo .jrxml                         | Relatório                              |
 |----------------------------------------|----------------------------------------|
 | `report_companies.jrxml`               | Relatório 1 — Empresas                 |
-| `report_expiring_inspections.jrxml`    | Relatório 2 — Vencimentos por mês      |
+| `report_expiring_inspections.jrxml`    | Relatório 2 — Inspeções a vencer por mês |
 | `report_overdue_inspections.jrxml`     | Relatório 3 — Inspeções vencidas       |
 
 ## Parâmetros disponíveis em todos os relatórios
@@ -21,7 +21,8 @@ Declare estes parâmetros no .jrxml para exibir no cabeçalho:
 |-------------------|--------|-----------------------------------|
 | `COMPANY_NAME`    | String | Razão social da empresa           |
 | `COMPANY_CNPJ`    | String | CNPJ formatado (00.000.000/0000-00)|
-| `GENERATED_AT`    | String | Data de emissão (dd/MM/yyyy)      |
+| `GENERATED_AT`    | String | Data e hora de emissão (dd/MM/yyyy, HH:mm) |
+| `LOGO`            | InputStream | Logo do sistema (`logo.png`, nesta pasta, cópia do `favicon.png` do frontend, que já tem os cantos arredondados) |
 
 ---
 

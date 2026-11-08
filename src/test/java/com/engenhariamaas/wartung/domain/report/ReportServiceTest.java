@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -51,6 +52,29 @@ class ReportServiceTest {
         assertThat(new String(reportService.generateCompanyReport(true, null, null, null), 0, 4)).isEqualTo("%PDF");
         assertThat(new String(reportService.generateExpiringInspectionsReport(), 0, 4)).isEqualTo("%PDF");
         assertThat(new String(reportService.generateOverdueInspectionsReport(), 0, 4)).isEqualTo("%PDF");
+    }
+
+    @Test
+    void warmUpShouldCompileEveryTemplateBeforeTheFirstReport() {
+        Company company = new Company();
+        company.setLegalName("Wartung");
+        company.setCnpj("00.000.000/0001-00");
+        when(companyService.getCompanyEntity()).thenReturn(company);
+
+        reportService.warmUp();
+
+        @SuppressWarnings("unchecked")
+        Map<String, JasperReport> cache =
+                (Map<String, JasperReport>) ReflectionTestUtils.getField(reportService, "compiledReportsCache");
+        assertThat(cache).containsOnlyKeys(
+                "report_companies.jrxml", "report_expiring_inspections.jrxml", "report_overdue_inspections.jrxml");
+    }
+
+    @Test
+    void warmUpShouldNotFailTheStartupWhenItCannotRun() {
+        when(companyService.getCompanyEntity()).thenThrow(new EntityNotFoundException("Company not found"));
+
+        assertThatCode(() -> reportService.warmUp()).doesNotThrowAnyException();
     }
 
     @Test

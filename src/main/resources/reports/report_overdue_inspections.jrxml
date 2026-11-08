@@ -1,20 +1,27 @@
 <!-- Created with Jaspersoft Studio version 7.0.6.final using JasperReports Library version 7.0.6-5d2a603fdc6b3db8f842a83383e594f41891534d  -->
 <jasperReport name="report_overdue_inspections" language="java" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="bb000000-0000-0000-0000-000000000000">
 	<import>com.engenhariamaas.wartung.domain.report.ReportFormatUtils</import>
-	<style name="Default" default="true" forecolor="#333333" fontName="DejaVu Sans" fontSize="8.0"/>
-	<style name="Title" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="16.0" bold="true"/>
-	<style name="Subtitle" forecolor="#666666" fontName="DejaVu Sans" fontSize="9.0"/>
-	<style name="PageFooter" forecolor="#999999" fontName="DejaVu Sans" fontSize="7.0"/>
-	<style name="SummaryText" forecolor="#1A3A4A" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
-	<style name="ColHeader" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
-	<style name="CustomerLabel" forecolor="#2A4C61" fontName="DejaVu Sans" fontSize="8.0" bold="true"/>
-	<style name="FieldValue" forecolor="#222222" fontName="DejaVu Sans" fontSize="8.0"/>
-	<style name="FieldGray" forecolor="#666666" fontName="DejaVu Sans" fontSize="8.0" italic="true"/>
-	<style name="FieldExpired" forecolor="#C0392B" fontName="DejaVu Sans" fontSize="8.0" bold="true"/>
-	<style name="GroupFooter" forecolor="#666666" fontName="DejaVu Sans" fontSize="7.0" italic="true"/>
+	<style name="Default" default="true" forecolor="#303030" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="Brand" forecolor="#335E78" fontName="DejaVu Sans" fontSize="15.0" bold="true"/>
+	<style name="GeneratedAt" forecolor="#707070" fontName="DejaVu Sans" fontSize="7.0" italic="true"/>
+	<style name="CompanyName" forecolor="#303030" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<style name="Title" forecolor="#303030" fontName="DejaVu Sans" fontSize="15.0" bold="true"/>
+	<style name="Subtitle" forecolor="#707070" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="PageFooter" forecolor="#707070" fontName="DejaVu Sans" fontSize="7.0"/>
+	<style name="SummaryText" forecolor="#335E78" fontName="DejaVu Sans" fontSize="9.0" bold="true"/>
+	<style name="ColHeader" forecolor="#335E78" fontName="DejaVu Sans" fontSize="7.0" bold="true"/>
+	<style name="CardTitle" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="8.5" bold="true"/>
+	<style name="CustomerCount" forecolor="#FFFFFF" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="FieldValue" forecolor="#303030" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="FieldStrong" forecolor="#303030" fontName="DejaVu Sans" fontSize="8.0" bold="true"/>
+	<style name="FieldGray" forecolor="#707070" fontName="DejaVu Sans" fontSize="8.0"/>
+	<style name="FieldGrayItalic" forecolor="#707070" fontName="DejaVu Sans" fontSize="8.0" italic="true"/>
+	<style name="FieldExpired" forecolor="#CA3434" fontName="DejaVu Sans" fontSize="8.0" bold="true"/>
+	<style name="EmptyText" forecolor="#707070" fontName="DejaVu Sans" fontSize="9.0"/>
 	<parameter name="COMPANY_NAME" class="java.lang.String"/>
 	<parameter name="COMPANY_CNPJ" class="java.lang.String"/>
 	<parameter name="GENERATED_AT" class="java.lang.String"/>
+	<parameter name="LOGO" class="java.io.InputStream"/>
 	<field name="customerName" class="java.lang.String"/>
 	<field name="inspectionDate" class="java.time.LocalDate"/>
 	<field name="serviceName" class="java.lang.String"/>
@@ -33,74 +40,102 @@
 	<variable name="TOTAL_COUNT" calculation="Count" class="java.lang.Integer">
 		<expression><![CDATA[$F{expirationDate}]]></expression>
 	</variable>
-	<group name="CustomerGroup">
+	<variable name="OBSERVATIONS" class="java.lang.String">
+		<expression><![CDATA[ReportFormatUtils.formatObservations(ReportFormatUtils.formatEquipmentDetails($F{serviceCategory}, $F{artNumber}, $F{manufacturer}, $F{model}, $F{capacity}, $F{cylinderCount}, $F{btu}), $F{notes})]]></expression>
+	</variable>
+	<group name="CustomerGroup" keepTogether="true" reprintHeaderOnEachPage="true">
 		<expression><![CDATA[$F{customerName}]]></expression>
 		<groupHeader>
-			<band height="30" splitType="Prevent">
-				<element kind="rectangle" uuid="bb000001-0000-0000-0000-000000000001" x="0" y="2" width="515" height="14" forecolor="#2A4C61" backcolor="#2A4C61">
-					<pen lineWidth="0.0"/>
+			<band height="36" splitType="Prevent">
+				<element kind="frame" uuid="bb000001-0000-0000-0000-000000000001" x="0" y="2" width="515" height="18" mode="Opaque" backcolor="#335E78">
+					<element kind="textField" uuid="bb000001-0000-0000-0000-000000000002" x="8" y="0" width="375" height="18" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="CardTitle">
+						<expression><![CDATA[$F{customerName}]]></expression>
+						<box topPadding="3" bottomPadding="3"/>
+					</element>
+					<element kind="textField" uuid="bb000001-0000-0000-0000-000000000008" x="383" y="0" width="124" height="18" stretchType="ContainerHeight" vTextAlign="Middle" evaluationTime="Group" evaluationGroup="CustomerGroup" hTextAlign="Right" style="CustomerCount">
+						<expression><![CDATA[$V{COUNT_PER_CUSTOMER} + (($V{COUNT_PER_CUSTOMER} == 1) ? " inspeção vencida" : " inspeções vencidas")]]></expression>
+						<box topPadding="3" bottomPadding="3"/>
+					</element>
 				</element>
-				<element kind="textField" uuid="bb000001-0000-0000-0000-000000000002" x="6" y="3" width="509" height="12" forecolor="#FFFFFF" blankWhenNull="true" style="CustomerLabel">
-					<expression><![CDATA[$F{customerName}]]></expression>
+				<element kind="rectangle" uuid="bb000001-0000-0000-0000-000000000003" positionType="Float" x="0" y="20" width="515" height="16" forecolor="#E9E7E3" backcolor="#F3F2EF">
+					<pen lineWidth="0.5" lineColor="#E9E7E3"/>
 				</element>
-				<element kind="rectangle" uuid="bb000001-0000-0000-0000-000000000003" x="0" y="18" width="515" height="11" forecolor="#3D6E8C" backcolor="#3D6E8C">
-					<pen lineWidth="0.0"/>
+				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000004" positionType="Float" x="8" y="20" width="84" height="16" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[DATA DA INSPEÇÃO]]></text>
 				</element>
-				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000004" x="4" y="19" width="88" height="9" style="ColHeader">
-					<text><![CDATA[Data da Inspeção]]></text>
+				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000005" positionType="Float" x="96" y="20" width="138" height="16" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[SERVIÇO]]></text>
 				</element>
-				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000005" x="96" y="19" width="138" height="9" style="ColHeader">
-					<text><![CDATA[Serviço]]></text>
+				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000006" positionType="Float" x="238" y="20" width="188" height="16" vTextAlign="Middle" style="ColHeader">
+					<text><![CDATA[OBSERVAÇÕES]]></text>
 				</element>
-				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000006" x="238" y="19" width="188" height="9" style="ColHeader">
-					<text><![CDATA[Observações]]></text>
-				</element>
-				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000007" x="430" y="19" width="81" height="9" hTextAlign="Right" style="ColHeader">
-					<text><![CDATA[Vencimento]]></text>
+				<element kind="staticText" uuid="bb000001-0000-0000-0000-000000000007" positionType="Float" x="430" y="20" width="77" height="16" vTextAlign="Middle" hTextAlign="Right" style="ColHeader">
+					<text><![CDATA[VENCIMENTO]]></text>
 				</element>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="16" splitType="Prevent">
-				<element kind="line" uuid="bb000002-0000-0000-0000-000000000001" x="0" y="0" width="515" height="1" forecolor="#2A4C61"/>
-				<element kind="textField" uuid="bb000002-0000-0000-0000-000000000002" x="4" y="3" width="509" height="10" hTextAlign="Right" style="GroupFooter">
-					<expression><![CDATA[$V{COUNT_PER_CUSTOMER} + (($V{COUNT_PER_CUSTOMER} == 1) ? " inspeção vencida" : " inspeções vencidas")]]></expression>
-				</element>
-			</band>
+			<band height="8"/>
 		</groupFooter>
 	</group>
-	<title height="60" splitType="Stretch">
-		<element kind="staticText" uuid="bb000005-0000-0000-0000-000000000001" x="56" y="20" width="408" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[RELATÓRIO DE INSPEÇÕES VENCIDAS POR CLIENTE]]></text>
+	<title height="82" splitType="Stretch">
+		<element kind="image" uuid="a3000001-0000-0000-0000-000000000001" x="0" y="0" width="34" height="34" scaleImage="RetainShape">
+			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="bb000005-0000-0000-0000-000000000002" x="56" y="36" width="408" height="10" forecolor="#666666" fontSize="8.0" blankWhenNull="true" hTextAlign="Center">
-			<expression><![CDATA["Gerado em: " +  $P{GENERATED_AT}]]></expression>
+		<element kind="staticText" uuid="a3000001-0000-0000-0000-000000000002" x="43" y="0" width="250" height="34" vTextAlign="Middle" style="Brand">
+			<text><![CDATA[Wartung]]></text>
+		</element>
+		<element kind="textField" uuid="a3000001-0000-0000-0000-000000000003" x="130" y="6" width="385" height="11" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" style="CompanyName">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="a3000001-0000-0000-0000-000000000903" positionType="Float" x="130" y="17" width="385" height="10" blankWhenNull="true" hTextAlign="Right" style="Subtitle">
+			<expression><![CDATA["CNPJ " + $P{COMPANY_CNPJ}]]></expression>
+		</element>
+		<element kind="staticText" uuid="a3000001-0000-0000-0000-000000000004" x="0" y="46" width="515" height="22" vTextAlign="Middle" style="Title">
+			<text><![CDATA[Inspeções Vencidas por Cliente]]></text>
+		</element>
+		<element kind="rectangle" uuid="a3000001-0000-0000-0000-000000000005" x="0" y="72" width="515" height="2" forecolor="#335E78" backcolor="#335E78">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="rectangle" uuid="a3000001-0000-0000-0000-000000000006" x="0" y="72" width="48" height="2" forecolor="#78744C" backcolor="#78744C">
+			<pen lineWidth="0.0"/>
 		</element>
 	</title>
 	<detail>
-		<band height="24" splitType="Prevent">
-			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000001" x="4" y="2" width="88" height="10" blankWhenNull="true" style="FieldValue">
-				<expression><![CDATA[$F{inspectionDate} != null ? $F{inspectionDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
+		<band height="20" splitType="Prevent">
+			<element kind="rectangle" uuid="bb000007-0000-0000-0000-000000000007" x="0" y="0" width="515" height="20" stretchType="ContainerHeight" forecolor="#E9E7E3" backcolor="#F8F7F5">
+				<pen lineWidth="0.5" lineColor="#E9E7E3"/>
 			</element>
-			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000002" x="96" y="2" width="138" height="10" blankWhenNull="true" style="FieldValue">
-				<expression><![CDATA[$F{serviceName} != null ? $F{serviceName} : "—"]]></expression>
+			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000001" markup="html" x="8" y="0" width="84" height="20" stretchType="ContainerHeight" vTextAlign="Middle" blankWhenNull="true" style="FieldValue">
+				<expression><![CDATA[ReportFormatUtils.orNotInformed($F{inspectionDate} != null ? $F{inspectionDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : null)]]></expression>
+				<box topPadding="3" bottomPadding="3"/>
 			</element>
-			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000003" x="238" y="2" width="188" height="10" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
-				<expression><![CDATA[$F{notes} != null && !$F{notes}.isEmpty() ? $F{notes} : "—"]]></expression>
+			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000002" markup="html" x="96" y="0" width="138" height="20" stretchType="ContainerHeight" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="FieldStrong">
+				<expression><![CDATA[ReportFormatUtils.orNotInformed($F{serviceName})]]></expression>
+				<box topPadding="3" bottomPadding="3"/>
 			</element>
-			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000004" x="430" y="2" width="81" height="10" blankWhenNull="true" hTextAlign="Right" style="FieldExpired">
-				<expression><![CDATA[$F{expirationDate} != null ? $F{expirationDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "—"]]></expression>
+			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000003" x="238" y="0" width="188" height="20" stretchType="ContainerHeight" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
+				<expression><![CDATA[$V{OBSERVATIONS}]]></expression>
+				<printWhenExpression><![CDATA[$V{OBSERVATIONS} != null]]></printWhenExpression>
+				<box topPadding="3" bottomPadding="3"/>
 			</element>
-			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000006" x="96" y="12" width="330" height="9" textAdjust="StretchHeight" blankWhenNull="true" style="FieldGray">
-				<expression><![CDATA[ReportFormatUtils.formatEquipmentDetails($F{serviceCategory}, $F{artNumber}, $F{manufacturer}, $F{model}, $F{capacity}, $F{cylinderCount}, $F{btu})]]></expression>
+			<element kind="staticText" uuid="bb000007-0000-0000-0000-000000000005" x="238" y="0" width="188" height="20" stretchType="ContainerHeight" vTextAlign="Middle" style="FieldGrayItalic">
+				<printWhenExpression><![CDATA[$V{OBSERVATIONS} == null]]></printWhenExpression>
+				<text><![CDATA[Não informado]]></text>
+				<box topPadding="3" bottomPadding="3"/>
 			</element>
-			<element kind="line" uuid="bb000007-0000-0000-0000-000000000005" x="0" y="23" width="515" height="1" forecolor="#EEEEEE"/>
+			<element kind="textField" uuid="bb000007-0000-0000-0000-000000000004" markup="html" x="430" y="0" width="77" height="20" stretchType="ContainerHeight" vTextAlign="Middle" blankWhenNull="true" hTextAlign="Right" style="FieldExpired">
+				<expression><![CDATA[ReportFormatUtils.orNotInformed($F{expirationDate} != null ? $F{expirationDate}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : null)]]></expression>
+				<box topPadding="3" bottomPadding="3"/>
+			</element>
 		</band>
 	</detail>
 	<pageFooter height="18" splitType="Stretch">
-		<element kind="line" uuid="bb000008-0000-0000-0000-000000000001" x="0" y="0" width="515" height="1" forecolor="#CCCCCC"/>
-		<element kind="textField" uuid="bb000008-0000-0000-0000-000000000002" x="0" y="4" width="260" height="10" style="PageFooter">
-			<expression><![CDATA[$P{COMPANY_NAME} + "  •  " + $P{GENERATED_AT}]]></expression>
+		<element kind="line" uuid="bb000008-0000-0000-0000-000000000001" x="0" y="0" width="515" height="1">
+			<pen lineWidth="0.5" lineColor="#E9E7E3"/>
+		</element>
+		<element kind="textField" uuid="bb000008-0000-0000-0000-000000000002" x="0" y="4" width="330" height="10" style="GeneratedAt">
+			<expression><![CDATA["Gerado em " + $P{GENERATED_AT}]]></expression>
 		</element>
 		<element kind="textField" uuid="bb000008-0000-0000-0000-000000000003" x="335" y="4" width="154" height="10" hTextAlign="Right" style="PageFooter">
 			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></expression>
@@ -110,24 +145,42 @@
 		</element>
 	</pageFooter>
 	<summary height="30" splitType="Stretch">
-		<element kind="rectangle" uuid="bb000009-0000-0000-0000-000000000001" x="0" y="8" width="515" height="18" forecolor="#EEF2F5" backcolor="#EEF2F5">
+		<element kind="rectangle" uuid="bb000009-0000-0000-0000-000000000001" x="0" y="8" width="515" height="18" forecolor="#F3F2EF" backcolor="#F3F2EF">
 			<pen lineWidth="0.0"/>
 		</element>
-		<element kind="staticText" uuid="bb000009-0000-0000-0000-000000000002" x="6" y="12" width="200" height="11" style="SummaryText">
-			<text><![CDATA[Total de inspeções vencidas:]]></text>
+		<element kind="rectangle" uuid="bb000009-0000-0000-0000-000000000004" x="0" y="8" width="3" height="18" forecolor="#CA3434" backcolor="#CA3434">
+			<pen lineWidth="0.0"/>
 		</element>
-		<element kind="textField" uuid="bb000009-0000-0000-0000-000000000003" x="208" y="12" width="60" height="11" style="SummaryText">
-			<expression><![CDATA[$V{TOTAL_COUNT}]]></expression>
+		<element kind="textField" uuid="bb000009-0000-0000-0000-000000000002" x="12" y="8" width="300" height="18" vTextAlign="Middle" style="SummaryText">
+			<expression><![CDATA["Total de inspeções vencidas: " + $V{TOTAL_COUNT}]]></expression>
 		</element>
 	</summary>
-	<noData height="90">
-		<element kind="staticText" uuid="ee000000-0000-0000-0000-000000000001" x="56" y="20" width="408" height="12" forecolor="#030303" fontSize="10.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[RELATÓRIO DE INSPEÇÕES VENCIDAS POR CLIENTE]]></text>
+	<noData height="110">
+		<element kind="image" uuid="ee000001-0000-0000-0000-000000000001" x="0" y="0" width="34" height="34" scaleImage="RetainShape">
+			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="ee000000-0000-0000-0000-000000000002" x="56" y="36" width="408" height="10" forecolor="#666666" fontSize="8.0" blankWhenNull="true" hTextAlign="Center">
-			<expression><![CDATA["Gerado em: " +  $P{GENERATED_AT}]]></expression>
+		<element kind="staticText" uuid="ee000001-0000-0000-0000-000000000002" x="43" y="0" width="250" height="34" vTextAlign="Middle" style="Brand">
+			<text><![CDATA[Wartung]]></text>
 		</element>
-		<element kind="staticText" uuid="ee000000-0000-0000-0000-000000000003" x="56" y="62" width="408" height="14" forecolor="#666666" fontSize="9.0" italic="true" hTextAlign="Center">
+		<element kind="textField" uuid="ee000001-0000-0000-0000-000000000003" x="130" y="6" width="385" height="11" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" style="CompanyName">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="ee000001-0000-0000-0000-000000000903" positionType="Float" x="130" y="17" width="385" height="10" blankWhenNull="true" hTextAlign="Right" style="Subtitle">
+			<expression><![CDATA["CNPJ " + $P{COMPANY_CNPJ}]]></expression>
+		</element>
+		<element kind="staticText" uuid="ee000001-0000-0000-0000-000000000004" x="0" y="46" width="515" height="22" vTextAlign="Middle" style="Title">
+			<text><![CDATA[Inspeções Vencidas por Cliente]]></text>
+		</element>
+		<element kind="rectangle" uuid="ee000001-0000-0000-0000-000000000005" x="0" y="72" width="515" height="2" forecolor="#335E78" backcolor="#335E78">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="rectangle" uuid="ee000001-0000-0000-0000-000000000006" x="0" y="72" width="48" height="2" forecolor="#78744C" backcolor="#78744C">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="textField" uuid="ee000001-0000-0000-0000-000000000098" x="0" y="78" width="515" height="10" blankWhenNull="true" hTextAlign="Right" style="GeneratedAt">
+			<expression><![CDATA["Gerado em " + $P{GENERATED_AT}]]></expression>
+		</element>
+		<element kind="staticText" uuid="ee000001-0000-0000-0000-000000000099" x="0" y="92" width="515" height="14" hTextAlign="Center" style="EmptyText">
 			<text><![CDATA[Nenhuma inspeção vencida.]]></text>
 		</element>
 	</noData>

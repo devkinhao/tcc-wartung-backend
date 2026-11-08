@@ -51,6 +51,44 @@ class ReportFormatUtilsTest {
                 .isNull();
     }
 
+    @Test
+    void observationsShouldPutEquipmentOnTopAndNotesOnTheNextLine() {
+        assertThat(ReportFormatUtils.formatObservations("Metalplan Sla 97 L", " Troca da válvula "))
+                .isEqualTo("Metalplan Sla 97 L\nTroca da válvula");
+    }
+
+    @Test
+    void observationsShouldKeepOnlyWhatIsFilled() {
+        assertThat(ReportFormatUtils.formatObservations("Metalplan Sla 97 L", null)).isEqualTo("Metalplan Sla 97 L");
+        assertThat(ReportFormatUtils.formatObservations("Metalplan Sla 97 L", " ")).isEqualTo("Metalplan Sla 97 L");
+        assertThat(ReportFormatUtils.formatObservations(null, " Troca da válvula ")).isEqualTo("Troca da válvula");
+        assertThat(ReportFormatUtils.formatObservations(" ", null)).isNull();
+    }
+
+    @Test
+    void orNotInformedShouldEscapeTheValueAndFlagEmptyOnesInItalic() {
+        assertThat(ReportFormatUtils.orNotInformed(" Rua A & B <1> ")).isEqualTo("Rua A &amp; B &lt;1&gt;");
+        assertThat(ReportFormatUtils.orNotInformed(null)).contains("<i>").contains("Não informado");
+        assertThat(ReportFormatUtils.orNotInformed("  ")).contains("<i>").contains("Não informado");
+    }
+
+    @Test
+    void streetAddressShouldJoinStreetNumberAndComplement() {
+        assertThat(ReportFormatUtils.formatStreetAddress("Rua Getúlio Vargas", " 105 ", "Galpão 3"))
+                .isEqualTo("Rua Getúlio Vargas, 105 — Galpão 3");
+        assertThat(ReportFormatUtils.formatStreetAddress("Rua Getúlio Vargas", "105", null))
+                .isEqualTo("Rua Getúlio Vargas, 105");
+        assertThat(ReportFormatUtils.formatStreetAddress("Rua Getúlio Vargas", null, " "))
+                .isEqualTo("Rua Getúlio Vargas");
+    }
+
+    @Test
+    void streetAddressShouldNotLeaveStraySeparatorsWhenPartsAreMissing() {
+        assertThat(ReportFormatUtils.formatStreetAddress(null, "105", null)).isEqualTo("105");
+        assertThat(ReportFormatUtils.formatStreetAddress(null, null, "Galpão 3")).isEqualTo("Galpão 3");
+        assertThat(ReportFormatUtils.formatStreetAddress(" ", null, null)).isNull();
+    }
+
     private static String capacityOf(ServiceCategory category, String capacity, Integer cylinderCount, Integer btu) {
         return ReportFormatUtils.formatEquipmentDetails(category, null, null, null, capacity, cylinderCount, btu);
     }

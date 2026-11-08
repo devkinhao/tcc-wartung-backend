@@ -103,6 +103,38 @@ class InspectionDocumentServiceTest {
         verify(documentRepository, never()).save(any());
     }
 
+    @Test
+    void deleteShouldRemoveDocumentWhenInspectionRenewed() {
+        InspectionDocument document = new InspectionDocument();
+        document.setId(1L);
+        document.setInspection(renewedInspection());
+        when(documentRepository.findById(1L)).thenReturn(Optional.of(document));
+
+        inspectionDocumentService.delete(1L);
+
+        verify(documentRepository).delete(document);
+    }
+
+    @Test
+    void createAllShouldSaveDocumentsWhenInspectionRenewed() {
+        List<MultipartFile> files = List.of(
+                new MockMultipartFile("files", "report.pdf", "application/pdf", new byte[]{1, 2, 3})
+        );
+        when(inspectionRepository.findById(1L)).thenReturn(Optional.of(renewedInspection()));
+
+        inspectionDocumentService.createAll(1L, files);
+
+        verify(documentRepository).save(any(InspectionDocument.class));
+    }
+
+    private Inspection renewedInspection() {
+        Inspection inspection = new Inspection();
+        inspection.setId(1L);
+        inspection.setIsActive(false);
+        inspection.setIsRenewed(true);
+        return inspection;
+    }
+
     private Inspection activeInspection() {
         Inspection inspection = new Inspection();
         inspection.setId(1L);

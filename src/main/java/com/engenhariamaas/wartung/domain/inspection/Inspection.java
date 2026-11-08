@@ -118,4 +118,11 @@ public class Inspection {
         }
     }
 
+    /** Inspeção renovada não reativa, mas ainda aceita anexar e remover documentos para poder ser excluída. */
+    public void requireDocumentsEditable() {
+        if (!Boolean.TRUE.equals(isRenewed)) {
+            requireActive();
+        }
+    }
+
 }

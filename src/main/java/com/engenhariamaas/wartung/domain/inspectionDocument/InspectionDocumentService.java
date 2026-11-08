@@ -42,7 +42,7 @@ public class InspectionDocumentService {
         Inspection inspection = inspectionRepository.findById(inspectionId)
                 .orElseThrow(() -> new EntityNotFoundException("Inspection not found"));
 
-        inspection.requireActive();
+        inspection.requireDocumentsEditable();
 
         return files.stream()
                 .map(file -> saveDocument(inspection, file))
@@ -53,7 +53,7 @@ public class InspectionDocumentService {
     public void delete(Long id) {
         InspectionDocument document = findOrThrow(id);
 
-        document.getInspection().requireActive();
+        document.getInspection().requireDocumentsEditable();
 
         documentRepository.delete(document);
 

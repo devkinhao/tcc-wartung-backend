@@ -8,8 +8,8 @@
     2. Limpa src/main/resources/static neste repo e copia o conteudo de dist/ para la.
     3. Roda "mvnw clean package" para gerar o JAR final, ja com o frontend embutido.
 
-    O resultado fica em target/Wartung-<versao>.jar, pronto para ser copiado para a
-    pasta do servico do WinSW na maquina de destino.
+    O resultado fica em target/Wartung-<versao>.jar, pronto para ser executado com
+    java -jar.
 
 .PARAMETER FrontendPath
     Caminho do repo tcc-wartung-frontend. Por padrao, assume o layout atual:
@@ -113,8 +113,3 @@ if (-not $jar) {
 
 Write-Step "Build concluido"
 Write-Host "JAR gerado: $($jar.FullName)" -ForegroundColor Green
-Write-Host ""
-Write-Host "Proximos passos na maquina de destino:" -ForegroundColor Yellow
-Write-Host "  1. Copiar '$($jar.Name)' para a pasta do servico (ex.: C:\Wartung\wartung.jar)."
-Write-Host "  2. Parar o servico no WinSW, substituir o JAR, iniciar de novo."
-Write-Host "  3. Confirmar variaveis de ambiente (DB_*, JWT_SECRET, MAIL_*) no wartung-service.xml."
